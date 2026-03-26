@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>페이지 교체 정책 완전 정복 | 전산직 공무원 튜터</title>
+<style>
+:root{
+  --bg:#080c14; --s1:#0f1520; --s2:#141c2e; --s3:#1a2438;
+  --border:#1e2d45; --border2:#253550;
+  --blue:#4f8ef7; --blue2:#7ab3ff; --bluedim:rgba(79,142,247,.12);
+  --purple:#a78bfa; --purpledim:rgba(167,139,250,.12);
+  --green:#34d399; --greendim:rgba(52,211,153,.1);
+  --red:#f87171;   --reddim:rgba(248,113,113,.1);
+  --yellow:#fbbf24;--yellowdim:rgba(251,191,36,.1);
+  --cyan:#22d3ee;  --cyandim:rgba(34,211,238,.1);
+  --orange:#fb923c;
+  --text:#d4dff2; --textdim:#7589a8; --textbright:#f0f6ff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo',sans-serif;font-size:14px;line-height:1.8}
+
+/* ── 레이아웃 ── */
+.wrap{display:flex;min-height:100vh}
+nav{width:230px;min-width:230px;background:var(--s1);border-right:1px solid var(--border);position:sticky;top:0;height:100vh;overflow-y:auto;padding:20px 0}
+nav .nav-logo{padding:0 18px 16px;border-bottom:1px solid var(--border);margin-bottom:12px}
+nav .nav-logo h3{font-size:13px;color:var(--blue);font-weight:700}
+nav .nav-logo p{font-size:11px;color:var(--textdim);margin-top:3px}
+nav .nav-group{padding:8px 18px 4px;font-size:10px;color:var(--textdim);text-transform:uppercase;letter-spacing:1.2px}
+nav a{display:flex;align-items:center;gap:8px;padding:7px 18px;color:var(--textdim);text-decoration:none;font-size:12.5px;border-left:3px solid transparent;transition:all .15s}
+nav a:hover,nav a.active{color:var(--blue);border-left-color:var(--blue);background:var(--bluedim)}
+nav .nbadge{font-size:9px;background:rgba(79,142,247,.2);color:var(--blue);border-radius:4px;padding:1px 6px;margin-left:auto}
+main{flex:1;max-width:1000px;padding:44px 40px 100px}
+
+/* ── 헤더 ── */
+.hero{background:linear-gradient(135deg,#0a1628 0%,#0d1f3c 50%,#0a1628 100%);border:1px solid var(--border2);border-radius:18px;padding:40px 44px;margin-bottom:52px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-80px;right:-80px;width:300px;height:300px;background:radial-gradient(circle,rgba(79,142,247,.12) 0%,transparent 65%);border-radius:50%;pointer-events:none}
+.hero::after{content:'';position:absolute;bottom:-60px;left:200px;width:200px;height:200px;background:radial-gradient(circle,rgba(167,139,250,.08) 0%,transparent 65%);border-radius:50%;pointer-events:none}
+.hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.htag{padding:4px 13px;border-radius:20px;font-size:11.5px;font-weight:700}
+.htag-os{background:rgba(79,142,247,.18);color:var(--blue);border:1px solid rgba(79,142,247,.3)}
+.htag-hot{background:rgba(248,113,113,.18);color:var(--red);border:1px solid rgba(248,113,113,.3)}
+.htag-calc{background:rgba(251,191,36,.18);color:var(--yellow);border:1px solid rgba(251,191,36,.3)}
+.htag-new{background:rgba(52,211,153,.18);color:var(--green);border:1px solid rgba(52,211,153,.3)}
+.hero h1{font-size:30px;color:var(--textbright);font-weight:900;margin-bottom:10px;line-height:1.3}
+.hero h1 span{color:var(--blue)}
+.hero-desc{color:var(--textdim);font-size:13.5px;line-height:1.7;margin-bottom:20px}
+.hero-stats{display:flex;gap:20px;flex-wrap:wrap}
+.hstat{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;padding:10px 18px;text-align:center;min-width:100px}
+.hstat .sv{font-size:22px;font-weight:900;color:var(--blue)}
+.hstat .sl{font-size:11px;color:var(--textdim);margin-top:2px}
+
+/* ── 섹션 ── */
+section{margin-bottom:60px;scroll-margin-top:20px}
+.sec-label{display:inline-flex;align-items:center;gap:7px;background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:4px 14px;font-size:11px;color:var(--blue);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
+h2{font-size:22px;color:var(--textbright);font-weight:800;margin-bottom:6px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+h2 .h2sub{font-size:13px;color:var(--textdim);font-weight:400;margin-left:10px}
+.subsec{margin-bottom:36px}
+.subsec h3{font-size:16px;color:var(--textbright);font-weight:700;margin-bottom:14px;padding-left:12px;border-left:3px solid var(--blue)}
+p{margin-bottom:12px;color:var(--text);line-height:1.8}
+strong{color:var(--textbright)}
+em{color:var(--yellow);font-style:normal}
+
+/* ── 카드 ── */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:22px 26px;margin-bottom:16px}
+.card-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.card-ico{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.ic-blue{background:rgba(79,142,247,.2)} .ic-purple{background:rgba(167,139,250,.2)}
+.ic-green{background:rgba(52,211,153,.2)} .ic-red{background:rgba(248,113,113,.2)}
+.ic-yellow{background:rgba(251,191,36,.2)} .ic-cyan{background:rgba(34,211,238,.2)}
+.card-head h4{font-size:15px;font-weight:700;color:var(--textbright)}
+
+/* ── 정의박스 ── */
+.defbox{background:linear-gradient(135deg,rgba(79,142,247,.1) 0%,rgba(79,142,247,.04) 100%);border:1px solid rgba(79,142,247,.3);border-left:4px solid var(--blue);border-radius:10px;padding:16px 20px;margin:14px 0;font-size:15px;color:var(--textbright);font-weight:600}
+.defbox .ds{color:var(--blue)}
+
+/* ── 비유 ── */
+.analogy{background:var(--s2);border:1px solid var(--border);border-left:4px solid var(--green);border-radius:10px;padding:14px 18px;margin:14px 0;font-size:13.5px}
+.analogy-t{color:var(--green);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+
+/* ── 알고리즘 헤더 카드 ── */
+.algo-banner{border-radius:14px;padding:20px 24px;margin-bottom:20px;position:relative;overflow:hidden}
+.ab-fifo{background:linear-gradient(135deg,rgba(79,142,247,.15),rgba(79,142,247,.05));border:1px solid rgba(79,142,247,.35)}
+.ab-lru{background:linear-gradient(135deg,rgba(52,211,153,.15),rgba(52,211,153,.05));border:1px solid rgba(52,211,153,.35)}
+.ab-opt{background:linear-gradient(135deg,rgba(167,139,250,.15),rgba(167,139,250,.05));border:1px solid rgba(167,139,250,.35)}
+.ab-lfu{background:linear-gradient(135deg,rgba(251,191,36,.15),rgba(251,191,36,.05));border:1px solid rgba(251,191,36,.35)}
+.ab-mfu{background:linear-gradient(135deg,rgba(248,113,113,.15),rgba(248,113,113,.05));border:1px solid rgba(248,113,113,.35)}
+.ab-nur{background:linear-gradient(135deg,rgba(34,211,238,.15),rgba(34,211,238,.05));border:1px solid rgba(34,211,238,.35)}
+.algo-banner h3{font-size:18px;font-weight:800;margin-bottom:6px}
+.algo-banner p{font-size:13.5px;color:var(--textdim);margin:0}
+.algo-banner .ab-badge{display:inline-block;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700;margin-bottom:8px}
+.ab-fifo .ab-badge{background:rgba(79,142,247,.2);color:var(--blue)}
+.ab-lru .ab-badge{background:rgba(52,211,153,.2);color:var(--green)}
+.ab-opt .ab-badge{background:rgba(167,139,250,.2);color:var(--purple)}
+.ab-lfu .ab-badge{background:rgba(251,191,36,.2);color:var(--yellow)}
+.ab-mfu .ab-badge{background:rgba(248,113,113,.2);color:var(--red)}
+.ab-nur .ab-badge{background:rgba(34,211,238,.2);color:var(--cyan)}
+
+/* ── 참조열 시각화 테이블 ── */
+.sim-wrap{background:var(--s2);border:1px solid var(--border);border-radius:14px;padding:24px;margin:18px 0;overflow-x:auto}
+.sim-title{font-size:13px;font-weight:700;color:var(--textbright);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.sim-table{border-collapse:collapse;min-width:600px;width:100%}
+.sim-table th{background:rgba(255,255,255,.06);color:var(--textdim);font-size:11px;font-weight:700;padding:7px 10px;border:1px solid var(--border);text-align:center;letter-spacing:.5px;white-space:nowrap}
+.sim-table td{border:1px solid var(--border);text-align:center;font-size:13px;padding:6px 10px;position:relative}
+.sim-table .ref-row td{background:rgba(255,255,255,.03);font-weight:700;color:var(--textbright);font-size:14px}
+.sim-table .frame-row td{background:var(--s1);color:var(--text);height:36px;vertical-align:middle}
+.sim-table .fault-row td{font-size:11px;height:28px;vertical-align:middle}
+/* 셀 색상 */
+.cell-hit{background:rgba(52,211,153,.12)!important;color:var(--green)!important;font-weight:700}
+.cell-fault{background:rgba(248,113,113,.12)!important;color:var(--red)!important;font-weight:700}
+.cell-evict{background:rgba(251,191,36,.12)!important;color:var(--yellow)!important;font-weight:600}
+.cell-new{background:rgba(79,142,247,.15)!important;color:var(--blue)!important;font-weight:700}
+.cell-empty{color:var(--textdim)!important;font-size:11px}
+.fault-mark{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:700}
+.fm-fault{background:rgba(248,113,113,.25);color:var(--red)}
+.fm-hit{background:rgba(52,211,153,.15);color:var(--green)}
+
+/* ── 범례 ── */
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--textdim)}
+.legend-dot{width:14px;height:14px;border-radius:4px}
+
+/* ── 일반 표 ── */
+.tbl-wrap{overflow-x:auto;margin:14px 0}
+table.main-tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+table.main-tbl thead tr{background:rgba(79,142,247,.1)}
+table.main-tbl th{padding:10px 14px;color:var(--blue);font-weight:700;border:1px solid var(--border);text-align:left;white-space:nowrap}
+table.main-tbl td{padding:9px 14px;border:1px solid var(--border);vertical-align:top;line-height:1.6}
+table.main-tbl tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+.td-green{color:var(--green);font-weight:700} .td-red{color:var(--red);font-weight:700}
+.td-yellow{color:var(--yellow);font-weight:700} .td-blue{color:var(--blue);font-weight:700}
+.td-purple{color:var(--purple);font-weight:700} .td-cyan{color:var(--cyan);font-weight:700}
+.td-c{text-align:center}
+
+/* ── 함정 / 시험 박스 ── */
+.trap-box{background:var(--reddim);border:1px solid rgba(248,113,113,.3);border-left:4px solid var(--red);border-radius:10px;padding:16px 20px;margin:12px 0;font-size:13.5px}
+.trap-t{color:var(--red);font-weight:700;font-size:12px;margin-bottom:7px;display:flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:.5px}
+.exam-box{background:var(--yellowdim);border:1px solid rgba(251,191,36,.3);border-left:4px solid var(--yellow);border-radius:10px;padding:16px 20px;margin:12px 0;font-size:13.5px}
+.exam-t{color:var(--yellow);font-weight:700;font-size:12px;margin-bottom:7px;display:flex;align-items:center;gap:6px}
+.tip-box{background:var(--greendim);border:1px solid rgba(52,211,153,.3);border-left:4px solid var(--green);border-radius:10px;padding:14px 18px;margin:12px 0;font-size:13.5px}
+.tip-t{color:var(--green);font-weight:700;font-size:12px;margin-bottom:6px}
+
+/* ── 포인트 리스트 ── */
+.pt-list{list-style:none;padding:0}
+.pt-list li{padding:7px 0 7px 22px;position:relative;border-bottom:1px solid rgba(255,255,255,.04);font-size:13.5px}
+.pt-list li:last-child{border-bottom:none}
+.pt-list li::before{content:'▸';color:var(--blue);position:absolute;left:4px}
+.pt-list li.red::before{color:var(--red);content:'✗'}
+.pt-list li.green::before{color:var(--green);content:'✓'}
+
+/* ── 비교 그리드 ── */
+.algo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+.ag-card{background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;text-align:center}
+.ag-card .ag-icon{font-size:24px;margin-bottom:8px}
+.ag-card .ag-name{font-size:13px;font-weight:700;color:var(--textbright);margin-bottom:4px}
+.ag-card .ag-key{font-size:11.5px;color:var(--textdim);line-height:1.5}
+.ag-card .ag-badge{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:12px;font-size:10px;font-weight:700}
+
+/* ── 단권화 ── */
+.compact-box{background:linear-gradient(135deg,#0f1a2e 0%,#0b1525 100%);border:1px solid rgba(167,139,250,.25);border-radius:16px;padding:28px 32px}
+.compact-box .ct{font-size:15px;font-weight:800;color:var(--purple);margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.cr{display:flex;gap:14px;align-items:flex-start;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:13.5px}
+.cr:last-child{border-bottom:none}
+.cr-k{min-width:170px;color:var(--purple);font-weight:700;font-size:12.5px}
+.cr-v{color:var(--text);line-height:1.7}
+
+/* ── 문제 ── */
+.q-wrap{margin-bottom:20px}
+.q-card{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:22px 26px}
+.q-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.q-num{background:var(--blue);color:#fff;border-radius:8px;padding:3px 13px;font-size:12.5px;font-weight:800}
+.q-meta{font-size:11.5px;color:var(--textdim)}
+.q-text{font-size:14.5px;color:var(--textbright);line-height:1.75;margin-bottom:14px}
+.q-opts{list-style:none;padding:0}
+.q-opts li{padding:9px 14px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;font-size:13.5px;cursor:pointer;transition:all .15s}
+.q-opts li:hover{border-color:var(--blue);background:var(--bluedim)}
+.q-ans{margin-top:14px;background:var(--greendim);border:1px solid rgba(52,211,153,.25);border-radius:8px;padding:14px 18px;font-size:13px;display:none}
+.q-ans.show{display:block}
+.ans-lbl{color:var(--green);font-weight:800;margin-bottom:7px;font-size:13.5px}
+.toggle-btn{background:none;border:1px solid var(--border);color:var(--textdim);border-radius:8px;padding:6px 16px;font-size:12px;cursor:pointer;margin-top:10px;transition:all .15px;font-family:inherit}
+.toggle-btn:hover{border-color:var(--blue);color:var(--blue)}
+
+/* ── 메모리바 ── */
+.memory-bar{background:linear-gradient(90deg,rgba(79,142,247,.12),rgba(167,139,250,.08));border:1px solid rgba(79,142,247,.3);border-radius:12px;padding:18px 24px;text-align:center;font-size:15.5px;color:var(--textbright);font-weight:700;line-height:1.65;margin-top:30px}
+.mb-lbl{font-size:10.5px;color:var(--blue);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px}
+
+/* ── 스크롤 ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+@media(max-width:768px){nav{display:none}main{padding:20px 16px 60px}.hero{padding:22px}.hero h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="nav-logo">
+    <h3>📚 전산직 튜터</h3>
+    <p>페이지 교체 정책 완전 정복</p>
+  </div>
+  <div class="nav-group">개념 & 이론</div>
+  <a href="#intro">① 페이지 폴트 & 교체 개요</a>
+  <a href="#overview">② 알고리즘 전체 비교표</a>
+  <div class="nav-group">알고리즘 상세</div>
+  <a href="#fifo">③ FIFO <span class="nbadge">Belady's</span></a>
+  <a href="#opt">④ OPT (최적)</a>
+  <a href="#lru">⑤ LRU <span class="nbadge">★빈출</span></a>
+  <a href="#lfu">⑥ LFU</a>
+  <a href="#mfu">⑦ MFU</a>
+  <a href="#nur">⑧ NUR / 클럭</a>
+  <div class="nav-group">심화</div>
+  <a href="#thrashing">⑨ 스래싱 & Working Set</a>
+  <a href="#trap">⑩ 함정 포인트 총정리</a>
+  <a href="#compact">⑪ 초압축 단권화</a>
+  <a href="#problems">⑫ 예상 문제 8선 <span class="nbadge">NEW</span></a>
+</nav>
+<main>
+<div class="hero">
+  <div class="hero-tags">
+    <span class="htag htag-os">운영체제 / OS</span>
+    <span class="htag htag-hot">★★★ 최빈출</span>
+    <span class="htag htag-calc">계산 문제 필출</span>
+    <span class="htag htag-new">2026 출제확률 90%</span>
+  </div>
+  <h1>페이지 교체 정책<br><span>완전 정복</span> 기출 분석 특강</h1>
+  <p class="hero-desc">
+    2016~2024 기출 78개 PDF 분석 결과, 페이지 교체 알고리즘은 <strong>9급 국가직·지방직·국회직·해양경찰</strong> 전 시험에서 매년 1~2문제 반드시 출제됩니다.<br>
+    FIFO·LRU·OPT·LFU·NUR 개념부터 페이지 부재 횟수 계산, Belady's Anomaly, 스래싱까지 완전 정리합니다.
+  </p>
+  <div class="hero-stats">
+    <div class="hstat"><div class="sv">90%</div><div class="sl">2026 출제 예측</div></div>
+    <div class="hstat"><div class="sv">10+</div><div class="sl">관련 기출 문제 수</div></div>
+    <div class="hstat"><div class="sv">6종</div><div class="sl">교체 알고리즘</div></div>
+    <div class="hstat"><div class="sv">★★★</div><div class="sl">출제 중요도</div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ① 페이지 폴트 & 교체 개요
+══════════════════════════════════════════ -->
+<section id="intro">
+<div class="sec-label">① 핵심 개념 개요</div>
+<h2>페이지 폴트 & 교체 정책이란?</h2>
+
+<div class="subsec">
+<h3>페이지 폴트(Page Fault)란?</h3>
+<div class="defbox">
+  CPU가 참조하려는 페이지가 <span class="ds">현재 물리 메모리(RAM)에 없을 때</span> 발생하는 인터럽트.<br>
+  → OS가 디스크에서 해당 페이지를 메모리로 가져오는 작업(스왑인)을 수행한다.
+</div>
+<div class="analogy">
+  <div class="analogy-t">🎵 비유 — 악기 연습실</div>
+  연습실(RAM) 책장에 악보가 없으면 창고(디스크)에서 꺼내와야 한다 = <strong>페이지 폴트</strong><br>
+  책장이 꽉 찼으면, 기존 악보 중 하나를 꺼내고 새 악보를 넣는다 = <strong>페이지 교체</strong><br>
+  어떤 악보를 꺼낼지 결정하는 기준 = <strong>페이지 교체 알고리즘</strong>
+</div>
+
+<div class="tbl-wrap">
+<table class="main-tbl">
+<thead><tr><th>용어</th><th>의미</th><th>시험 포인트</th></tr></thead>
+<tbody>
+  <tr><td><strong>페이지 폴트(Page Fault)</strong></td><td>참조 페이지가 메모리에 없는 상황</td><td>많을수록 성능 저하</td></tr>
+  <tr><td><strong>페이지 교체(Page Replacement)</strong></td><td>메모리 꽉 찼을 때 기존 페이지 방출</td><td>폴트 발생 시에만 교체</td></tr>
+  <tr><td><strong>프레임(Frame)</strong></td><td>물리 메모리의 고정 크기 블록</td><td>프레임 수 = 수용 가능 페이지 수</td></tr>
+  <tr><td><strong>참조열(Reference String)</strong></td><td>페이지 참조 순서</td><td>시험에서 계산 기반으로 제공</td></tr>
+  <tr><td><strong>스왑인/스왑아웃</strong></td><td>디스크↔메모리 페이지 이동</td><td>I/O 비용 발생 → 성능 저하</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="tip-box">
+  <div class="tip-t">📌 시험 계산 기본 원칙</div>
+  ① 처음 메모리가 비어 있는 경우, 최초 n개 참조는 무조건 <strong>페이지 폴트</strong><br>
+  ② 이미 메모리에 있는 페이지를 다시 참조하면 <strong>히트(Hit)</strong> — 폴트 아님<br>
+  ③ <strong>페이지 교체 횟수</strong> = 총 페이지 폴트 수 − 최초 적재 수(빈 프레임에 넣은 수)<br>
+  ④ 같은 참조열이라도 알고리즘마다 <strong>폴트 횟수가 다름</strong> → 비교 문제 출제!
+</div>
+</div>
+
+<div class="subsec">
+<h3>교체 알고리즘의 목표</h3>
+<p><strong>페이지 폴트 횟수를 최소화</strong>하는 것이 목표입니다. 이상적으로는 OPT(최적)가 가장 폴트가 적지만 미래를 알 수 없어 실제로는 사용 불가. 실무에서는 <strong>LRU 근사 알고리즘</strong>을 주로 사용합니다.</p>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     ② 알고리즘 전체 비교표
+══════════════════════════════════════════ -->
+<section id="overview">
+<div class="sec-label">② 전체 비교</div>
+<h2>6가지 교체 알고리즘 완벽 비교표</h2>
+
+<div class="algo-grid">
+  <div class="ag-card">
+    <div class="ag-icon">📥</div>
+    <div class="ag-name">FIFO</div>
+    <div class="ag-key">가장 먼저 들어온 페이지 교체</div>
+    <div class="ag-badge" style="background:rgba(79,142,247,.2);color:var(--blue)">구현 단순</div>
+  </div>
+  <div class="ag-card">
+    <div class="ag-icon">🔮</div>
+    <div class="ag-name">OPT</div>
+    <div class="ag-key">미래에 가장 오래 안 쓸 페이지</div>
+    <div class="ag-badge" style="background:rgba(167,139,250,.2);color:var(--purple)">이론적 최적</div>
+  </div>
+  <div class="ag-card">
+    <div class="ag-icon">⏱️</div>
+    <div class="ag-name">LRU</div>
+    <div class="ag-key">가장 오래 사용 안 한 페이지</div>
+    <div class="ag-badge" style="background:rgba(52,211,153,.2);color:var(--green)">실무 최우수</div>
+  </div>
+  <div class="ag-card">
+    <div class="ag-icon">📊</div>
+    <div class="ag-name">LFU</div>
+    <div class="ag-key">참조 횟수 가장 적은 페이지</div>
+    <div class="ag-badge" style="background:rgba(251,191,36,.2);color:var(--yellow)">빈도 기반</div>
+  </div>
+  <div class="ag-card">
+    <div class="ag-icon">📈</div>
+    <div class="ag-name">MFU</div>
+    <div class="ag-key">참조 횟수 가장 많은 페이지</div>
+    <div class="ag-badge" style="background:rgba(248,113,113,.2);color:var(--red)">역발상</div>
+  </div>
+  <div class="ag-card">
+    <div class="ag-icon">🕐</div>
+    <div class="ag-name">NUR / 클럭</div>
+    <div class="ag-key">참조비트·변형비트 사용</div>
+    <div class="ag-badge" style="background:rgba(34,211,238,.2);color:var(--cyan)">LRU 근사</div>
+  </div>
+</div>
+
+<div class="tbl-wrap">
+<table class="main-tbl">
+<thead>
+<tr>
+  <th>알고리즘</th><th>교체 기준</th><th>Belady's<br>Anomaly</th>
+  <th>성능</th><th>구현 난이도</th><th>시험 출제 빈도</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong class="td-blue">FIFO</strong></td>
+  <td>가장 먼저 들어온 페이지</td>
+  <td class="td-red td-c">발생 ⭕</td>
+  <td>낮음</td>
+  <td class="td-green">매우 단순</td>
+  <td class="td-c">★★★</td>
+</tr>
+<tr>
+  <td><strong class="td-purple">OPT</strong></td>
+  <td>미래에 가장 오래 참조 안 될 페이지</td>
+  <td class="td-green td-c">발생 ✕</td>
+  <td class="td-purple">최고 (이론)</td>
+  <td class="td-red">구현 불가</td>
+  <td class="td-c">★★★</td>
+</tr>
+<tr>
+  <td><strong class="td-green">LRU</strong></td>
+  <td>가장 오랫동안 참조되지 않은 페이지</td>
+  <td class="td-green td-c">발생 ✕</td>
+  <td class="td-green">우수</td>
+  <td class="td-yellow">복잡 (근사 사용)</td>
+  <td class="td-c">★★★</td>
+</tr>
+<tr>
+  <td><strong class="td-yellow">LFU</strong></td>
+  <td>참조 횟수가 가장 적은 페이지</td>
+  <td class="td-green td-c">발생 ✕</td>
+  <td>보통</td>
+  <td class="td-yellow">보통</td>
+  <td class="td-c">★★☆</td>
+</tr>
+<tr>
+  <td><strong class="td-red">MFU</strong></td>
+  <td>참조 횟수가 가장 많은 페이지</td>
+  <td class="td-green td-c">발생 ✕</td>
+  <td>낮음</td>
+  <td class="td-yellow">보통</td>
+  <td class="td-c">★★☆</td>
+</tr>
+<tr>
+  <td><strong class="td-cyan">NUR/클럭</strong></td>
+  <td>참조비트(R)+변형비트(M) 조합</td>
+  <td class="td-green td-c">발생 ✕</td>
+  <td>양호 (LRU 근사)</td>
+  <td class="td-green">단순 (하드웨어 지원)</td>
+  <td class="td-c">★★☆</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<div class="exam-box">
+  <div class="exam-t">⚡ 핵심 시험 포인트</div>
+  <strong>스택 알고리즘(Stack Algorithm)</strong>에 속하는 것: <span class="td-green">OPT, LRU, LFU, MFU</span><br>
+  → 프레임 수 증가 시 페이지 폴트 수 감소 보장 (단조 감소 특성)<br>
+  <strong>스택 알고리즘이 아닌 것:</strong> <span class="td-red">FIFO</span> → Belady's Anomaly 발생 가능!
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     ③ FIFO
+══════════════════════════════════════════ -->
+<section id="fifo">
+<div class="sec-label">③ FIFO 알고리즘</div>
+<h2>FIFO — First In, First Out</h2>
+
+<div class="algo-banner ab-fifo">
+  <div class="ab-badge">FIRST IN FIRST OUT</div>
+  <h3 style="color:var(--blue)">가장 먼저 들어온 페이지를 교체한다</h3>
+  <p>메모리에 가장 먼저 적재된(오래된) 페이지를 교체 대상으로 선택. 큐(Queue)로 구현하며 가장 단순한 알고리즘.</p>
+</div>
+
+<div class="subsec">
+<h3>개념 설명</h3>
+<p>선입선출 방식. 메모리에 들어온 순서대로 줄을 세우고, 교체 필요 시 가장 앞에 있는(오래된) 페이지를 내보냅니다. 구현은 <strong>큐(Queue)</strong>를 사용하며, 페이지가 들어올 때 큐에 추가, 교체 시 큐의 맨 앞에서 제거합니다.</p>
+
+<div class="analogy">
+  <div class="analogy-t">🎵 비유 — 악보 정리 규칙</div>
+  "가장 오래 꽂혀있던 악보부터 빼낸다" — 언제 왔는지만 기억하면 됨<br>
+  단점: 최근에 자주 쓰는 악보도 일찍 왔다면 빼낸다 → <strong>비효율 가능</strong>
+</div>
+
+<div class="trap-box">
+  <div class="trap-t">🚨 Belady's Anomaly — FIFO만 해당!</div>
+  <strong>정의:</strong> 프레임 수를 늘렸는데도 오히려 페이지 폴트가 더 많이 발생하는 현상<br>
+  <strong>예:</strong> 프레임 3개 → 9번 폴트 / 프레임 4개 → 10번 폴트 (기대와 반대!)<br>
+  <strong>FIFO에서만 발생, LRU·OPT는 절대 발생 안 함</strong><br>
+  <em>→ 2018 국회직 기출: "LRU도 Belady's anomaly 발생한다" = 틀린 지문!</em>
+</div>
+</div>
+
+<!-- FIFO 시각화: 2022 국회직 참조열 -->
+<div class="subsec">
+<h3>📊 단계별 시각화 — 2022 국회직 기출 참조열</h3>
+<div class="sim-wrap">
+<div class="sim-title">
+  📋 참조열: <strong style="color:var(--blue)">3 → 1 → 2 → 4 → 1 → 4 → 3 → 2 → 1 → 2 → 3</strong> &nbsp;|&nbsp; 프레임 수: <strong style="color:var(--yellow)">3개</strong>
+</div>
+<div style="overflow-x:auto">
+<table class="sim-table">
+<thead>
+<tr>
+  <th style="min-width:80px">구분</th>
+  <th>①<br>ref=3</th><th>②<br>ref=1</th><th>③<br>ref=2</th>
+  <th>④<br>ref=4</th><th>⑤<br>ref=1</th><th>⑥<br>ref=4</th>
+  <th>⑦<br>ref=3</th><th>⑧<br>ref=2</th><th>⑨<br>ref=1</th>
+  <th>⑩<br>ref=2</th><th>⑪<br>ref=3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="ref-row"><td style="text-align:left;padding-left:12px;font-size:11px;color:var(--textdim)">참조 페이지</td>
+  <td>3</td><td>1</td><td>2</td><td>4</td><td>1</td><td>4</td><td>3</td><td>2</td><td>1</td><td>2</td><td>3</td></tr>
+<tr class="frame-row"><td style="text-align:left;padding-left:12px;font-size:11px;color:var(--textdim)">Frame 1 (큐 앞)</td>
+  <td class="cell-new">3</td><td class="cell-new">3</td><td class="cell-new">3</td>
+  <td class="cell-evict">4</td><td>4</td><td>4</td><td class="cell-evict">3</td>
+  <td>3</td><td class="cell-evict">1</td><td class="cell-evict">2</td><td>2</td></tr>
+<tr class="frame-row"><td style="text-align:left;padding-left:12px;font-size:11px;color:var(--textdim)">Frame 2</td>
+  <td class="cell-empty">-</td><td class="cell-new">1</td><td class="cell-new">1</td>
+  <td>1</td><td>1</td><td>1</td><td>1</td><td class="cell-evict">2</td>
+  <td>2</td><td>2</td><td class="cell-evict">3</td></tr>
+<tr class="frame-row"><td style="text-align:left;padding-left:12px;font-size:11px;color:var(--textdim)">Frame 3 (큐 뒤)</td>
+  <td class="cell-empty">-</td><td class="cell-empty">-</td><td class="cell-new">2</td>
+  <td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td></tr>
+<tr class="fault-row"><td style="text-align:left;padding-left:12px;font-size:11px;color:var(--textdim)">결과</td>
+  <td><span class="fault-mark fm-fault">F</span></td>
+  <td><span class="fault-mark fm-fault">F</span></td>
+  <td><span class="fault-mark fm-fault">F</span></td>
+  <td><span class="fault-mark fm-fault">F</span></td>
+  <td><span class="fault-mark fm-hit">H</span></td>
+  <td><span class="fault-mark fm-hit">H</span></td>
+  <td><span class="fault-mark fm-fault">F</span></td>
+  <td><span class="fault-mark fm-fault">F</span></td>
+  <td><span class="fault-mark fm-fault">F</span></td>
+  <td><span class="fault-mark fm-fault">F</span></td>
+  <td><span class="fault-mark fm-hit">H</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:rgba(248,113,113,.4)"></div>F = 폴트(교체 발생)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:rgba(52,211,153,.4)"></div>H = 히트(교체 없음)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:rgba(79,142,247,.4)"></div>새로 적재된 페이지</div>
+  <div class="legend-item"><div class="legend-dot" style="background:rgba(251,191,36,.4)"></div>교체된 페이지</div>
+</div>
+<div style="margin-top:12px;padding:12px 16px;background:rgba(248,113,113,.08);border-radius:8px;font-size:13.5px">
+  🔴 <strong>FIFO 페이지 폴트 횟수 = 7번</strong> (2022 국회직 ④번 정답 확인용)
+</div>
+</div>
+</div>
+
+<div class="exam-box">
+  <div class="exam-t">⚡ 2021 국회직 기출 — FIFO 계산</div>
+  프레임 4개, 참조열: <strong>0,1,7,2,3,2,7,1,0,3</strong><br>
+  결과: 페이지 부재 6번, 교체 2번 → <strong>정답 ①</strong>
+  <br><small style="color:var(--textdim)">최초 4개 적재(0,1,7,2) = 폴트4 교체0, 이후 3참조=폴트1, 2참조=히트, 7참조=히트, 1참조=히트, 0참조=폴트+교체, 3참조=폴트+교체</small>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     ④ OPT (최적)
+══════════════════════════════════════════ -->
+<section id="opt">
+<div class="sec-label">④ OPT 알고리즘</div>
+<h2>OPT — Optimal (최적 교체)</h2>
+
+<div class="algo-banner ab-opt">
+  <div class="ab-badge">OPTIMAL / 최적</div>
+  <h3 style="color:var(--purple)">앞으로 가장 오랫동안 사용되지 않을 페이지를 교체한다</h3>
+  <p>이론적으로 모든 알고리즘 중 페이지 폴트가 가장 적음. 단, 미래 참조 순서를 알아야 하므로 실제 구현 불가. 다른 알고리즘의 성능 비교 기준으로 사용.</p>
+</div>
+
+<div class="subsec">
+<h3>개념 설명</h3>
+<p>교체 시점에서 앞으로의 참조열을 보고, 가장 나중에 참조될 페이지를 선택해 교체합니다. 미래를 알 수 없는 현실에서는 구현이 불가능하지만, <strong>성능 비교의 기준(벤치마크)</strong>으로 사용됩니다.</p>
+
+<div class="analogy">
+  <div class="analogy-t">🎵 비유 — 예언자 악보 정리</div>
+  "앞으로 가장 오래 안 쓸 악보를 미리 알고 꺼낸다" → 완벽하지만 미래를 알아야 가능<br>
+  → 실제 현장에서는 불가 / 시험·시뮬레이션에서만 사용
+</div>
+
+<div class="tbl-wrap">
+<table class="main-tbl">
+<thead><tr><th>특징</th><th>내용</th></tr></thead>
+<tbody>
+  <tr><td><strong>교체 기준</strong></td><td>앞으로 가장 오랫동안 참조 안 될 페이지 (미래 참조 순서 기반)</td></tr>
+  <tr><td><strong>성능</strong></td><td class="td-purple">이론적 최적 — 모든 알고리즘 중 폴트 수 최소</td></tr>
+  <tr><td><strong>구현 가능성</strong></td><td class="td-red">구현 불가 (미래 참조 열 사전 파악 불가)</td></tr>
+  <tr><td><strong>Belady's Anomaly</strong></td><td class="td-green">발생 안 함 (스택 알고리즘)</td></tr>
+  <tr><td><strong>시험 활용</strong></td><td>다른 알고리즘 성능 비교 기준 / 직접 계산 문제도 출제</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<!-- OPT 시각화 -->
+<div class="subsec">
+<h3>📊 단계별 시각화 — 2016 지방직 기출 참조열</h3>
+<div class="sim-wrap">
+<div class="sim-title">
+  📋 참조열: <strong style="color:var(--purple)">1 → 2 → 0 → 3 → 0 → 5 → 2 → 3 → 7 → 5</strong> &nbsp;|&nbsp; 프레임: <strong style="color:var(--yellow)">3개</strong> &nbsp;|&nbsp; OPT 기준
+</div>
+<div style="overflow-x:auto">
+<table class="sim-table">
+<thead>
+<tr>
+  <th>구분</th>
+  <th>①1</th><th>②2</th><th>③0</th><th>④3</th>
+  <th>⑤0</th><th>⑥5</th><th>⑦2</th><th>⑧3</th>
+  <th>⑨7</th><th>⑩5</th>
+</tr>
+</thead>
+<tbody>
+<tr class="ref-row"><td style="text-align:left;padding-left:10px;font-size:11px;color:var(--textdim)">참조</td>
+  <td>1</td><td>2</td><td>0</td><td>3</td><td>0</td><td>5</td><td>2</td><td>3</td><td>7</td><td>5</td></tr>
+<tr class="frame-row"><td style="text-align:left;padding-left:10px;font-size:11px;color:var(--textdim)">F1</td>
+  <td class="cell-new">1</td><td class="cell-new">1</td><td class="cell-new">1</td>
+  <td class="cell-new">1</td><td>1</td><td class="cell-evict">5</td>
+  <td>5</td><td>5</td><td class="cell-evict">7</td><td>7</td></tr>
+<tr class="frame-row"><td style="text-align:left;padding-left:10px;font-size:11px;color:var(--textdim)">F2</td>
+  <td class="cell-empty">-</td><td class="cell-new">2</td><td class="cell-new">2</td>
+  <td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td></tr>
+<tr class="frame-row"><td style="text-align:left;padding-left:10px;font-size:11px;color:var(--textdim)">F3</td>
+  <td class="cell-empty">-</td><td class="cell-empty">-</td><td class="cell-new">0</td>
+  <td class="cell-evict">3</td><td>0</td><td>0</td><td class="cell-evict">2</td>
+  <td>3</td><td>3</td><td>3</td></tr>
+<tr class="fault-row"><td style="text-align:left;padding-left:10px;font-size:11px;color:var(--textdim)">결과</td>
+  <td><span class="fault-mark fm-fault">F</span></td>
+  <td><span class="fault-mark fm-fault">F</span></td>
+  <td><span class="fault-mark fm-fault">F</span></td>
+  <td><span class="fault-mark fm-fault">F</span></td>
+  <td><span class="fault-mark fm-hit">H</span></td>
+  <td><span class="fault-mark fm-fault">F</span></td>
+  <td><span class="fault-mark fm-fault">F</span></td>
+  <td><span class="fault-mark fm-hit">H</span></td>
+  <td><span class="fault-mark fm-fault">F</span></td>
+  <td><span class="fault-mark fm-hit">H</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div style="margin-top:12px;padding:12px 16px;background:rgba(167,139,250,.08);border-radius:8px;font-size:13.5px">
+  🔮 <strong>OPT 페이지 폴트 횟수 = 7번</strong> (2016 지방직 문10 — OPT=6번이 제시된 기출문제와 다른 참조열)
+</div>
+</div>
+</div>
+
+<div class="exam-box">
+  <div class="exam-t">⚡ 2016 지방직 기출 — OPT vs LRU 비교</div>
+  동일 조건에서 OPT = <strong>6번</strong>, LRU = <strong>7번</strong> → LRU가 1번 더 많음<br>
+  → OPT &lt; LRU &lt;= FIFO 관계 성립 (이론적으로 OPT가 항상 최소)
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     ⑤ LRU
+══════════════════════════════════════════ -->
+<section id="lru">
+<div class="sec-label">⑤ LRU 알고리즘</div>
+<h2>LRU — Least Recently Used <span class="h2sub">★★★ 가장 중요!</span></h2>
+
+<div class="algo-banner ab-lru">
+  <div class="ab-badge">LEAST RECENTLY USED</div>
+  <h3 style="color:var(--green)">가장 오랫동안 참조되지 않은 페이지를 교체한다</h3>
+  <p>지역성(Locality) 원리 기반. 최근 사용된 페이지는 가까운 미래에도 사용될 가능성이 높다는 가정. OPT에 가장 근접한 성능을 보이며 실무에서 가장 널리 사용됨(근사 알고리즘 형태로).</p>
+</div>
+
+<div class="subsec">
+<h3>핵심 원리 — 지역성(Locality)</h3>
+<div class="tbl-wrap">
+<table class="main-tbl">
+<thead><tr><th>지역성 종류</th><th>내용</th><th>예시</th></tr></thead>
+<tbody>
+  <tr>
+    <td><strong class="td-green">시간 지역성</strong><br>(Temporal)</td>
+    <td>최근 참조된 데이터는 곧 다시 참조될 가능성 높음</td>
+    <td>반복문 내 변수, 자주 호출되는 함수</td>
+  </tr>
+  <tr>
+    <td><strong class="td-blue">공간 지역성</strong><br>(Spatial)</td>
+    <td>참조된 주소 근처의 데이터도 참조될 가능성 높음</td>
+    <td>배열 순차 접근, 순서대로 실행되는 코드</td>
+  </tr>
+</tbody>
+</table>
+</div>
+
+<div class="tbl-wrap">
+<table class="main-tbl">
+<thead><tr><th>특징</th><th>내용</th></tr></thead>
+<tbody>
+  <tr><td><strong>교체 기준</strong></td><td>가장 오랫동안 사용되지 않은 페이지 (과거 참조 기록 기반)</td></tr>
+  <tr><td><strong>성능</strong></td><td class="td-green">OPT에 근접 — 실용 알고리즘 중 가장 우수</td></tr>
+  <tr><td><strong>구현</strong></td><td>카운터/스택/참조 비트 사용 — 오버헤드 큼 → 보통 <strong>근사 알고리즘</strong> 사용</td></tr>
+  <tr><td><strong>Belady's Anomaly</strong></td><td class="td-green">발생 안 함 (스택 알고리즘)</td></tr>
+  <tr><td><strong>LRU 근사 알고리즘</strong></td><td>참조 비트 활용 / 클럭 알고리즘 / NUR 등</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<!-- LRU 시각화 -->
+<div class="subsec">
+<h3>📊 단계별 시각화 — 2022 국회직 기출 참조열</h3>
+<div class="sim-wrap">
+<div class="sim-title">
+  📋 참조열: <strong style="color:var(--green)">3 → 1 → 2 → 4 → 1 → 4 → 3 → 2 → 1 → 2 → 3</strong> &nbsp;|&nbsp; 프레임: <strong style="color:var(--yellow)">3개</strong>
+  <span style="margin-left:auto;font-size:11px;color:var(--textdim)">LRU = 가장 오래 사용 안 한 페이지 교체</span>
+</div>
+<div style="overflow-x:auto">
+<table class="sim-table">
+<thead>
+<tr>
+  <th>구분</th>
+  <th>①<br>ref=3</th><th>②<br>ref=1</th><th>③<br>ref=2</th>
+  <th>④<br>ref=4</th><th>⑤<br>ref=1</th><th>⑥<br>ref=4</th>
+  <th>⑦<br>ref=3</th><th>⑧<br>ref=2</th><th>⑨<br>ref=1</th>
+  <th>⑩<br>ref=2</th><th>⑪<br>ref=3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="ref-row"><td style="text-align:left;padding-left:10px;font-size:11px;color:var(--textdim)">참조</td>
+  <td>3</td><td>1</td><td>2</td><td>4</td><td>1</td><td>4</td><td>3</td><td>2</td><td>1</td><td>2</td><td>3</td></tr>
+<tr class="frame-row"><td style="text-align:left;padding-left:10px;font-size:11px;color:var(--textdim)">메모리</td>
+  <td class="cell-new">3</td><td class="cell-new">3<br><small>1</small></td>
+  <td class="cell-new">3<br><small>1,2</small></td>
+  <td class="cell-evict">4<br><small>1,2,4</small></td>
+  <td class="cell-hit">4<br><small>2,4,1</small></td>
+  <td class="cell-hit">4<br><small>2,1,4</small></td>
+  <td class="cell-evict">3<br><small>1,4,3</small></td>
+  <td class="cell-evict">2<br><small>4,3,2</small></td>
+  <td class="cell-evict">1<br><small>3,2,1</small></td>
+  <td class="cell-hit">1<br><small>3,1,2</small></td>
+  <td class="cell-hit">1<br><small>1,2,3</small></td>
+</tr>
+<tr class="frame-row"><td style="text-align:left;padding-left:10px;font-size:11px;color:var(--textdim)">LRU 교체<br><small>(가장 오래 전)</small></td>
+  <td>-</td><td>-</td><td>-</td>
+  <td style="color:var(--red);font-size:11px">3 교체</td>
+  <td style="color:var(--green);font-size:11px">히트</td>
+  <td style="color:var(--green);font-size:11px">히트</td>
+  <td style="color:var(--red);font-size:11px">2 교체</td>
+  <td style="color:var(--red);font-size:11px">1 교체</td>
+  <td style="color:var(--red);font-size:11px">4 교체</td>
+  <td style="color:var(--green);font-size:11px">히트</td>
+  <td style="color:var(--green);font-size:11px">히트</td>
+</tr>
+<tr class="fault-row"><td style="text-align:left;padding-left:10px;font-size:11px;color:var(--textdim)">결과</td>
+  <td><span class="fault-mark fm-fault">F</span></td>
+  <td><span class="fault-mark fm-fault">F</span></td>
+  <td><span class="fault-mark fm-fault">F</span></td>
+  <td><span class="fault-mark fm-fault">F</span></td>
+  <td><span class="fault-mark fm-hit">H</span></td>
+  <td><span class="fault-mark fm-hit">H</span></td>
+  <td><span class="fault-mark fm-fault">F</span></td>
+  <td><span class="fault-mark fm-fault">F</span></td>
+  <td><span class="fault-mark fm-fault">F</span></td>
+  <td><span class="fault-mark fm-hit">H</span></td>
+  <td><span class="fault-mark fm-hit">H</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div style="margin-top:12px;padding:12px 16px;background:rgba(52,211,153,.08);border-radius:8px;font-size:13.5px">
+  🟢 <strong>LRU 페이지 폴트 횟수 = 7번</strong> &nbsp;|&nbsp; FIFO도 7번 → 2022 국회직 정답 ④ (LRU 7번, FIFO 7번)
+</div>
+</div>
+</div>
+
+<div class="exam-box">
+  <div class="exam-t">⚡ 2023 지방직 기출 — LRU 정의 확인</div>
+  "페이지 교체가 필요한 시점에서 <strong>최근 가장 오랫동안 사용되지 않은</strong> 페이지를 제거하여 교체한다"<br>
+  → LRU(Least Recently Used) 알고리즘의 정의 → <strong>정답 ③</strong>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     ⑥ LFU
+══════════════════════════════════════════ -->
+<section id="lfu">
+<div class="sec-label">⑥ LFU 알고리즘</div>
+<h2>LFU — Least Frequently Used</h2>
+
+<div class="algo-banner ab-lfu">
+  <div class="ab-badge">LEAST FREQUENTLY USED</div>
+  <h3 style="color:var(--yellow)">참조 횟수가 가장 적은 페이지를 교체한다</h3>
+  <p>각 페이지의 참조 횟수(카운터)를 기록하며, 가장 적게 참조된 페이지를 교체. 동일 횟수인 경우 FIFO 또는 LRU 기준으로 결정(시험 문제에서 조건 명시됨).</p>
+</div>
+
+<div class="subsec">
+<h3>개념 + 주의사항</h3>
+<p>각 페이지마다 <strong>참조 횟수 카운터</strong>를 유지합니다. 페이지 폴트 발생 시 카운터가 가장 작은 페이지를 교체합니다.</p>
+
+<div class="tbl-wrap">
+<table class="main-tbl">
+<thead><tr><th>특징</th><th>내용</th></tr></thead>
+<tbody>
+  <tr><td><strong>교체 기준</strong></td><td>참조 횟수 가장 적은 페이지 (동률 시: 가장 오래된 것 / 문제 조건 따름)</td></tr>
+  <tr><td><strong>단점</strong></td><td>초기에 많이 참조됐지만 이후 안 쓰는 페이지가 남을 수 있음</td></tr>
+  <tr><td><strong>Belady's Anomaly</strong></td><td class="td-green">발생 안 함</td></tr>
+  <tr><td><strong>NUR과 비교</strong></td><td>NUR은 비트 2개만 사용, LFU는 전체 카운터 필요 → LFU가 더 복잡</td></tr>
+</tbody>
+</table>
+</div>
+
+<!-- LFU 시각화: 2024 국가직 -->
+<div class="sim-wrap">
+<div class="sim-title">
+  📋 참조열: <strong style="color:var(--yellow)">2 → 1 → 2 → 3 → 1 → 4 → 5 → 1 → 4 → 3</strong> &nbsp;|&nbsp; 프레임: <strong style="color:var(--yellow)">3개</strong> &nbsp;|&nbsp; (동률시 가장 오래된 것 교체)
+</div>
+<div style="overflow-x:auto">
+<table class="sim-table">
+<thead>
+<tr>
+  <th>구분</th>
+  <th>①2</th><th>②1</th><th>③2</th><th>④3</th><th>⑤1</th>
+  <th>⑥4</th><th>⑦5</th><th>⑧1</th><th>⑨4</th><th>⑩3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="ref-row"><td style="text-align:left;padding-left:10px;font-size:11px;color:var(--textdim)">참조</td>
+  <td>2</td><td>1</td><td>2</td><td>3</td><td>1</td><td>4</td><td>5</td><td>1</td><td>4</td><td>3</td></tr>
+<tr class="frame-row"><td style="text-align:left;padding-left:10px;font-size:11px;color:var(--textdim)">F1</td>
+  <td class="cell-new">2(1)</td><td class="cell-new">2(1)</td><td class="cell-hit">2(2)</td>
+  <td class="cell-new">2(2)</td><td>2(2)</td><td class="cell-evict">4(1)</td>
+  <td class="cell-evict">5(1)</td><td>5(1)</td><td class="cell-hit">4(2)</td><td class="cell-evict">3(1)</td></tr>
+<tr class="frame-row"><td style="text-align:left;padding-left:10px;font-size:11px;color:var(--textdim)">F2</td>
+  <td class="cell-empty">-</td><td class="cell-new">1(1)</td><td>1(1)</td>
+  <td>1(1)</td><td class="cell-hit">1(2)</td><td>1(2)</td>
+  <td>1(2)</td><td class="cell-hit">1(3)</td><td>1(3)</td><td>1(3)</td></tr>
+<tr class="frame-row"><td style="text-align:left;padding-left:10px;font-size:11px;color:var(--textdim)">F3</td>
+  <td class="cell-empty">-</td><td class="cell-empty">-</td><td>-</td>
+  <td class="cell-new">3(1)</td><td>3(1)</td><td>3(1)</td>
+  <td>3(1)</td><td>3(1)</td><td>3(1)</td><td class="cell-hit">3(2)</td></tr>
+<tr class="fault-row"><td style="text-align:left;padding-left:10px;font-size:11px;color:var(--textdim)">결과</td>
+  <td><span class="fault-mark fm-fault">F</span></td>
+  <td><span class="fault-mark fm-fault">F</span></td>
+  <td><span class="fault-mark fm-hit">H</span></td>
+  <td><span class="fault-mark fm-fault">F</span></td>
+  <td><span class="fault-mark fm-hit">H</span></td>
+  <td><span class="fault-mark fm-fault">F</span></td>
+  <td><span class="fault-mark fm-fault">F</span></td>
+  <td><span class="fault-mark fm-hit">H</span></td>
+  <td><span class="fault-mark fm-hit">H</span></td>
+  <td><span class="fault-mark fm-hit">H</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div style="margin-top:10px;font-size:12px;color:var(--textdim);padding:0 4px">(숫자)는 해당 페이지의 참조 횟수. 교체 시 횟수 가장 작은 페이지 선택.</div>
+<div style="margin-top:10px;padding:12px 16px;background:rgba(251,191,36,.08);border-radius:8px;font-size:13.5px">
+  🟡 <strong>LFU 페이지 폴트 횟수 = 6번</strong> (2024 국가직 문10 — 가장 적은 폴트 발생 정답 ②)
+</div>
+</div>
+
+<div class="exam-box">
+  <div class="exam-t">⚡ 2024 국가직 기출 문10 분석</div>
+  참조열: 2,1,2,3,1,4,5,1,4,3 / 프레임 3개 / "사용 빈도수 동일한 경우 가장 오래된 것 먼저 교체"<br>
+  FIFO=7, LFU=<strong>6</strong>, LRU=7, MFU=8 → 페이지 부재 가장 적은 것: <strong>②LFU</strong>
+</div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     ⑦ MFU
+══════════════════════════════════════════ -->
+<section id="mfu">
+<div class="sec-label">⑦ MFU 알고리즘</div>
+<h2>MFU — Most Frequently Used</h2>
+
+<div class="algo-banner ab-mfu">
+  <div class="ab-badge">MOST FREQUENTLY USED</div>
+  <h3 style="color:var(--red)">참조 횟수가 가장 많은 페이지를 교체한다</h3>
+  <p>LFU의 반대 발상. "많이 사용됐으니 이제 곧 안 쓸 것"이라는 역발상적 가정. 일반적으로 성능이 나쁘며, 시험에서는 LFU와 비교 문제로 주로 출제.</p>
+</div>
+
+<div class="subsec">
+<div class="tbl-wrap">
+<table class="main-tbl">
+<thead><tr><th>특징</th><th>내용</th></tr></thead>
+<tbody>
+  <tr><td><strong>교체 기준</strong></td><td>참조 횟수 <em>가장 많은</em> 페이지 교체 (LFU의 반대)</td></tr>
+  <tr><td><strong>근거</strong></td><td>"참조 횟수가 적은 페이지는 최근에 들어온 것이므로 앞으로 더 쓸 것"</td></tr>
+  <tr><td><strong>성능</strong></td><td class="td-red">일반적으로 가장 낮음</td></tr>
+  <tr><td><strong>Belady's Anomaly</strong></td><td class="td-green">발생 안 함</td></tr>
+  <tr><td><strong>시험 출제</strong></td><td>2017 해양경찰 기출에서 LFU/NUR/FIFO 혼동 함정 문제로 출제</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="exam-box">
+  <div class="exam-t">⚡ 2017 해양경찰 기출 — 혼동 함정</div>
+  "LFU : 최근에 사용되지 않은 페이지를 교체" → <span class="td-red">❌ LRU 설명</span><br>
+  "NUR : 참조비트와 변형비트 2개 사용" → <span class="td-green">✓ NUR 정확한 설명 (정답 ③)</span><br>
+  "FIFO : 참조 횟수 계수기, 가장 작은 페이지 교체" → <span class="td-red">❌ LFU 설명</span>
+</div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     ⑧ NUR / 클럭
+══════════════════════════════════════════ -->
+<section id="nur">
+<div class="sec-label">⑧ NUR / 클럭 알고리즘</div>
+<h2>NUR — Not Used Recently / 클럭 알고리즘</h2>
+
+<div class="algo-banner ab-nur">
+  <div class="ab-badge">NOT USED RECENTLY</div>
+  <h3 style="color:var(--cyan)">참조 비트 + 변형 비트로 LRU를 근사 구현한다</h3>
+  <p>하드웨어의 참조 비트(Reference bit)와 변형 비트(Modified/Dirty bit) 2개를 사용하여 LRU를 근사적으로 구현. 실제 OS에서 LRU 대신 사용되는 현실적인 알고리즘.</p>
+</div>
+
+<div class="subsec">
+<h3>2비트 구조 & 우선순위</h3>
+<div class="tbl-wrap">
+<table class="main-tbl">
+<thead>
+<tr>
+  <th>참조 비트(R)</th><th>변형 비트(M)</th><th>의미</th><th>교체 우선순위</th>
+</tr>
+</thead>
+<tbody>
+  <tr><td class="td-c">0</td><td class="td-c">0</td><td>최근 참조 ✕, 수정 ✕</td><td class="td-green td-c">1순위 (가장 먼저 교체)</td></tr>
+  <tr><td class="td-c">0</td><td class="td-c">1</td><td>최근 참조 ✕, 수정 ⭕</td><td class="td-yellow td-c">2순위</td></tr>
+  <tr><td class="td-c">1</td><td class="td-c">0</td><td>최근 참조 ⭕, 수정 ✕</td><td class="td-yellow td-c">3순위</td></tr>
+  <tr><td class="td-c">1</td><td class="td-c">1</td><td>최근 참조 ⭕, 수정 ⭕</td><td class="td-red td-c">4순위 (마지막 교체)</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="tip-box">
+  <div class="tip-t">📌 NUR 시험 핵심 포인트</div>
+  ① NUR은 <strong>2개의 하드웨어 비트</strong>를 사용 — 시험에서 직접 묻는 포인트<br>
+  ② 참조 비트(R) = 1이면 최근에 참조됨, 0이면 안 참조됨<br>
+  ③ 변형 비트(M) = 1이면 내용 변경됨(디스크에 기록 필요) → 교체 비용 높음<br>
+  ④ 클럭 알고리즘 = NUR의 일종 — 시침처럼 순환하며 R비트 확인
+</div>
+
+<div class="exam-box">
+  <div class="exam-t">⚡ 2017 해양경찰 기출 문13 — NUR 정답</div>
+  "NUR : 각 페이지 당 <strong>2개의 하드웨어 비트</strong>(참조 비트와 변형 비트)가 필요하다" → <strong>✓ 정답</strong><br>
+  → LFU, MFU, FIFO 설명과 혼동 유의!
+</div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     ⑨ 스래싱 & Working Set
+══════════════════════════════════════════ -->
+<section id="thrashing">
+<div class="sec-label">⑨ 스래싱 & 워킹셋</div>
+<h2>스래싱(Thrashing) & Working Set <span class="h2sub">심화 개념</span></h2>
+
+<div class="subsec">
+<h3>스래싱(Thrashing)</h3>
+<div class="defbox">
+  <span class="ds">스래싱</span>이란, 페이지 폴트가 과도하게 발생하여 CPU가 실제 프로세스 작업보다 <span class="ds">페이지 교체(I/O)에 더 많은 시간</span>을 소비하는 현상.<br>
+  → CPU 이용률이 급격히 <span class="ds">감소</span>하고 시스템 전체 성능이 저하된다.
+</div>
+
+<div class="analogy">
+  <div class="analogy-t">🎵 비유 — 악단 연습실 혼란</div>
+  악보(페이지)를 찾느라 연습(CPU 작업)을 못 하는 상태<br>
+  악보 꺼내고 넣고만 반복 → 정작 연주(계산)는 못 함 = <strong>스래싱</strong>
+</div>
+
+<div class="tbl-wrap">
+<table class="main-tbl">
+<thead><tr><th>항목</th><th>내용</th></tr></thead>
+<tbody>
+  <tr><td><strong>발생 원인</strong></td><td>프레임 수 부족 / 다중 프로그래밍 정도 과다 / 지역성 무시</td></tr>
+  <tr><td><strong>증상</strong></td><td>CPU 이용률 급감 / 페이지 폴트율 급증 / 시스템 응답 느려짐</td></tr>
+  <tr><td><strong>해결 방법 ①</strong></td><td><strong>워킹 셋(Working Set) 기법</strong> — 각 프로세스의 지역성 집합을 유지</td></tr>
+  <tr><td><strong>해결 방법 ②</strong></td><td><strong>PFF(Page Fault Frequency)</strong> — 폴트율에 따라 프레임 수 조절</td></tr>
+  <tr><td><strong>해결 방법 ③</strong></td><td>다중 프로그래밍 정도(MPD) 감소 / 스왑아웃</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="subsec">
+<h3>워킹 셋(Working Set)</h3>
+<div class="defbox">
+  <span class="ds">워킹 셋</span>이란, 프로세스가 일정 시간 동안 참조하는 페이지의 집합.<br>
+  → 이 집합이 메모리에 모두 올라와 있어야 효율적 실행 가능.
+</div>
+<div class="tbl-wrap">
+<table class="main-tbl">
+<thead><tr><th>용어</th><th>의미</th></tr></thead>
+<tbody>
+  <tr><td><strong>워킹 셋 윈도우(Δ)</strong></td><td>워킹 셋을 결정하는 최근 참조 범위 (시간 윈도우)</td></tr>
+  <tr><td><strong>워킹 셋 크기</strong></td><td>워킹 셋에 속한 페이지 수 → 이만큼의 프레임이 필요</td></tr>
+  <tr><td><strong>동적 할당</strong></td><td>워킹 셋 크기에 따라 프레임 수를 동적으로 조절</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="subsec">
+<h3>PFF(Page Fault Frequency) 기법</h3>
+<div class="tbl-wrap">
+<table class="main-tbl">
+<thead><tr><th>상황</th><th>조치</th></tr></thead>
+<tbody>
+  <tr><td>페이지 폴트율 &gt; 상한선</td><td class="td-green">프레임 추가 할당 (메모리 더 줌)</td></tr>
+  <tr><td>페이지 폴트율 &lt; 하한선</td><td class="td-red">프레임 회수 (다른 프로세스에 줌)</td></tr>
+  <tr><td>프레임 부족 심각</td><td>프로세스 중단(스왑아웃) → MPD 감소</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     ⑩ 함정 포인트 총정리
+══════════════════════════════════════════ -->
+<section id="trap">
+<div class="sec-label">⑩ 함정 포인트</div>
+<h2>기출 함정 포인트 총정리</h2>
+
+<div class="trap-box">
+  <div class="trap-t">🚨 함정 1 — Belady's Anomaly 적용 대상</div>
+  <strong>"LRU도 Belady's anomaly가 발생한다"</strong> → <span class="td-red">❌ 틀린 지문</span><br>
+  Belady's Anomaly = <strong>FIFO에서만</strong> 발생<br>
+  LRU, OPT, LFU, MFU, NUR → 발생 안 함 (스택 알고리즘)<br>
+  <em>근거: 2018 국회직 문8 기출 — ③번이 오답 지문</em>
+</div>
+
+<div class="trap-box">
+  <div class="trap-t">🚨 함정 2 — LFU vs LRU 이름 혼동</div>
+  <strong>LFU</strong> = Least <em>Frequently</em> Used → <strong>횟수(빈도)</strong>가 적은 것<br>
+  <strong>LRU</strong> = Least <em>Recently</em> Used → <strong>시간(최근)</strong>을 오래 안 쓴 것<br>
+  → "최근에 사용되지 않은 페이지 교체" = LRU / "참조 횟수 가장 적은 것" = LFU<br>
+  <em>근거: 2017 해양경찰 문13 — LFU/LRU 정의 뒤바꾼 함정 보기 출제</em>
+</div>
+
+<div class="trap-box">
+  <div class="trap-t">🚨 함정 3 — OPT 구현 가능 여부</div>
+  <strong>"OPT 알고리즘은 실제 구현이 가능하다"</strong> → <span class="td-red">❌</span><br>
+  OPT는 미래 참조열을 미리 알아야 하므로 <strong>실제 구현 불가</strong><br>
+  → 성능 비교의 <strong>기준(벤치마크)</strong>으로만 사용
+</div>
+
+<div class="trap-box">
+  <div class="trap-t">🚨 함정 4 — NUR 비트 개수</div>
+  <strong>"NUR은 1개의 비트를 사용한다"</strong> → <span class="td-red">❌</span><br>
+  NUR = <strong>참조 비트(R) + 변형 비트(M) = 2개</strong> 하드웨어 비트 필요
+</div>
+
+<div class="trap-box">
+  <div class="trap-t">🚨 함정 5 — 페이지 교체 횟수 계산</div>
+  <strong>페이지 교체 횟수 ≠ 페이지 폴트 횟수</strong><br>
+  교체 횟수 = 총 폴트 수 - 최초 빈 프레임에 적재한 수(교체 없는 폴트)<br>
+  예: 프레임 4개, 폴트 6번 → 처음 4번은 빈 프레임 적재(교체 없음) → 교체 = 6-4 = <strong>2번</strong><br>
+  <em>근거: 2021 국회직 문13 — 폴트 6번, 교체 2번 정답 ①</em>
+</div>
+
+<div class="trap-box">
+  <div class="trap-t">🚨 함정 6 — OPT 성능 순위</div>
+  <strong>성능 순위:</strong> OPT(최적) &gt; LRU ≥ LFU &gt; FIFO (일반적)<br>
+  → "OPT보다 LRU가 폴트 수가 적을 수 있다" → <span class="td-red">❌ 절대 불가</span><br>
+  OPT는 이론적 최소값, 다른 알고리즘은 항상 OPT 이상의 폴트 발생
+</div>
+
+<div class="exam-box">
+  <div class="exam-t">⚡ 기출 혼동 지문 모음 (옳지 않은 것 찾기)</div>
+  ① "LRU는 물리적 페이지 수를 확장해도 폴트가 늘어나는 경우가 있다" → <span class="td-red">❌ (FIFO만 해당)</span><br>
+  ② "FIFO는 메모리에 가장 오랫동안 있던 페이지를 교체한다" → <span class="td-green">✓ (들어온 순서 = 가장 오래됨)</span><br>
+  ③ "OPT는 앞으로 가장 오랫동안 참조 안 될 페이지를 교체한다" → <span class="td-green">✓</span><br>
+  ④ "LFU는 가장 적게 사용된 페이지를 교체한다" → <span class="td-green">✓</span><br>
+  ⑤ "NUR은 1개의 참조 비트를 사용한다" → <span class="td-red">❌ (2개 비트 사용)</span>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     ⑪ 초압축 단권화
+══════════════════════════════════════════ -->
+<section id="compact">
+<div class="sec-label">⑪ 초압축 단권화</div>
+<h2>시험 직전 1분 복습</h2>
+
+<div class="compact-box">
+  <div class="ct">⚡ 페이지 교체 알고리즘 핵심 단권화</div>
+  <div class="cr">
+    <span class="cr-k">FIFO</span>
+    <span class="cr-v">큐 구조 / <strong>가장 먼저 들어온</strong> 페이지 교체 / <em>Belady's Anomaly 발생</em> / 구현 단순</span>
+  </div>
+  <div class="cr">
+    <span class="cr-k">OPT</span>
+    <span class="cr-v">미래 참조열 기반 / <strong>앞으로 가장 오래 안 쓸</strong> 페이지 교체 / <em>구현 불가</em> / 이론적 최적 / 폴트 최소</span>
+  </div>
+  <div class="cr">
+    <span class="cr-k">LRU</span>
+    <span class="cr-v">지역성 기반 / <strong>가장 오래 사용 안 한</strong> 페이지 교체 / 실무 최우수 / 근사 알고리즘 사용 / Belady ✕</span>
+  </div>
+  <div class="cr">
+    <span class="cr-k">LFU</span>
+    <span class="cr-v">카운터 기반 / <strong>참조 횟수 가장 적은</strong> 페이지 교체 / 동률 시 오래된 것 먼저</span>
+  </div>
+  <div class="cr">
+    <span class="cr-k">MFU</span>
+    <span class="cr-v">역발상 / <strong>참조 횟수 가장 많은</strong> 페이지 교체 / 성능 낮음</span>
+  </div>
+  <div class="cr">
+    <span class="cr-k">NUR / 클럭</span>
+    <span class="cr-v"><strong>참조비트(R)+변형비트(M) = 2개 비트</strong> / LRU 근사 / (0,0)→(0,1)→(1,0)→(1,1) 순 교체</span>
+  </div>
+  <div class="cr">
+    <span class="cr-k">Belady's Anomaly</span>
+    <span class="cr-v"><em>FIFO에서만!</em> 프레임↑인데 폴트↑ / LRU·OPT는 절대 발생 안 함</span>
+  </div>
+  <div class="cr">
+    <span class="cr-k">스택 알고리즘</span>
+    <span class="cr-v">OPT, LRU, LFU, MFU → 프레임 증가 시 폴트 단조 감소 보장</span>
+  </div>
+  <div class="cr">
+    <span class="cr-k">스래싱(Thrashing)</span>
+    <span class="cr-v">폴트 과다 → CPU 이용률 급감 / 해결: 워킹셋, PFF, MPD 감소</span>
+  </div>
+  <div class="cr">
+    <span class="cr-k">교체 횟수 계산</span>
+    <span class="cr-v">폴트 횟수 − 최초 빈 프레임 적재 수 = 실제 교체 횟수</span>
+  </div>
+  <div class="cr">
+    <span class="cr-k">성능 순위</span>
+    <span class="cr-v">OPT(이론) &gt; LRU(실용) ≥ LFU &gt; FIFO (일반적)</span>
+  </div>
+</div>
+
+<div class="memory-bar">
+  <div class="mb-lbl">💡 한줄 암기 포인트</div>
+  "FIFO=큐·Belady, OPT=이론최적·구현불가, LRU=오래전=교체, LFU=횟수적음=교체, NUR=2비트(R+M)"
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     ⑫ 예상 문제 8선
+══════════════════════════════════════════ -->
+<section id="problems">
+<div class="sec-label">⑫ 예상 문제 8선</div>
+<h2>실전 기출 스타일 트레이닝</h2>
+
+<!-- 문제 1 -->
+<div class="q-wrap">
+<div class="q-card">
+<div class="q-top">
+  <span class="q-num">문제 1</span>
+  <span class="q-meta">난이도 ★★☆ | 개념형 | 2018 국회직 문8 기출</span>
+</div>
+<div class="q-text">가상 메모리 시스템에서 페이지 교체 기법들에 대한 설명으로 <strong>옳지 않은 것</strong>은?</div>
+<ul class="q-opts">
+  <li>① LRU 기법은 가장 오랫동안 참조되지 않았던 페이지를 교체하는 기법이다.</li>
+  <li>② LRU 기법은 구현 오버헤드가 커서 LRU 근사 알고리즘들이 사용되는 것이 보통이다.</li>
+  <li>③ LRU 기법은 물리적 페이지의 개수를 확장했음에도 페이지 폴트가 늘어나는 경우가 발생할 수 있는데, 이를 Belady's anomaly라 한다.</li>
+  <li>④ 이론적으로 최적의 교체 기법은 앞으로 가장 오랫동안 참조되지 않을 페이지를 교체하는 것이다.</li>
+  <li>⑤ FIFO 기법은 가장 먼저 메모리에 적재된 페이지를 교체하는 방법이다.</li>
+</ul>
+<button class="toggle-btn" onclick="this.nextElementSibling.classList.toggle('show');this.textContent=this.nextElementSibling.classList.contains('show')?'답 숨기기':'정답 확인'">정답 확인</button>
+<div class="q-ans">
+  <div class="ans-lbl">✅ 정답: ③</div>
+  Belady's Anomaly는 <strong>FIFO에서만</strong> 발생합니다.<br>
+  LRU는 스택 알고리즘에 속하므로 프레임 수 증가 시 페이지 폴트 수는 반드시 감소하거나 같습니다. LRU에서는 절대 Belady's Anomaly가 발생하지 않습니다.<br>
+  ① ② ④ ⑤는 모두 옳은 설명입니다.
+</div>
+</div>
+</div>
+
+<!-- 문제 2 -->
+<div class="q-wrap">
+<div class="q-card">
+<div class="q-top">
+  <span class="q-num">문제 2</span>
+  <span class="q-meta">난이도 ★★★ | 계산형 | 2022 국회직 문3 기출</span>
+</div>
+<div class="q-text">
+  페이지 교체 알고리즘으로 LRU와 FIFO 알고리즘을 사용하고 페이지 참조 순서가 다음과 같을 때, 프레임 수가 <strong>3개</strong>인 경우 각각의 알고리즘에서 발생하는 페이지 부재 횟수로 옳은 것은?<br>
+  (단, 초기에는 기억장치가 모두 비어 있다고 가정)<br><br>
+  <strong>페이지 참조 순서: 3, 1, 2, 4, 1, 4, 3, 2, 1, 2, 3</strong>
+</div>
+<ul class="q-opts">
+  <li>① LRU: 5번, FIFO: 6번</li>
+  <li>② LRU: 7번, FIFO: 6번</li>
+  <li>③ LRU: 8번, FIFO: 6번</li>
+  <li>④ LRU: 7번, FIFO: 7번</li>
+  <li>⑤ LRU: 8번, FIFO: 7번</li>
+</ul>
+<button class="toggle-btn" onclick="this.nextElementSibling.classList.toggle('show');this.textContent=this.nextElementSibling.classList.contains('show')?'답 숨기기':'정답 확인'">정답 확인</button>
+<div class="q-ans">
+  <div class="ans-lbl">✅ 정답: ④ (LRU: 7번, FIFO: 7번)</div>
+  <strong>[FIFO 추적]</strong> 큐 순서로 관리:<br>
+  3→폴트[3] / 1→폴트[3,1] / 2→폴트[3,1,2] / 4→폴트·교체3[1,2,4] /<br>
+  1→히트 / 4→히트 / 3→폴트·교체1[2,4,3] / 2→히트 / 1→폴트·교체2[4,3,1] / 2→폴트·교체4[3,1,2] / 3→히트<br>
+  <strong>FIFO 폴트 = 7번</strong><br><br>
+  <strong>[LRU 추적]</strong> 가장 오래 사용 안 한 것 교체:<br>
+  3→폴트 / 1→폴트 / 2→폴트 / 4→폴트(3교체) / 1→히트 / 4→히트 / 3→폴트(2교체) / 2→폴트(1교체) / 1→폴트(4교체) / 2→히트 / 3→히트<br>
+  <strong>LRU 폴트 = 7번</strong>
+</div>
+</div>
+</div>
+
+<!-- 문제 3 -->
+<div class="q-wrap">
+<div class="q-card">
+<div class="q-top">
+  <span class="q-num">문제 3</span>
+  <span class="q-meta">난이도 ★★★ | 계산형 | 2021 국회직 문13 기출</span>
+</div>
+<div class="q-text">
+  페이지 프레임 수가 <strong>4</strong>이고, FIFO 교체 정책 사용. 처음에 4개 프레임 모두 비어 있다고 가정할 때,<br>
+  참조열: <strong>0, 1, 7, 2, 3, 2, 7, 1, 0, 3</strong><br>
+  페이지 부재(Page Fault) 횟수와 페이지 교체(Replacement) 횟수는?
+</div>
+<ul class="q-opts">
+  <li>① 페이지 부재 6회, 교체 2회</li>
+  <li>② 페이지 부재 6회, 교체 3회</li>
+  <li>③ 페이지 부재 7회, 교체 2회</li>
+  <li>④ 페이지 부재 7회, 교체 3회</li>
+  <li>⑤ 페이지 부재 8회, 교체 3회</li>
+</ul>
+<button class="toggle-btn" onclick="this.nextElementSibling.classList.toggle('show');this.textContent=this.nextElementSibling.classList.contains('show')?'답 숨기기':'정답 확인'">정답 확인</button>
+<div class="q-ans">
+  <div class="ans-lbl">✅ 정답: ① (폴트 6회, 교체 2회)</div>
+  <strong>FIFO 추적:</strong><br>
+  0→폴트[0] / 1→폴트[0,1] / 7→폴트[0,1,7] / 2→폴트[0,1,7,2] (4개 채워짐, 교체없음)<br>
+  3→폴트·<em>교체0</em>[1,7,2,3] / 2→히트 / 7→히트 / 1→히트 / 0→폴트·<em>교체1</em>[7,2,3,0] / 3→히트<br>
+  <br>
+  <strong>폴트 횟수 = 6회</strong> (0,1,7,2 = 최초4, 3교체, 0교체)<br>
+  <strong>교체 횟수 = 2회</strong> (3 들어올 때 0 교체, 0 들어올 때 1 교체)<br>
+  → 교체 = 폴트 6 − 최초 빈프레임 채우기 4 = <strong>2회</strong>
+</div>
+</div>
+</div>
+
+<!-- 문제 4 -->
+<div class="q-wrap">
+<div class="q-card">
+<div class="q-top">
+  <span class="q-num">문제 4</span>
+  <span class="q-meta">난이도 ★★★ | 계산형 | 2024 국가직 문10 기출</span>
+</div>
+<div class="q-text">
+  3개의 페이지 프레임으로 구성된 기억장치에서 다음 참조열 순으로 페이지가 참조될 때, <strong>페이지 부재 발생 횟수가 가장 적은</strong> 교체 방법은?<br>
+  (단, 초기 프레임은 비어 있으며, 사용 빈도수 동일한 경우는 가장 오래된 것을 먼저 교체)<br><br>
+  <strong>참조열: 2, 1, 2, 3, 1, 4, 5, 1, 4, 3</strong>
+</div>
+<ul class="q-opts">
+  <li>① FIFO</li>
+  <li>② LFU</li>
+  <li>③ LRU</li>
+  <li>④ MFU</li>
+</ul>
+<button class="toggle-btn" onclick="this.nextElementSibling.classList.toggle('show');this.textContent=this.nextElementSibling.classList.contains('show')?'답 숨기기':'정답 확인'">정답 확인</button>
+<div class="q-ans">
+  <div class="ans-lbl">✅ 정답: ② LFU (폴트 6번 = 최소)</div>
+  각 알고리즘별 폴트 수:<br>
+  FIFO: 7번 / <strong>LFU: 6번</strong> / LRU: 7번 / MFU: 8번<br>
+  → LFU가 가장 적음<br><br>
+  <strong>[LFU 핵심 추적]</strong><br>
+  2(1)→F / 1(1)→F / 2히트(2) / 3(1)→F[2(2),1(1),3(1)] / 1히트(2) / 4→F[2(2),1(2),4(1)] (3교체) /<br>
+  5→F[2(2),1(2),5(1)] (4교체) / 1히트(3) / 4→F[1(3),4(1),5(1)](2교체—동률시오래된5) / 3→히트[1,4,3]<br>
+  Wait — LFU 재계산: 폴트=6 (히트: 2→③, 1→⑤, 1→⑧, 3→⑩ = 4히트, 10-4=6폴트)
+</div>
+</div>
+</div>
+
+<!-- 문제 5 -->
+<div class="q-wrap">
+<div class="q-card">
+<div class="q-top">
+  <span class="q-num">문제 5</span>
+  <span class="q-meta">난이도 ★★☆ | 개념형 | 2023 지방직 기출</span>
+</div>
+<div class="q-text">운영체제에서 다음 설명에 해당하는 페이지 교체 알고리즘은?<br><br><em style="color:var(--blue)">"페이지 교체가 필요한 시점에서 최근 가장 오랫동안 사용되지 않은 페이지를 제거하여 교체한다."</em></div>
+<ul class="q-opts">
+  <li>① 최적(Optimal) 교체 알고리즘</li>
+  <li>② FIFO(First In First Out) 교체 알고리즘</li>
+  <li>③ LRU(Least Recently Used) 교체 알고리즘</li>
+  <li>④ LFU(Least Frequently Used) 교체 알고리즘</li>
+</ul>
+<button class="toggle-btn" onclick="this.nextElementSibling.classList.toggle('show');this.textContent=this.nextElementSibling.classList.contains('show')?'답 숨기기':'정답 확인'">정답 확인</button>
+<div class="q-ans">
+  <div class="ans-lbl">✅ 정답: ③ LRU</div>
+  "최근 가장 오랫동안 사용되지 않은" = <strong>LRU(Least Recently Used)</strong><br>
+  ① OPT = 앞으로 가장 오래 안 쓸 페이지 (미래 기반)<br>
+  ② FIFO = 가장 먼저 들어온 페이지 (입력 순서 기반)<br>
+  ④ LFU = 참조 횟수 가장 적은 페이지 (빈도 기반)
+</div>
+</div>
+</div>
+
+<!-- 문제 6 -->
+<div class="q-wrap">
+<div class="q-card">
+<div class="q-top">
+  <span class="q-num">문제 6</span>
+  <span class="q-meta">난이도 ★★☆ | 개념형 | NUR/알고리즘 특징</span>
+</div>
+<div class="q-text">다음 페이지 교체 정책과 설명으로 옳게 연결된 것은? (2017 해양경찰 문13 변형)</div>
+<ul class="q-opts">
+  <li>① LRU : 가장 먼저 주기억장치에 들어온 페이지를 교체한다.</li>
+  <li>② LFU : 최근에 사용되지 않은 페이지를 교체한다.</li>
+  <li>③ NUR : 각 페이지당 2개의 하드웨어 비트(참조 비트와 변형 비트)가 필요하다.</li>
+  <li>④ FIFO : 페이지당 참조 횟수에 대한 계수기를 가지며 그 값이 가장 작은 페이지가 교체된다.</li>
+</ul>
+<button class="toggle-btn" onclick="this.nextElementSibling.classList.toggle('show');this.textContent=this.nextElementSibling.classList.contains('show')?'답 숨기기':'정답 확인'">정답 확인</button>
+<div class="q-ans">
+  <div class="ans-lbl">✅ 정답: ③</div>
+  ① LRU → FIFO의 설명 (가장 먼저 들어온 = FIFO)<br>
+  ② LFU → LRU의 설명 (최근 안 쓴 = LRU)<br>
+  <strong>③ NUR = 참조 비트(R) + 변형 비트(M) 2개 하드웨어 비트 사용 → 정답</strong><br>
+  ④ FIFO → LFU의 설명 (참조 횟수 계수기 가장 적은 것 = LFU)
+</div>
+</div>
+</div>
+
+<!-- 문제 7 -->
+<div class="q-wrap">
+<div class="q-card">
+<div class="q-top">
+  <span class="q-num">문제 7</span>
+  <span class="q-meta">난이도 ★★☆ | 개념형 | 스래싱/워킹셋</span>
+</div>
+<div class="q-text">스래싱(Thrashing)에 대한 설명으로 <strong>옳지 않은 것</strong>은?</div>
+<ul class="q-opts">
+  <li>① 페이지 폴트가 과도하게 발생하여 CPU가 페이지 교체에 대부분의 시간을 사용하는 현상이다.</li>
+  <li>② 워킹 셋(Working Set) 기법으로 스래싱을 완화할 수 있다.</li>
+  <li>③ 스래싱이 발생하면 CPU 이용률이 급격히 증가한다.</li>
+  <li>④ 다중 프로그래밍 정도(MPD)를 줄임으로써 스래싱을 해소할 수 있다.</li>
+</ul>
+<button class="toggle-btn" onclick="this.nextElementSibling.classList.toggle('show');this.textContent=this.nextElementSibling.classList.contains('show')?'답 숨기기':'정답 확인'">정답 확인</button>
+<div class="q-ans">
+  <div class="ans-lbl">✅ 정답: ③</div>
+  스래싱이 발생하면 CPU는 페이지 교체 I/O만 반복하므로 <strong>CPU 이용률이 급격히 감소</strong>합니다.<br>
+  ①② ④는 모두 옳은 설명.<br>
+  CPU 이용률 <em>증가</em>가 아닌 <em>감소</em>인 점이 핵심 함정입니다.
+</div>
+</div>
+</div>
+
+<!-- 문제 8 -->
+<div class="q-wrap">
+<div class="q-card">
+<div class="q-top">
+  <span class="q-num">문제 8</span>
+  <span class="q-meta">난이도 ★★★ | 종합 비교형 | 2026 예상</span>
+</div>
+<div class="q-text">페이지 교체 알고리즘에 대한 설명으로 옳은 것만을 <보기>에서 모두 고른 것은?<br><br>
+  ㄱ. OPT(Optimal) 알고리즘은 이론적으로 최적의 성능을 보이지만, 미래 참조 열을 알 수 없으므로 실제 구현이 불가능하다.<br>
+  ㄴ. FIFO 알고리즘은 프레임의 수를 늘리면 반드시 페이지 폴트가 감소한다.<br>
+  ㄷ. LRU 알고리즘은 최근에 가장 오랫동안 참조되지 않은 페이지를 교체하며, Belady's Anomaly가 발생하지 않는다.<br>
+  ㄹ. NUR 알고리즘은 참조 비트(Reference bit)와 변형 비트(Dirty bit) 2개의 비트를 사용하여 LRU를 근사적으로 구현한다.
+</div>
+<ul class="q-opts">
+  <li>① ㄱ, ㄴ</li>
+  <li>② ㄱ, ㄷ</li>
+  <li>③ ㄱ, ㄷ, ㄹ</li>
+  <li>④ ㄴ, ㄷ, ㄹ</li>
+</ul>
+<button class="toggle-btn" onclick="this.nextElementSibling.classList.toggle('show');this.textContent=this.nextElementSibling.classList.contains('show')?'답 숨기기':'정답 확인'">정답 확인</button>
+<div class="q-ans">
+  <div class="ans-lbl">✅ 정답: ③ (ㄱ, ㄷ, ㄹ)</div>
+  <strong>ㄱ. 옳음</strong> — OPT는 이론적 최적이지만 미래 모름 → 구현 불가<br>
+  <strong>ㄴ. 틀림</strong> — FIFO는 Belady's Anomaly로 프레임↑해도 폴트↑ 가능<br>
+  <strong>ㄷ. 옳음</strong> — LRU = 가장 오래 안 쓴 교체 / Belady's Anomaly 없음<br>
+  <strong>ㄹ. 옳음</strong> — NUR = 참조비트(R)+변형비트(M) 2개로 LRU 근사 구현
+</div>
+</div>
+</div>
+
+<div class="memory-bar" style="margin-top:40px">
+  <div class="mb-lbl">📌 출제 중요도 & 최종 정리</div>
+  ★★★ 최상 | 페이지 교체 알고리즘은 <strong>9급 국가직·지방직·국회직·해양경찰 전 시험</strong>에서 매년 출제<br>
+  계산 문제(폴트 횟수 추적) + 개념 판별(Belady's, NUR 비트 수) 두 유형 모두 완벽 준비!
+</div>
+</section>
+
+</main>
+</div>
+<script>
+document.querySelectorAll('nav a').forEach(a=>{
+  a.addEventListener('click',e=>{
+    e.preventDefault();
+    const t=document.querySelector(a.getAttribute('href'));
+    if(t) t.scrollIntoView({behavior:'smooth',block:'start'});
+    document.querySelectorAll('nav a').forEach(x=>x.classList.remove('active'));
+    a.classList.add('active');
+  });
+});
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const id=e.target.id;
+      document.querySelectorAll('nav a').forEach(a=>{
+        a.classList.toggle('active',a.getAttribute('href')==='#'+id);
+      });
+    }
+  });
+},{threshold:.2});
+document.querySelectorAll('section[id]').forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>

@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>페이징 & 세그멘테이션 | 컴퓨터일반 9급 공무원</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Noto+Serif+KR:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1a2540; --navy2:#243050; --navy3:#2e3c66;
+  --accent:#3b7dd8; --accent2:#5b9cf6;
+  --teal:#0e7f8a; --teal2:#12a8b8;
+  --purple:#5b4fcf; --purple2:#7c6ef5;
+  --red:#c0392b; --red-bg:#fff5f5;
+  --green:#1a7a4a; --green-bg:#f0faf5;
+  --yellow:#b8860b; --yellow-bg:#fffbf0;
+  --bg:#eef1f8; --card:#ffffff;
+  --text:#1c2235; --text2:#4a5568;
+  --border:#d0d8e8;
+  --tab-h:52px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh}
+
+/* ── HEADER ── */
+.site-header{
+  background:linear-gradient(135deg,#0a1020 0%,#1a2540 45%,#0e3a5a 75%,#0d4a6a 100%);
+  padding:36px 24px 30px;text-align:center;position:relative;overflow:hidden;
+}
+.site-header::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 75% 40%,rgba(14,127,138,.22) 0%,transparent 58%),
+             radial-gradient(ellipse at 25% 60%,rgba(59,125,216,.16) 0%,transparent 55%);}
+.site-header .badge{
+  display:inline-block;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);
+  color:rgba(255,255,255,.8);font-size:11px;font-weight:600;letter-spacing:1.2px;
+  padding:4px 14px;border-radius:20px;margin-bottom:14px;text-transform:uppercase;position:relative;
+}
+.site-header h1{
+  font-family:'Noto Serif KR',serif;font-size:clamp(22px,5vw,36px);
+  font-weight:700;color:#fff;letter-spacing:-0.5px;margin-bottom:8px;position:relative;
+}
+.site-header h1 span{color:#5bf6d0;}
+.site-header .sub{font-size:13px;color:rgba(255,255,255,.55);letter-spacing:0.5px;position:relative;}
+.site-header .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px;position:relative;}
+.site-header .chip{
+  background:rgba(14,127,138,.28);border:1px solid rgba(18,168,184,.45);
+  color:rgba(255,255,255,.9);font-size:11px;padding:3px 11px;border-radius:12px;
+}
+
+/* ── TAB BAR ── */
+.tab-bar{
+  background:var(--navy);display:flex;overflow-x:auto;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 14px rgba(0,0,0,.35);scrollbar-width:none;
+}
+.tab-bar::-webkit-scrollbar{display:none}
+.tab-btn{
+  flex:none;min-width:max-content;padding:0 20px;height:var(--tab-h);
+  background:transparent;border:none;color:rgba(255,255,255,.5);
+  font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:500;
+  cursor:pointer;position:relative;white-space:nowrap;transition:color .2s;
+}
+.tab-btn:hover{color:rgba(255,255,255,.85)}
+.tab-btn.active{color:#fff;font-weight:700}
+.tab-btn.active::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:3px;
+  background:var(--teal2);border-radius:3px 3px 0 0;
+}
+
+/* ── LAYOUT ── */
+.tab-pane{display:none;max-width:900px;margin:0 auto;padding:32px 16px 80px}
+.tab-pane.active{display:block}
+
+/* ── SECTION TITLE ── */
+.sec-title{
+  font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--teal);margin:32px 0 16px;display:flex;align-items:center;gap:8px;
+}
+.sec-title::before{content:'';display:inline-block;width:4px;height:16px;background:var(--teal);border-radius:2px;}
+
+/* ── DEFINITION BOX ── */
+.def-box{border-radius:14px;padding:22px 26px;margin-bottom:20px;position:relative;overflow:hidden;}
+.def-box.blue{background:linear-gradient(135deg,#1a2540 0%,#1e3a6e 100%);}
+.def-box.teal{background:linear-gradient(135deg,#0a2a30 0%,#0e4a56 100%);}
+.def-box .label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:8px;}
+.def-box .term{font-size:19px;font-weight:900;color:#fff;margin-bottom:8px;}
+.def-box .term span{color:#5bf6d0;}
+.def-box .def{font-size:14px;line-height:1.75;color:rgba(255,255,255,.82);}
+
+/* ── CARD ── */
+.card{background:var(--card);border-radius:12px;padding:22px 24px;box-shadow:0 2px 12px rgba(0,0,0,.07);margin-bottom:20px;}
+.card h2{font-size:16px;font-weight:700;color:var(--navy);margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid var(--border);}
+.card h3{font-size:14px;font-weight:700;color:var(--navy2);margin:16px 0 8px;}
+.card p{font-size:14px;color:var(--text2);line-height:1.85;margin-bottom:10px;}
+
+/* ── STORY ── */
+.story-block{background:var(--card);border-radius:14px;padding:28px 30px;margin-bottom:22px;border-left:5px solid var(--teal);box-shadow:0 2px 10px rgba(0,0,0,.06);}
+.story-block h2{font-family:'Noto Serif KR',serif;font-size:19px;color:var(--navy);margin-bottom:16px;line-height:1.5;}
+.story-block p{font-size:14.5px;color:var(--text2);line-height:1.95;margin-bottom:14px;}
+.story-block p:last-child{margin-bottom:0}
+.story-block h3{font-size:15px;font-weight:700;color:var(--navy2);margin:20px 0 10px;padding-left:12px;border-left:3px solid var(--teal2);}
+
+.quote-box{
+  background:linear-gradient(135deg,#f0fafa,#e8f8f5);
+  border-left:4px solid var(--teal2);border-radius:0 10px 10px 0;
+  padding:16px 20px;margin:16px 0;font-size:14px;color:var(--navy);font-style:italic;line-height:1.8;
+}
+.quote-box::before{content:'💬 ';font-style:normal;}
+
+.callout{
+  background:#f5f8ff;border:1.5px solid #c8d8f0;border-radius:10px;
+  padding:16px 20px;margin:16px 0;font-size:14px;color:var(--navy2);line-height:1.8;
+}
+.callout strong{color:var(--accent);}
+.callout.warn{background:#fffbf0;border-color:#f0d080;}
+.callout.warn strong{color:var(--yellow);}
+.callout.good{background:var(--green-bg);border-color:#a8d5bc;}
+.callout.good strong{color:var(--green);}
+
+/* ── GRID CARDS ── */
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:20px;}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px;}
+.mini-card{background:var(--card);border-radius:10px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.07);border-top:3px solid var(--teal);}
+.mini-card.purple{border-top-color:var(--purple);}
+.mini-card .icon{font-size:24px;margin-bottom:8px;}
+.mini-card .title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:4px;}
+.mini-card .desc{font-size:12px;color:var(--text2);line-height:1.65;}
+
+/* ── TRAP BOX ── */
+.trap-box{background:var(--red-bg);border:1.5px solid #f5c6c6;border-left:5px solid var(--red);border-radius:10px;padding:18px 20px;margin-bottom:20px;}
+.trap-box .trap-title{font-size:14px;font-weight:700;color:var(--red);margin-bottom:12px;}
+.trap-box .trap-item{font-size:13.5px;color:#7b2a2a;line-height:1.85;padding-left:20px;position:relative;margin-bottom:8px;}
+.trap-box .trap-item::before{content:'✗';position:absolute;left:0;color:var(--red);font-weight:700;}
+.trap-box .trap-item:last-child{margin-bottom:0}
+
+/* ── TABLE ── */
+.cmp-table{width:100%;border-collapse:collapse;margin-bottom:20px;font-size:13px;}
+.cmp-table th{background:var(--navy);color:#fff;padding:10px 14px;text-align:left;font-weight:600;}
+.cmp-table th.teal{background:var(--teal);}
+.cmp-table th.purple{background:var(--purple);}
+.cmp-table td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:top;}
+.cmp-table tr:nth-child(even) td{background:#f8faff;}
+.cmp-table tr:hover td{background:#eef3ff;}
+.cmp-table .hi{color:var(--teal);font-weight:700;}
+.cmp-table .hi2{color:var(--purple);font-weight:700;}
+.cmp-table .bad{color:var(--red);font-weight:700;}
+.cmp-table .good{color:var(--green);font-weight:700;}
+
+/* ── QUIZ ── */
+.q-block{background:var(--card);border-radius:12px;padding:22px;margin-bottom:18px;box-shadow:0 2px 10px rgba(0,0,0,.07);}
+.q-block .q-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:6px;}
+.q-block .q-num{background:var(--navy);color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;}
+.q-block .q-src{font-size:11px;color:var(--text2);background:var(--bg);padding:3px 10px;border-radius:10px;}
+.q-block .q-text{font-size:14.5px;font-weight:600;color:var(--navy);margin-bottom:16px;line-height:1.75;}
+.choice{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-radius:8px;margin-bottom:8px;font-size:13.5px;line-height:1.6;}
+.choice .num{min-width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px;}
+.choice.correct{background:var(--green-bg);border:1.5px solid #a8d5bc;}
+.choice.correct .num{background:var(--green);color:#fff;}
+.choice.correct .txt{color:#145a35;}
+.choice.wrong{background:var(--red-bg);border:1.5px solid #f5c6c6;}
+.choice.wrong .num{background:var(--red);color:#fff;}
+.choice.wrong .txt{color:#7b2a2a;text-decoration:line-through;opacity:.72;}
+.explanation{background:#f0f6ff;border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:16px 18px;margin-top:14px;}
+.explanation .ex-title{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--accent);text-transform:uppercase;margin-bottom:10px;}
+.explanation p{font-size:13.5px;color:var(--text2);line-height:1.9;margin-bottom:8px;}
+.explanation p:last-child{margin-bottom:0}
+.explanation .key-point{background:var(--navy);color:#fff;border-radius:8px;padding:10px 14px;margin-top:12px;font-size:12.5px;font-weight:600;line-height:1.6;}
+
+/* ── INFO / WARN BOX ── */
+.info-box{background:var(--yellow-bg);border-left:4px solid var(--yellow);border-radius:0 10px 10px 0;padding:14px 18px;margin-bottom:16px;font-size:13.5px;color:#5a4500;line-height:1.8;}
+.info-box strong{color:var(--yellow);}
+.tip-box{background:#f0fafa;border-left:4px solid var(--teal);border-radius:0 10px 10px 0;padding:14px 18px;margin-bottom:16px;font-size:13.5px;color:#0a3038;line-height:1.8;}
+
+/* ── SVG WRAP ── */
+.svg-wrap{background:var(--card);border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.07);overflow-x:auto;}
+.svg-caption{text-align:center;font-size:12px;color:var(--text2);margin-top:8px;}
+
+/* ── TWO COLUMN SPLIT ── */
+.split-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+.split-card{background:var(--card);border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.07);}
+.split-card.blue-top{border-top:4px solid var(--accent);}
+.split-card.teal-top{border-top:4px solid var(--teal);}
+.split-card.purple-top{border-top:4px solid var(--purple);}
+.split-card h3{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:12px;}
+.split-card p,.split-card li{font-size:13.5px;color:var(--text2);line-height:1.85;}
+.split-card ul{padding-left:18px;}
+.split-card li{margin-bottom:4px;}
+
+/* ── MEMO CARD ── */
+.memo-card{background:var(--navy);color:#fff;border-radius:12px;padding:22px 26px;margin-bottom:16px;}
+.memo-card h3{font-size:14px;color:rgba(255,255,255,.7);margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:10px;}
+.memo-item{font-size:13px;color:rgba(255,255,255,.82);padding:7px 0 7px 20px;position:relative;border-bottom:1px solid rgba(255,255,255,.07);}
+.memo-item::before{content:'▸';position:absolute;left:0;color:var(--teal2);}
+.memo-item:last-child{border-bottom:none;}
+.memo-item code{font-family:'JetBrains Mono',monospace;background:rgba(255,255,255,.12);padding:1px 7px;border-radius:4px;font-size:12px;}
+
+/* ── CHECKLIST ── */
+.checklist{background:var(--card);border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.07);}
+.checklist h3{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:12px;}
+.cl-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13.5px;line-height:1.7;}
+.cl-item:last-child{border-bottom:none;}
+.cl-icon{font-size:15px;flex-shrink:0;margin-top:1px;}
+
+/* ── ADDR BOX ── */
+.addr-demo{display:flex;align-items:center;gap:4px;flex-wrap:wrap;background:#f5f8ff;border-radius:10px;padding:14px 18px;margin:12px 0;font-family:'JetBrains Mono',monospace;}
+.addr-seg{border-radius:6px;padding:6px 12px;font-size:13px;font-weight:700;text-align:center;}
+.addr-seg.page-num{background:#3b7dd8;color:#fff;}
+.addr-seg.offset{background:#e8f0fe;color:#1a2540;border:1.5px solid #b0c8f0;}
+.addr-seg.seg-num{background:#0e7f8a;color:#fff;}
+.addr-seg.seg-off{background:#e0f8f8;color:#0a2a30;border:1.5px solid #8ad5dc;}
+.addr-sep{font-size:18px;color:#aaa;font-weight:300;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:620px){
+  .tab-btn{padding:0 13px;font-size:12px;}
+  .site-header{padding:24px 14px 20px;}
+  .tab-pane{padding:20px 12px 60px;}
+  .split-2{grid-template-columns:1fr;}
+  .cmp-table{font-size:12px;}
+  .cmp-table th,.cmp-table td{padding:8px 10px;}
+  .story-block{padding:20px 18px;}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="badge">운영체제 · 메모리 관리</div>
+  <h1>페이징 <span>&</span> 세그멘테이션</h1>
+  <p class="sub">Paging & Segmentation — 9급 공무원 컴퓨터일반 완전 정복</p>
+  <div class="chips">
+    <span class="chip">국가직 9급</span>
+    <span class="chip">지방직 9급</span>
+    <span class="chip">군무원</span>
+    <span class="chip">해경 전산직</span>
+    <span class="chip">국회직</span>
+  </div>
+</header>
+
+<nav class="tab-bar">
+  <button class="tab-btn active" onclick="sw('story')">📖 탄생 스토리</button>
+  <button class="tab-btn" onclick="sw('paging')">📄 페이징</button>
+  <button class="tab-btn" onclick="sw('seg')">🗂️ 세그멘테이션</button>
+  <button class="tab-btn" onclick="sw('compare')">⚖️ 비교 &amp; 결합</button>
+  <button class="tab-btn" onclick="sw('quiz')">📝 기출문제</button>
+</nav>
+
+<!-- ═══════════════ TAB 1: STORY ═══════════════ -->
+<div id="tab-story" class="tab-pane active">
+
+  <div class="sec-title">1단계 — 문제의 시작</div>
+
+  <div class="story-block">
+    <h2>🏚️ 1950~60년대: 메모리는 단 하나의 거대한 창고였다</h2>
+
+    <p>컴퓨터가 세상에 등장한 초창기, 메모리(RAM)는 지금 우리가 생각하는 것보다 훨씬 단순하게 관리됐어요. 운영체제가 프로그램을 실행하려면, 그 프로그램 전체를 통째로 메모리에 올려야만 했어요. 마치 창고에 물건을 넣을 때 "이 물건은 창고의 100번 칸부터 500번 칸까지 써라"처럼, 메모리를 하나의 커다란 선형 공간으로 보고 프로그램에게 연속된 구역을 통째로 할당했어요. 이 방식을 <strong>연속 메모리 할당(Contiguous Memory Allocation)</strong>이라고 해요.</p>
+
+    <p>그런데 이 방식에는 치명적인 문제가 있었어요. 첫 번째는 <strong>프로그램 크기 제한</strong>이에요. 메모리보다 큰 프로그램은 아예 실행이 불가능했어요. 128KB 메모리가 있는데 200KB짜리 프로그램을 실행하려 하면? 그냥 "불가능"이에요. 두 번째는 <strong>한 번에 하나만</strong>이라는 한계예요. 메모리를 한 프로그램이 통째로 점유하므로, 다른 프로그램은 그 프로그램이 끝날 때까지 기다려야 했어요. 멀티태스킹은 꿈도 꿀 수 없었죠.</p>
+
+    <p>그나마 여러 프로그램을 메모리에 동시에 올리는 <strong>다중 프로그래밍(Multiprogramming)</strong>을 도입하면서 두 번째 문제는 부분적으로 해결됐어요. 메모리를 여러 구역으로 나눠 각 프로그램에 하나씩 줬죠. 그런데 여기서 또 다른 문제가 튀어나왔어요. 바로 <strong>단편화(Fragmentation)</strong>예요.</p>
+
+    <h3>단편화 — 창고에 짐이 가득한데 정작 큰 물건은 못 넣는 상황</h3>
+
+    <p>이렇게 상상해봐요. 100MB짜리 메모리에 프로그램 여러 개가 들어오고 나가기를 반복하면, 메모리 안에 "빈 공간(Hole)"이 여기저기 흩어져 생겨요. 예를 들어 5MB짜리 빈 공간이 네 군데 있다고 해봐요. 합치면 20MB인데, 15MB짜리 새 프로그램은 연속된 공간이 없으니 들어가지 못해요. 이게 <strong>외부 단편화(External Fragmentation)</strong>예요 — 전체 빈 공간은 충분한데, 연속되지 않아서 쓸 수 없는 상황이에요.</p>
+
+    <p>반대 문제도 있어요. 메모리를 미리 고정된 크기로 나눠두는 방식에서는, 예를 들어 4KB짜리 구역에 3KB 프로그램을 넣으면 1KB가 남아요. 이 1KB는 너무 작아서 다른 걸 넣을 수도 없고, 현재 프로그램이 쓰는 것도 아니에요. 이게 <strong>내부 단편화(Internal Fragmentation)</strong>예요 — 할당된 공간 안에서 낭비되는 경우예요.</p>
+
+    <div class="quote-box">
+      "외부 단편화: 창고 전체에 공간은 남아 있는데, 연속된 큰 공간이 없어서 새 물건을 못 넣는 상황.<br>
+      내부 단편화: 창고의 칸을 빌렸는데, 내 물건보다 칸이 커서 나머지 공간이 그냥 비어 있는 상황."
+    </div>
+
+    <p>운영체제 개발자들은 외부 단편화를 해결하기 위해 <strong>압축(Compaction)</strong>이라는 방법을 쓰기도 했어요. 흩어진 빈 공간들을 한쪽으로 몰아서 큰 연속 공간을 만드는 거예요. 마치 냉장고를 정리해서 한쪽에 빈 공간을 모으는 것처럼요. 하지만 이 작업은 모든 프로그램을 잠깐 멈추고 메모리 내용을 통째로 복사해야 하기 때문에 시간이 엄청나게 걸렸어요. 실용적이지 않았죠.</p>
+  </div>
+
+  <div class="sec-title">2단계 — 페이징의 탄생</div>
+
+  <div class="story-block">
+    <h2>✂️ "잘라서 아무 데나 넣으면 어떨까?" — 페이징의 핵심 아이디어</h2>
+
+    <p>1960년대 초, 미국 MIT의 MULTICS 프로젝트 팀과 영국 맨체스터 대학의 연구자들이 획기적인 아이디어를 냈어요. "프로그램을 연속된 공간에 통째로 넣으려 하니까 문제가 생기는 거야. 프로그램을 잘게 잘라서, 메모리의 빈 공간 어디든 집어넣으면 되잖아?"</p>
+
+    <p>이것이 <strong>페이징(Paging)</strong>의 핵심 아이디어예요. 구체적으로 설명하면 이래요. 프로그램의 논리적 주소 공간을 <strong>페이지(Page)</strong>라고 부르는 고정된 크기의 조각으로 나눠요. 오늘날 보통 4KB씩 자르죠. 동시에 물리 메모리도 같은 크기의 <strong>프레임(Frame)</strong>으로 나눠요. 그리고 페이지를 어떤 프레임에든 자유롭게 배치하는 거예요. 프로그램의 1번 페이지는 메모리의 5번 프레임에, 2번 페이지는 12번 프레임에, 3번 페이지는 3번 프레임에 — 이렇게 흩어져 있어도 아무 문제가 없어요.</p>
+
+    <p>물론 이렇게 하면 "어떤 페이지가 어느 프레임에 있는지"를 어딘가에 기록해 두어야 해요. 그게 바로 <strong>페이지 테이블(Page Table)</strong>이에요. 프로세스마다 하나씩 있는 이 표에, "내 1번 페이지 → 프레임 5번, 2번 페이지 → 프레임 12번, ..." 이런 식으로 적혀 있어요. CPU가 프로그램의 어떤 주소에 접근하려 할 때마다, 운영체제는 이 표를 보고 "아, 이 논리 주소는 물리 메모리의 저기에 있구나"라고 변환해서 알려줘요.</p>
+
+    <h3>페이징의 결정적인 장점 — 외부 단편화가 사라지다</h3>
+
+    <p>페이징을 도입하면 외부 단편화가 <em>원리적으로 불가능</em>해요. 이유를 생각해볼게요. 외부 단편화는 "연속된 공간이 없어서" 생기는 문제였잖아요. 페이징에서는 페이지를 어떤 프레임에든 넣을 수 있으니, 메모리에 빈 프레임이 하나라도 있으면 페이지 하나를 넣을 수 있어요. "연속된 빈 프레임"이 필요 없으니 외부 단편화가 생길 수가 없는 거예요.</p>
+
+    <div class="callout good">
+      <strong>✓ 페이징의 핵심 장점:</strong> 고정 크기 단위로 분할하고 임의 프레임에 배치하므로, 빈 프레임이 하나라도 있으면 항상 할당 가능. 외부 단편화가 원천 차단된다.
+    </div>
+
+    <h3>새로운 문제 — 내부 단편화의 등장</h3>
+
+    <p>하지만 페이징도 완벽하지는 않아요. 프로그램 크기가 페이지 크기의 정확한 배수가 아닌 경우에는 마지막 페이지가 꽉 차지 않아요. 예를 들어 페이지 크기가 4KB(4,096Byte)이고 프로그램이 9,000Byte라면, 3페이지가 필요해요(9,000 / 4,096 = 약 2.2이므로 올림). 3번째 페이지에는 고작 9,000 - 8,192 = 808Byte만 들어 있고, 나머지 4,096 - 808 = 3,288Byte는 비어 있어요. 이 비는 3,288Byte가 바로 내부 단편화예요.</p>
+
+    <p>내부 단편화의 크기는 최악의 경우 "페이지 크기 - 1 Byte"만큼 생길 수 있어요. 페이지 크기가 크면 클수록 내부 단편화가 커질 가능성이 높고, 반대로 페이지 크기를 작게 하면 내부 단편화는 줄어들지만 페이지 테이블의 크기가 엄청나게 커져요. 그래서 페이지 크기를 얼마로 할지는 아직도 트레이드오프의 문제예요.</p>
+
+    <h3>또 하나의 비용 — 페이지 테이블 접근 오버헤드</h3>
+
+    <p>페이징에는 또 다른 비용이 있어요. CPU가 메모리의 어떤 주소에 접근할 때마다 페이지 테이블을 먼저 봐야 해요. 그런데 페이지 테이블 자체도 메모리(RAM)에 저장돼 있어요. 그러면 데이터 하나를 읽으려면 ①페이지 테이블 읽기(1번 메모리 접근) → ②실제 데이터 읽기(1번 메모리 접근), 총 2번 메모리에 접근해야 해요. 속도가 두 배로 느려지는 거예요.</p>
+
+    <p>이 문제를 해결하기 위해 <strong>TLB(Translation Lookaside Buffer)</strong>가 등장했어요. TLB는 CPU 내부에 있는 작은 고속 캐시로, 최근에 사용한 페이지-프레임 번호 쌍을 기억해 두어요. CPU가 주소에 접근할 때 먼저 TLB를 확인해서 있으면(TLB 히트) 메모리 접근 없이 바로 프레임 번호를 알 수 있어요. 없으면(TLB 미스) 메모리의 페이지 테이블을 조회하고, 조회한 결과를 TLB에 저장해 다음에 쓸 수 있게 해요. 실제 시스템에서 TLB 히트율은 보통 95~99%이므로, 대부분의 경우 속도 문제가 해결돼요.</p>
+  </div>
+
+  <div class="sec-title">3단계 — 세그멘테이션의 탄생</div>
+
+  <div class="story-block">
+    <h2>📐 "의미 있는 단위로 나누면 어떨까?" — 세그멘테이션의 탄생</h2>
+
+    <p>페이징이 해결책으로 자리를 잡아가던 즈음, 프로그래머들 사이에서 다른 관점의 불만이 나오기 시작했어요. 페이지는 크기 기준으로 기계적으로 자른 단위예요. 예를 들어 코드 영역과 데이터 영역이 하나의 페이지 안에 섞여 있을 수 있어요. 코드는 읽기 전용으로 보호해야 하고, 데이터는 쓰기도 가능해야 하는데, 둘이 같은 페이지에 있으면 권한 설정을 페이지 단위로 할 수가 없어요.</p>
+
+    <p>또 다른 문제는 공유예요. 여러 프로세스가 같은 라이브러리 코드를 쓸 때, 그 코드를 한 번만 메모리에 올리고 모두 함께 쓰면 메모리가 절약돼요. 그런데 페이지 단위로 코드와 데이터가 섞여 있으면, "코드 페이지만 공유하고 데이터 페이지는 각자 따로" 하는 게 복잡해져요.</p>
+
+    <p>그래서 나온 아이디어가 <strong>세그멘테이션(Segmentation)</strong>이에요. "프로그램을 크기 기준이 아니라, <strong>논리적인 의미 단위(세그먼트)</strong>로 나누자"는 거예요. 프로그램은 보통 다음과 같은 논리적 구역들로 이루어져 있어요.</p>
+
+    <div class="callout">
+      <strong>프로그램의 논리적 구역들:</strong><br><br>
+      • <strong>코드 세그먼트 (Text Segment):</strong> 실제 실행될 기계어 명령어들. 프로그램이 실행되는 동안 변하지 않음.<br>
+      • <strong>데이터 세그먼트 (Data Segment):</strong> 전역 변수, 정적 변수 등 프로그램 시작 시 초기화되는 데이터.<br>
+      • <strong>스택 세그먼트 (Stack Segment):</strong> 함수 호출 시 매개변수, 지역 변수, 리턴 주소 등이 쌓이는 구역. 함수가 끝나면 자동으로 줄어듦.<br>
+      • <strong>힙 세그먼트 (Heap Segment):</strong> malloc()처럼 실행 중 동적으로 할당하는 메모리 구역. 크기가 실행 중에 변함.<br>
+      • <strong>공유 라이브러리 세그먼트:</strong> 여러 프로세스가 공유하는 라이브러리 코드.
+    </div>
+
+    <p>세그멘테이션에서는 이런 논리적 단위마다 하나의 세그먼트를 배정해요. 각 세그먼트는 크기가 달라도 괜찮아요. 코드 세그먼트가 50KB이고 스택 세그먼트가 8KB여도 각각 독립적으로 관리해요. 세그먼트마다 <strong>접근 권한(Protection bits)</strong>도 따로 설정할 수 있어요. 코드 세그먼트는 읽기+실행만 허용, 데이터 세그먼트는 읽기+쓰기 허용, 스택 세그먼트는 읽기+쓰기 허용 이런 식으로요.</p>
+
+    <h3>세그멘테이션의 주소 변환 — Base와 Limit</h3>
+
+    <p>세그멘테이션에서 논리 주소는 두 부분으로 구성돼요: <strong>세그먼트 번호(s)</strong>와 <strong>변위(d, offset)</strong>. "나는 2번 세그먼트의 100번째 바이트에 접근하고 싶어"라는 식이에요.</p>
+
+    <p>주소 변환은 <strong>세그먼트 테이블</strong>을 통해 이루어져요. 페이지 테이블과 다른 점은, 세그먼트 테이블에는 각 세그먼트의 <strong>기준값(Base)</strong>과 <strong>한계값(Limit)</strong>이 저장돼 있다는 거예요. 기준값은 세그먼트가 물리 메모리에서 시작하는 주소이고, 한계값은 그 세그먼트의 크기(즉 최대 변위)예요.</p>
+
+    <p>CPU가 "2번 세그먼트, 변위 100"에 접근하려 하면, 운영체제는 세그먼트 테이블에서 2번 세그먼트의 정보를 찾아요. 변위(100)가 한계값보다 작은지 먼저 확인해요. 만약 한계값이 500이라면 100 < 500이므로 유효한 접근이에요. 그러면 물리 주소 = 기준값 + 변위 = Base + 100을 계산해서 그 주소에 접근해요. 만약 변위가 한계값 이상이라면? 그건 세그먼트 경계를 벗어난 불법 접근이에요. 운영체제는 <strong>세그먼트 폴트(Segment Fault)</strong> 인터럽트를 발생시키고 해당 프로세스를 강제 종료해요. 여러분이 C 프로그램을 짜다가 만나는 "Segmentation fault (core dumped)" 메시지가 바로 이거예요!</p>
+
+    <h3>세그멘테이션의 단점 — 다시 돌아온 외부 단편화</h3>
+
+    <p>세그멘테이션은 논리적으로 깔끔하고 보호·공유에 유리하지만, 결정적인 단점이 있어요. 세그먼트의 크기가 가변적이기 때문에, 세그먼트들이 물리 메모리에 배치되면서 <strong>외부 단편화</strong>가 다시 발생해요. 세그먼트들이 메모리에 들어오고 나가면서 중간중간에 어중간한 크기의 빈 공간(홀)이 생겨요. 연속 할당과 똑같은 문제가 다시 나타난 거예요.</p>
+
+    <div class="callout warn">
+      <strong>⚠ 아이러니한 상황:</strong> 페이징은 외부 단편화를 없앴지만 내부 단편화가 생겼고, 세그멘테이션은 내부 단편화를 없앴지만 외부 단편화가 다시 생겼어요. 두 방식 모두 단점이 있어요.
+    </div>
+  </div>
+
+  <div class="sec-title">4단계 — 두 방식의 결합과 현대 OS</div>
+
+  <div class="story-block">
+    <h2>🔗 페이징 + 세그멘테이션 = 현대 OS의 선택</h2>
+
+    <p>1970년대 이후 운영체제 연구자들은 두 방식의 장점만 합치는 방법을 연구했어요. 결과는 <strong>세그멘테이션 + 페이징 결합(Segmented Paging)</strong>이에요. 방식은 이래요: 먼저 프로그램을 세그먼트로 나눠 논리적 구조를 잡아요. 그런 다음 각 세그먼트를 다시 페이지로 나눠서 물리 메모리에 배치해요. 이렇게 하면 세그먼트 단위로 보호·공유 정책을 적용할 수 있고, 물리 메모리 배치는 페이징으로 하니까 외부 단편화도 없어요.</p>
+
+    <p>논리 주소는 세 부분으로 구성돼요: 세그먼트 번호(s), 페이지 번호(p), 변위(d). 주소 변환은 ①세그먼트 테이블로 해당 세그먼트의 페이지 테이블 위치를 찾고 → ②페이지 테이블로 프레임 번호를 찾고 → ③프레임 번호 × 페이지 크기 + 변위로 최종 물리 주소를 계산하는 순서로 이루어져요.</p>
+
+    <p>오늘날 Linux, Windows, macOS 등 모든 현대 OS는 이 결합 방식을 기반으로 동작해요. x86-64 프로세서에서는 세그멘테이션을 레거시 호환 목적으로 최소화하고 페이징을 주 메모리 관리 방식으로 쓰지만, 개념적으로는 두 기술이 모두 살아 있어요. 시험에서는 이 두 기술의 개념, 주소 변환 방식, 단편화 종류, 장단점 비교가 핵심 출제 포인트예요.</p>
+
+    <div class="callout good">
+      <strong>✓ 정리 흐름:</strong> 연속 할당(외부·내부 단편화 모두) → 페이징 도입(외부 단편화 해결, 내부 단편화 발생) → 세그멘테이션 도입(내부 단편화 해결, 외부 단편화 재발) → 세그+페이징 결합(외부 단편화 없음, 내부 단편화 소량) → 현대 OS 채택
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════ TAB 2: PAGING ═══════════════ -->
+<div id="tab-paging" class="tab-pane">
+
+  <div class="def-box blue">
+    <div class="label">Definition · 정의</div>
+    <div class="term">페이징 <span>(Paging)</span></div>
+    <div class="def">가상 주소 공간과 물리 메모리를 동일한 크기의 고정 단위(페이지/프레임)로 분할하여, 페이지를 임의의 프레임에 비연속적으로 적재하는 메모리 관리 기법이다. 페이지 테이블(Page Table)을 통해 논리 주소를 물리 주소로 변환하며, 외부 단편화를 제거하는 대신 내부 단편화가 발생할 수 있다.</div>
+  </div>
+
+  <div class="sec-title">페이징 핵심 용어 6종</div>
+
+  <div class="grid-3">
+    <div class="mini-card">
+      <div class="icon">📄</div>
+      <div class="title">페이지 (Page)</div>
+      <div class="desc">가상(논리) 주소 공간을 고정 크기로 나눈 단위. 보통 4KB. 논리 주소의 상위 비트가 페이지 번호, 하위 비트가 변위(offset).</div>
+    </div>
+    <div class="mini-card">
+      <div class="icon">🗃️</div>
+      <div class="title">프레임 (Frame)</div>
+      <div class="desc">물리 메모리(RAM)를 페이지와 같은 크기로 나눈 단위. 페이지가 들어가는 슬롯. 프레임 번호 × 페이지 크기 = 프레임 시작 주소.</div>
+    </div>
+    <div class="mini-card">
+      <div class="icon">📋</div>
+      <div class="title">페이지 테이블</div>
+      <div class="desc">페이지 번호 → 프레임 번호 매핑 정보. 프로세스마다 별도 존재하며 메인 메모리(RAM)에 저장됨. PTBR(Page Table Base Register)이 위치를 가리킴.</div>
+    </div>
+    <div class="mini-card">
+      <div class="icon">⚡</div>
+      <div class="title">TLB</div>
+      <div class="desc">Translation Lookaside Buffer. 페이지 테이블 항목을 캐시하는 CPU 내부 하드웨어 레지스터. 히트 시 메모리 접근 1회로 단축.</div>
+    </div>
+    <div class="mini-card">
+      <div class="icon">🔴</div>
+      <div class="title">내부 단편화</div>
+      <div class="desc">마지막 페이지가 꽉 차지 않아 생기는 낭비 공간. 최대 (페이지 크기 - 1)Byte 발생. 페이징의 대표적 단점.</div>
+    </div>
+    <div class="mini-card">
+      <div class="icon">✅</div>
+      <div class="title">외부 단편화 없음</div>
+      <div class="desc">빈 프레임이 하나라도 있으면 어디든 배치 가능. 연속 공간 불필요. 페이징의 최대 장점.</div>
+    </div>
+  </div>
+
+  <div class="sec-title">논리 주소 구조와 주소 변환 과정</div>
+
+  <div class="card">
+    <h2>📍 논리 주소 = 페이지 번호(p) + 변위(d)</h2>
+    <p>CPU가 프로그램의 어떤 위치에 접근할 때, 그 위치를 나타내는 주소를 <strong>논리 주소(Logical Address)</strong> 또는 가상 주소(Virtual Address)라고 해요. 페이징 시스템에서 이 논리 주소는 두 부분으로 나뉘어요.</p>
+    <p><strong>페이지 번호(p, Page Number)</strong>는 논리 주소의 상위 비트들로 구성돼요. 이 번호로 페이지 테이블에서 해당 행을 찾아요. <strong>변위(d, Displacement 또는 Offset)</strong>는 하위 비트들로, 해당 페이지(또는 프레임) 내에서의 위치예요. 변위는 논리 주소에서 물리 주소로 변환할 때 그대로 유지돼요.</p>
+    <p>비트 수를 예로 들면: 페이지 크기가 4KB = 2¹²이면 변위는 12비트. 전체 논리 주소가 32비트면 상위 20비트가 페이지 번호. 그러면 최대 2²⁰ = 1,048,576개의 페이지를 표현할 수 있어요.</p>
+
+    <div class="addr-demo">
+      <div>
+        <div class="addr-seg page-num">페이지 번호 p</div>
+        <div class="addr-label">상위 비트 (예: 20비트)</div>
+      </div>
+      <div class="addr-sep">|</div>
+      <div>
+        <div class="addr-seg offset">변위 d (offset)</div>
+        <div class="addr-label">하위 비트 (예: 12비트)</div>
+      </div>
+      <span style="margin-left:16px;font-family:'Noto Sans KR',sans-serif;font-size:13px;color:#888;">← 논리 주소 (32비트)</span>
+    </div>
+  </div>
+
+  <!-- SVG: Address translation flow -->
+  <div class="svg-wrap">
+    <svg viewBox="0 0 820 320" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Noto Sans KR','JetBrains Mono',sans-serif">
+      <!-- 논리 주소 -->
+      <text x="10" y="24" fill="#1a2540" font-size="13" font-weight="700">① 논리 주소 (CPU가 생성)</text>
+      <rect x="10" y="32" width="170" height="44" rx="8" fill="#3b7dd8"/>
+      <text x="95" y="52" text-anchor="middle" fill="white" font-size="13" font-weight="700">페이지 번호 p</text>
+      <text x="95" y="68" text-anchor="middle" fill="rgba(255,255,255,.75)" font-size="11">Page Number</text>
+      <rect x="186" y="32" width="150" height="44" rx="8" fill="#e8f0fe" stroke="#b0c8f0" stroke-width="1.5"/>
+      <text x="261" y="52" text-anchor="middle" fill="#1a2540" font-size="13" font-weight="700">변위 d</text>
+      <text x="261" y="68" text-anchor="middle" fill="#4a5568" font-size="11">Offset</text>
+
+      <!-- Arrow from p down to page table -->
+      <line x1="95" y1="76" x2="95" y2="120" stroke="#3b7dd8" stroke-width="2" stroke-dasharray="5,3"/>
+      <polygon points="88,117 95,130 102,117" fill="#3b7dd8"/>
+      <text x="105" y="105" fill="#3b7dd8" font-size="11">페이지 번호로 조회</text>
+
+      <!-- Page Table -->
+      <text x="12" y="148" fill="#1a2540" font-size="12" font-weight="700">② 페이지 테이블 (메모리에 저장)</text>
+      <rect x="10" y="156" width="185" height="148" rx="10" fill="#1a2540"/>
+      <text x="102" y="177" text-anchor="middle" fill="rgba(255,255,255,.45)" font-size="11" font-weight="700">PAGE TABLE</text>
+      <!-- header -->
+      <rect x="20" y="183" width="75" height="22" rx="3" fill="rgba(255,255,255,.08)"/>
+      <text x="57" y="198" text-anchor="middle" fill="rgba(255,255,255,.45)" font-size="10">페이지 번호</text>
+      <rect x="99" y="183" width="88" height="22" rx="3" fill="rgba(255,255,255,.08)"/>
+      <text x="143" y="198" text-anchor="middle" fill="rgba(255,255,255,.45)" font-size="10">프레임 번호</text>
+      <!-- rows -->
+      <rect x="20" y="208" width="75" height="22" rx="3" fill="rgba(59,125,216,.15)"/>
+      <text x="57" y="223" text-anchor="middle" fill="rgba(255,255,255,.6)" font-size="11">p = 0</text>
+      <rect x="99" y="208" width="88" height="22" rx="3" fill="rgba(59,125,216,.15)"/>
+      <text x="143" y="223" text-anchor="middle" fill="#5b9cf6" font-size="12" font-weight="700">f = 3</text>
+      <rect x="20" y="233" width="75" height="22" rx="3" fill="rgba(91,156,246,.2)"/>
+      <text x="57" y="248" text-anchor="middle" fill="rgba(255,255,255,.6)" font-size="11">p = 1</text>
+      <rect x="99" y="233" width="88" height="22" rx="3" fill="rgba(91,156,246,.2)"/>
+      <text x="143" y="248" text-anchor="middle" fill="#5bf6d0" font-size="12" font-weight="700">f = 7</text>
+      <rect x="20" y="258" width="75" height="22" rx="3" fill="rgba(59,125,216,.15)"/>
+      <text x="57" y="273" text-anchor="middle" fill="rgba(255,255,255,.6)" font-size="11">p = 2</text>
+      <rect x="99" y="258" width="88" height="22" rx="3" fill="rgba(59,125,216,.15)"/>
+      <text x="143" y="273" text-anchor="middle" fill="#5b9cf6" font-size="12" font-weight="700">f = 1</text>
+      <text x="102" y="298" text-anchor="middle" fill="rgba(255,255,255,.25)" font-size="11">...</text>
+
+      <!-- Arrow from table to physical -->
+      <line x1="195" y1="240" x2="258" y2="240" stroke="#5bf6d0" stroke-width="2.5" marker-end="url(#g1)"/>
+      <text x="225" y="233" fill="#5bf6d0" font-size="11" text-anchor="middle">프레임번호 획득</text>
+
+      <!-- Physical address -->
+      <text x="265" y="148" fill="#1a2540" font-size="12" font-weight="700">③ 물리 주소 조합</text>
+      <rect x="265" y="156" width="155" height="44" rx="8" fill="#0e7f8a"/>
+      <text x="342" y="176" text-anchor="middle" fill="white" font-size="13" font-weight="700">프레임 번호 f</text>
+      <text x="342" y="192" text-anchor="middle" fill="rgba(255,255,255,.75)" font-size="11">Frame Number</text>
+      <rect x="426" y="156" width="120" height="44" rx="8" fill="#e0f8f8" stroke="#8ad5dc" stroke-width="1.5"/>
+      <text x="486" y="176" text-anchor="middle" fill="#0a2a30" font-size="13" font-weight="700">변위 d</text>
+      <text x="486" y="192" text-anchor="middle" fill="#0e5060" font-size="11">그대로 유지</text>
+
+      <!-- Offset passthrough -->
+      <line x1="261" y1="76" x2="261" y2="108" stroke="#aaa" stroke-width="1.5"/>
+      <line x1="261" y1="108" x2="486" y2="108" stroke="#aaa" stroke-width="1.5"/>
+      <line x1="486" y1="108" x2="486" y2="153" stroke="#aaa" stroke-width="1.5" marker-end="url(#g2)"/>
+      <text x="370" y="103" text-anchor="middle" fill="#888" font-size="11">변위(d)는 그대로 전달됨</text>
+
+      <!-- Physical address calculation box -->
+      <rect x="265" y="218" width="280" height="80" rx="10" fill="#f0f6ff" stroke="#c8d8f0" stroke-width="1.5"/>
+      <text x="405" y="240" text-anchor="middle" fill="#1a2540" font-size="12" font-weight="700">물리 주소 계산 공식</text>
+      <text x="405" y="262" text-anchor="middle" fill="#3b7dd8" font-size="14" font-weight="900" font-family="'JetBrains Mono',monospace">f × 페이지크기 + d</text>
+      <text x="405" y="282" text-anchor="middle" fill="#888" font-size="11">예) f=7, 페이지크기=4096, d=100</text>
+      <text x="405" y="296" text-anchor="middle" fill="#3b7dd8" font-size="11" font-weight="700">→ 7 × 4096 + 100 = 28,772</text>
+
+      <!-- TLB box -->
+      <rect x="570" y="32" width="242" height="200" rx="12" fill="#fffbf0" stroke="#f0d080" stroke-width="1.5"/>
+      <text x="691" y="56" text-anchor="middle" fill="#7a5800" font-size="13" font-weight="700">⚡ TLB 동작 방식</text>
+      <line x1="580" y1="64" x2="802" y2="64" stroke="#f0d080" stroke-width="1"/>
+      <rect x="580" y="72" width="222" height="66" rx="8" fill="var(--green-bg)" stroke="#a8d5bc" stroke-width="1"/>
+      <text x="691" y="92" text-anchor="middle" fill="#1a7a4a" font-size="12" font-weight="700">TLB 히트</text>
+      <text x="691" y="110" text-anchor="middle" fill="#2e7d52" font-size="11">CPU → TLB 확인 → 프레임번호 즉시 획득</text>
+      <text x="691" y="128" text-anchor="middle" fill="#2e7d52" font-size="11">메모리 접근 1회만으로 처리 완료</text>
+      <rect x="580" y="146" width="222" height="76" rx="8" fill="var(--red-bg)" stroke="#f5c6c6" stroke-width="1"/>
+      <text x="691" y="166" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="700">TLB 미스</text>
+      <text x="691" y="184" text-anchor="middle" fill="#7b2a2a" font-size="11">CPU → TLB 미스 → 메모리의 페이지테이블</text>
+      <text x="691" y="200" text-anchor="middle" fill="#7b2a2a" font-size="11">조회(+1회) → 데이터 접근(+1회) = 총 2회</text>
+      <text x="691" y="216" text-anchor="middle" fill="#7b2a2a" font-size="10">조회한 항목을 TLB에 추가(다음부터 히트)</text>
+
+      <!-- EAT formula -->
+      <rect x="570" y="242" width="242" height="68" rx="10" fill="#f5f8ff" stroke="#c8d8f0" stroke-width="1.5"/>
+      <text x="691" y="262" text-anchor="middle" fill="#1a2540" font-size="11" font-weight="700">유효 접근 시간 EAT</text>
+      <text x="691" y="280" text-anchor="middle" fill="#3b7dd8" font-size="11" font-family="'JetBrains Mono',monospace">α·(t_TLB+t_mem) + (1-α)·(t_TLB+2·t_mem)</text>
+      <text x="691" y="298" text-anchor="middle" fill="#888" font-size="10">α = TLB 히트율 (보통 0.95~0.99)</text>
+
+      <defs>
+        <marker id="g1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#5bf6d0"/></marker>
+        <marker id="g2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#aaa"/></marker>
+      </defs>
+    </svg>
+    <div class="svg-caption">논리 주소(p + d) → 페이지 테이블에서 프레임 번호 f 획득 → 물리 주소(f × 페이지크기 + d) 계산</div>
+  </div>
+
+  <div class="sec-title">내부 단편화 계산 예제</div>
+
+  <div class="card">
+    <h2>🧮 내부 단편화 크기를 직접 계산해봐요</h2>
+    <p>내부 단편화는 마지막 페이지가 꽉 차지 않아서 생기는 낭비 공간이에요. 계산법을 꼭 익혀두어야 해요. 시험에서 계산 문제로 자주 나오거든요.</p>
+    <p><strong>조건:</strong> 페이지 크기 = 4KB = 4,096Byte, 프로세스 크기 = 13,500Byte</p>
+
+    <div class="addr-demo" style="flex-direction:column;align-items:flex-start;gap:10px;">
+      <div style="font-size:13.5px;color:#1a2540;font-family:'Noto Sans KR',sans-serif;">
+        <strong style="color:#3b7dd8;">1단계</strong> — 필요한 페이지 수 계산:<br>
+        13,500 ÷ 4,096 = 3.29... → <strong>올림 = 4페이지</strong> 필요
+      </div>
+      <div style="font-size:13.5px;color:#1a2540;font-family:'Noto Sans KR',sans-serif;">
+        <strong style="color:#3b7dd8;">2단계</strong> — 실제 할당된 공간:<br>
+        4 × 4,096 = <strong>16,384 Byte</strong>
+      </div>
+      <div style="font-size:13.5px;color:#1a2540;font-family:'Noto Sans KR',sans-serif;">
+        <strong style="color:#c0392b;">3단계</strong> — 내부 단편화 크기:<br>
+        16,384 − 13,500 = <strong style="color:#c0392b;">2,884 Byte</strong> 낭비
+      </div>
+    </div>
+
+    <div class="tip-box" style="margin-top:14px;">
+      <strong>💡 더 빠른 계산법:</strong> 내부 단편화 = 페이지 크기 − (프로세스 크기 mod 페이지 크기)<br>
+      13,500 mod 4,096 = 13,500 − 3×4,096 = 13,500 − 12,288 = 1,212<br>
+      내부 단편화 = 4,096 − 1,212 = <strong>2,884 Byte</strong> (동일한 결과)
+    </div>
+    <p style="font-size:13.5px;color:var(--text2);">만약 프로세스 크기가 페이지 크기의 정확한 배수라면? 내부 단편화 = 0이에요. 예: 프로세스 8,192Byte = 2 × 4,096, 내부 단편화 없음.</p>
+  </div>
+
+  <div class="sec-title">비트 수 계산 — 시험 단골 계산 문제</div>
+
+  <div class="card">
+    <h2>🔢 페이지 번호 비트 수와 변위 비트 수 구하기</h2>
+    <p>논리 주소의 비트를 어떻게 나누는지는 시험에서 아주 자주 나와요. 원리는 간단해요.</p>
+    <p><strong>변위 비트 수</strong> = log₂(페이지 크기). 왜냐하면 변위는 한 페이지 안에서의 위치를 나타내므로, 페이지 크기만큼의 경우의 수를 표현할 수 있어야 하기 때문이에요.</p>
+    <p><strong>페이지 번호 비트 수</strong> = 전체 논리 주소 비트 − 변위 비트 수.</p>
+
+    <table class="cmp-table">
+      <thead><tr><th>페이지 크기</th><th>변위 비트 수</th><th>논리 주소 16비트일 때 페이지 번호 비트</th><th>논리 주소 32비트일 때 페이지 번호 비트</th></tr></thead>
+      <tbody>
+        <tr><td>1KB = 2¹⁰</td><td class="hi">10비트</td><td>6비트 (2⁶=64페이지)</td><td>22비트 (2²²≈4M 페이지)</td></tr>
+        <tr><td>2KB = 2¹¹</td><td class="hi">11비트</td><td>5비트 (2⁵=32페이지)</td><td>21비트</td></tr>
+        <tr><td>4KB = 2¹²</td><td class="hi">12비트</td><td>4비트 (2⁴=16페이지)</td><td>20비트 (2²⁰≈1M 페이지)</td></tr>
+        <tr><td>8KB = 2¹³</td><td class="hi">13비트</td><td>3비트 (2³=8페이지)</td><td>19비트</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="trap-box">
+    <div class="trap-title">⚠️ 페이징 시험 함정 — 실제 오답 선지 패턴</div>
+    <div class="trap-item">페이징은 외부 단편화가 발생한다. → <strong>오답!</strong> 페이징은 외부 단편화를 없애고 내부 단편화가 발생한다. 단편화 종류를 뒤바꾼 함정 선지가 매우 자주 나온다.</div>
+    <div class="trap-item">페이지 테이블은 디스크(보조기억장치)에 저장된다. → <strong>오답!</strong> 페이지 테이블은 메인 메모리(RAM)에 저장된다. TLB는 CPU 내부 고속 캐시에 일부 항목이 유지된다.</div>
+    <div class="trap-item">TLB를 사용하면 메모리 접근이 항상 1회로 줄어든다. → <strong>오답!</strong> TLB 히트 시에만 1회. TLB 미스 시에는 페이지 테이블 접근(1회) + 실제 데이터 접근(1회) = 총 2회다.</div>
+    <div class="trap-item">TLB 미스가 발생하면 반드시 페이지 폴트가 발생한다. → <strong>오답!</strong> TLB 미스와 페이지 폴트는 전혀 다른 개념이다. TLB 미스는 캐시에 항목이 없는 것이고, 페이지 폴트는 해당 페이지 자체가 메모리에 없는 것이다.</div>
+    <div class="trap-item">페이지 번호와 변위를 단순히 더하면 물리 주소가 된다. → <strong>오답!</strong> 페이지 번호를 페이지 테이블로 프레임 번호로 변환한 뒤, '프레임 번호 × 페이지 크기 + 변위'가 물리 주소다.</div>
+  </div>
+
+</div>
+
+<!-- ═══════════════ TAB 3: SEGMENTATION ═══════════════ -->
+<div id="tab-seg" class="tab-pane">
+
+  <div class="def-box teal">
+    <div class="label">Definition · 정의</div>
+    <div class="term">세그멘테이션 <span>(Segmentation)</span></div>
+    <div class="def">가상 주소 공간을 논리적 의미 단위(코드, 데이터, 스택, 힙 등)인 세그먼트로 분할하여 관리하는 메모리 기법이다. 각 세그먼트는 크기가 가변적이며, 세그먼트 테이블의 기준값(Base)과 한계값(Limit)을 이용해 물리 주소로 변환한다. 내부 단편화는 없지만 외부 단편화가 발생하며, 세그먼트 단위의 보호와 공유에 유리하다.</div>
+  </div>
+
+  <div class="sec-title">세그멘테이션 핵심 용어</div>
+
+  <div class="grid-3">
+    <div class="mini-card purple">
+      <div class="icon">🗂️</div>
+      <div class="title">세그먼트 (Segment)</div>
+      <div class="desc">코드, 데이터, 스택 등 프로그램의 논리적 의미 단위. 크기가 가변적임. 프로그래머가 인식하는 논리 구조와 일치.</div>
+    </div>
+    <div class="mini-card purple">
+      <div class="icon">📋</div>
+      <div class="title">세그먼트 테이블</div>
+      <div class="desc">세그먼트 번호 → (기준값 Base, 한계값 Limit) 매핑. 페이지 테이블과 달리 두 가지 정보를 저장함.</div>
+    </div>
+    <div class="mini-card purple">
+      <div class="icon">🏠</div>
+      <div class="title">기준값 (Base)</div>
+      <div class="desc">세그먼트가 물리 메모리에서 시작하는 실제 주소. 물리 주소 = Base + 변위(d).</div>
+    </div>
+    <div class="mini-card purple">
+      <div class="icon">📏</div>
+      <div class="title">한계값 (Limit)</div>
+      <div class="desc">세그먼트의 최대 크기. 변위 d가 이 값 이상이면 세그먼트 폴트 발생. 유효성 검사에 사용.</div>
+    </div>
+    <div class="mini-card purple">
+      <div class="icon">🔐</div>
+      <div class="title">보호 (Protection)</div>
+      <div class="desc">세그먼트마다 읽기/쓰기/실행 권한 비트를 별도 설정. 코드=읽기+실행, 데이터=읽기+쓰기 등.</div>
+    </div>
+    <div class="mini-card purple" style="border-top-color:var(--red)">
+      <div class="icon">⚡</div>
+      <div class="title">세그먼트 폴트</div>
+      <div class="desc">변위 d ≥ 한계값(Limit)이거나 권한 위반 시 발생하는 인터럽트. 프로세스 강제 종료. C언어의 "Segmentation fault" 가 이것.</div>
+    </div>
+  </div>
+
+  <div class="sec-title">논리 주소 구조와 주소 변환 과정</div>
+
+  <div class="card">
+    <h2>📍 논리 주소 = 세그먼트 번호(s) + 변위(d)</h2>
+    <p>세그멘테이션에서 논리 주소도 두 부분이에요. <strong>세그먼트 번호(s)</strong>는 어느 세그먼트를 가리키는지, <strong>변위(d)</strong>는 그 세그먼트 안에서 몇 번째 바이트인지를 나타내요. 예를 들어 (s=2, d=100)은 "2번 세그먼트의 100번째 바이트"를 의미해요.</p>
+    <p>페이징과 결정적으로 다른 점은, 변위가 세그먼트의 한계값(Limit)보다 작은지 <strong>반드시 검사</strong>한다는 거예요. 이 검사를 통과해야만 물리 주소를 계산해요. 만약 d ≥ Limit이면 세그먼트 경계 밖을 접근하려는 시도이므로, 세그먼트 폴트 인터럽트로 프로세스를 종료해요. 이것이 세그멘테이션의 핵심 <strong>보호(Protection)</strong> 메커니즘이에요.</p>
+
+    <div class="addr-demo">
+      <div>
+        <div class="addr-seg seg-num">세그먼트 번호 s</div>
+        <div class="addr-label">Segment Number</div>
+      </div>
+      <div class="addr-sep">|</div>
+      <div>
+        <div class="addr-seg seg-off">변위 d (offset)</div>
+        <div class="addr-label">Displacement</div>
+      </div>
+      <span style="margin-left:16px;font-family:'Noto Sans KR',sans-serif;font-size:13px;color:#888;">← 논리 주소</span>
+    </div>
+  </div>
+
+  <!-- SVG: Segmentation address translation -->
+  <div class="svg-wrap">
+    <svg viewBox="0 0 820 300" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Noto Sans KR','JetBrains Mono',sans-serif">
+
+      <!-- 논리 주소 -->
+      <text x="10" y="22" fill="#1a2540" font-size="13" font-weight="700">① 논리 주소</text>
+      <rect x="10" y="30" width="155" height="44" rx="8" fill="#0e7f8a"/>
+      <text x="87" y="50" text-anchor="middle" fill="white" font-size="13" font-weight="700">세그먼트 번호 s</text>
+      <text x="87" y="66" text-anchor="middle" fill="rgba(255,255,255,.75)" font-size="11">Segment Number</text>
+      <rect x="171" y="30" width="140" height="44" rx="8" fill="#e0f8f8" stroke="#8ad5dc" stroke-width="1.5"/>
+      <text x="241" y="50" text-anchor="middle" fill="#0a2a30" font-size="13" font-weight="700">변위 d</text>
+      <text x="241" y="66" text-anchor="middle" fill="#0e5060" font-size="11">Offset</text>
+
+      <!-- Arrow from s down -->
+      <line x1="87" y1="74" x2="87" y2="118" stroke="#0e7f8a" stroke-width="2" stroke-dasharray="5,3"/>
+      <polygon points="80,115 87,128 94,115" fill="#0e7f8a"/>
+
+      <!-- Segment Table -->
+      <text x="12" y="146" fill="#1a2540" font-size="12" font-weight="700">② 세그먼트 테이블 (메모리에 저장)</text>
+      <rect x="10" y="154" width="210" height="136" rx="10" fill="#0a2a30"/>
+      <text x="115" y="173" text-anchor="middle" fill="rgba(255,255,255,.4)" font-size="11" font-weight="700">SEGMENT TABLE</text>
+      <!-- header -->
+      <rect x="20" y="179" width="60" height="20" rx="3" fill="rgba(255,255,255,.07)"/>
+      <text x="50" y="193" text-anchor="middle" fill="rgba(255,255,255,.4)" font-size="10">번호</text>
+      <rect x="84" y="179" width="68" height="20" rx="3" fill="rgba(255,255,255,.07)"/>
+      <text x="118" y="193" text-anchor="middle" fill="rgba(255,255,255,.4)" font-size="10">Base</text>
+      <rect x="156" y="179" width="55" height="20" rx="3" fill="rgba(255,255,255,.07)"/>
+      <text x="183" y="193" text-anchor="middle" fill="rgba(255,255,255,.4)" font-size="10">Limit</text>
+      <!-- rows -->
+      <rect x="20" y="202" width="60" height="22" rx="3" fill="rgba(14,127,138,.25)"/>
+      <text x="50" y="217" text-anchor="middle" fill="rgba(255,255,255,.6)" font-size="11">s=0</text>
+      <rect x="84" y="202" width="68" height="22" rx="3" fill="rgba(14,127,138,.25)"/>
+      <text x="118" y="217" text-anchor="middle" fill="#5bf6d0" font-size="11" font-weight="700">1400</text>
+      <rect x="156" y="202" width="55" height="22" rx="3" fill="rgba(14,127,138,.25)"/>
+      <text x="183" y="217" text-anchor="middle" fill="#5bf6d0" font-size="11" font-weight="700">600</text>
+
+      <rect x="20" y="227" width="60" height="22" rx="3" fill="rgba(255,255,255,.07)"/>
+      <text x="50" y="242" text-anchor="middle" fill="rgba(255,255,255,.5)" font-size="11">s=1</text>
+      <rect x="84" y="227" width="68" height="22" rx="3" fill="rgba(255,255,255,.07)"/>
+      <text x="118" y="242" text-anchor="middle" fill="#5b9cf6" font-size="11" font-weight="700">2800</text>
+      <rect x="156" y="227" width="55" height="22" rx="3" fill="rgba(255,255,255,.07)"/>
+      <text x="183" y="242" text-anchor="middle" fill="#5b9cf6" font-size="11" font-weight="700">400</text>
+
+      <rect x="20" y="252" width="60" height="22" rx="3" fill="rgba(255,255,255,.07)"/>
+      <text x="50" y="267" text-anchor="middle" fill="rgba(255,255,255,.5)" font-size="11">s=2</text>
+      <rect x="84" y="252" width="68" height="22" rx="3" fill="rgba(255,255,255,.07)"/>
+      <text x="118" y="267" text-anchor="middle" fill="#d4a8ff" font-size="11" font-weight="700">3500</text>
+      <rect x="156" y="252" width="55" height="22" rx="3" fill="rgba(255,255,255,.07)"/>
+      <text x="183" y="267" text-anchor="middle" fill="#d4a8ff" font-size="11" font-weight="700">256</text>
+      <text x="115" y="284" text-anchor="middle" fill="rgba(255,255,255,.2)" font-size="10">...</text>
+
+      <!-- Arrow to limit check -->
+      <line x1="222" y1="222" x2="288" y2="222" stroke="#5bf6d0" stroke-width="2" marker-end="url(#tl1)"/>
+
+      <!-- Limit check diamond -->
+      <polygon points="340,192 380,222 340,252 300,222" fill="#5b4fcf"/>
+      <text x="340" y="219" text-anchor="middle" fill="white" font-size="11" font-weight="700">d &lt; Limit</text>
+      <text x="340" y="232" text-anchor="middle" fill="white" font-size="10">?</text>
+
+      <!-- YES path -->
+      <line x1="380" y1="222" x2="440" y2="222" stroke="#1a7a4a" stroke-width="2.5" marker-end="url(#gr1)"/>
+      <text x="408" y="215" fill="#1a7a4a" font-size="11" font-weight="700" text-anchor="middle">YES</text>
+
+      <!-- Physical addr calculation -->
+      <rect x="445" y="192" width="180" height="60" rx="10" fill="#1a7a4a"/>
+      <text x="535" y="214" text-anchor="middle" fill="white" font-size="12" font-weight="700">물리 주소 계산</text>
+      <text x="535" y="234" text-anchor="middle" fill="rgba(255,255,255,.9)" font-size="15" font-weight="900" font-family="'JetBrains Mono',monospace">Base + d</text>
+      <text x="535" y="248" text-anchor="middle" fill="rgba(255,255,255,.65)" font-size="10">예: 1400 + 100 = 1500</text>
+
+      <!-- NO path — segment fault -->
+      <line x1="340" y1="252" x2="340" y2="290" stroke="#c0392b" stroke-width="2"/>
+      <rect x="270" y="270" width="140" height="34" rx="8" fill="#c0392b"/>
+      <text x="340" y="285" text-anchor="middle" fill="white" font-size="11" font-weight="700">세그먼트 폴트!</text>
+      <text x="340" y="298" text-anchor="middle" fill="rgba(255,255,255,.8)" font-size="10">프로세스 강제 종료</text>
+      <text x="268" y="268" fill="#c0392b" font-size="11" font-weight="700">NO (범위 초과)</text>
+
+      <!-- offset passthrough -->
+      <line x1="241" y1="74" x2="241" y2="105" stroke="#aaa" stroke-width="1.5"/>
+      <line x1="241" y1="105" x2="530" y2="105" stroke="#aaa" stroke-width="1.5"/>
+      <line x1="530" y1="105" x2="530" y2="190" stroke="#aaa" stroke-width="1.5" marker-end="url(#gr2)"/>
+      <text x="380" y="99" text-anchor="middle" fill="#888" font-size="11">변위(d)도 한계값 검사 후 전달</text>
+
+      <!-- Physical memory visual -->
+      <text x="650" y="22" text-anchor="middle" fill="#1a2540" font-size="12" font-weight="700">③ 물리 메모리 배치</text>
+      <rect x="610" y="30" width="100" height="32" rx="4" fill="#ddd"/>
+      <text x="660" y="51" text-anchor="middle" fill="#777" font-size="10">OS (0~1399)</text>
+      <rect x="610" y="66" width="100" height="46" rx="4" fill="#0e7f8a"/>
+      <text x="660" y="84" text-anchor="middle" fill="white" font-size="10" font-weight="700">세그먼트 0</text>
+      <text x="660" y="100" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="9">Base:1400, Limit:600</text>
+      <rect x="610" y="116" width="100" height="20" rx="3" fill="#f0f0f0" stroke="#ddd" stroke-dasharray="3,2"/>
+      <text x="660" y="130" text-anchor="middle" fill="#ccc" font-size="9">홀 (외부 단편화)</text>
+      <rect x="610" y="140" width="100" height="36" rx="4" fill="#5b4fcf"/>
+      <text x="660" y="158" text-anchor="middle" fill="white" font-size="10" font-weight="700">세그먼트 1</text>
+      <text x="660" y="172" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="9">Base:2800, Limit:400</text>
+      <rect x="610" y="180" width="100" height="16" rx="3" fill="#f0f0f0" stroke="#ddd" stroke-dasharray="3,2"/>
+      <text x="660" y="192" text-anchor="middle" fill="#ccc" font-size="9">홀</text>
+      <rect x="610" y="200" width="100" height="28" rx="4" fill="#7c6ef5"/>
+      <text x="660" y="215" text-anchor="middle" fill="white" font-size="10" font-weight="700">세그먼트 2</text>
+      <text x="660" y="227" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="9">Base:3500, Limit:256</text>
+
+      <defs>
+        <marker id="tl1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#5bf6d0"/></marker>
+        <marker id="gr1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#1a7a4a"/></marker>
+        <marker id="gr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#aaa"/></marker>
+      </defs>
+    </svg>
+    <div class="svg-caption">세그먼트 번호 s → 세그먼트 테이블 조회 → 한계값(Limit) 검사 → 통과 시 Base + d = 물리 주소</div>
+  </div>
+
+  <div class="sec-title">보호(Protection)와 공유(Sharing) 상세</div>
+
+  <div class="split-2">
+    <div class="split-card purple-top">
+      <h3>🔐 보호 (Protection) — 세그먼트별 권한 제어</h3>
+      <p>세그멘테이션의 핵심 장점 중 하나는 세그먼트마다 독립적인 접근 권한을 설정할 수 있다는 거예요. 세그먼트 테이블의 각 항목에 보호 비트(Protection Bits)가 포함돼 있어요.</p>
+      <ul>
+        <li><strong>코드 세그먼트:</strong> 읽기(R) + 실행(X)만 허용. 쓰기 금지 → 프로그램 코드가 실행 중에 바뀌는 것을 막아요.</li>
+        <li><strong>데이터 세그먼트:</strong> 읽기(R) + 쓰기(W) 허용. 실행 불가 → 데이터 영역을 코드로 실행하는 공격을 차단.</li>
+        <li><strong>스택 세그먼트:</strong> 읽기(R) + 쓰기(W) 허용. 크기는 실행 중 동적으로 변함.</li>
+        <li>접근 권한을 위반하면 세그먼트 폴트 인터럽트가 발생하고 프로세스가 종료돼요.</li>
+      </ul>
+    </div>
+    <div class="split-card teal-top">
+      <h3>🔗 공유 (Sharing) — 같은 코드를 여러 프로세스가 함께</h3>
+      <p>세그먼트 단위 공유는 특히 공유 라이브러리에서 빛을 발해요. 예를 들어 10개의 프로세스가 모두 같은 C 표준 라이브러리(libc)를 쓴다면, 페이지 단위로 코드와 데이터가 섞여 있는 페이징 방식에서는 공유가 복잡해요.</p>
+      <ul>
+        <li>세그멘테이션에서는 "libc 코드 세그먼트"를 메모리에 딱 한 번만 올려두고, 10개 프로세스의 세그먼트 테이블이 모두 같은 Base 주소를 가리키면 돼요.</li>
+        <li>각 프로세스는 자신의 데이터 세그먼트는 별도로 가져요.</li>
+        <li>공유 세그먼트는 읽기 전용(Read-Only)으로 설정해 안전하게 공유해요.</li>
+        <li>물리 메모리에 코드 사본이 하나뿐이므로 메모리 절약 효과가 커요.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="trap-box">
+    <div class="trap-title">⚠️ 세그멘테이션 시험 함정</div>
+    <div class="trap-item">세그멘테이션은 내부 단편화가 발생한다. → <strong>오답!</strong> 내부 단편화는 고정 크기 분할인 페이징에서 발생한다. 세그멘테이션은 가변 크기이므로 내부 단편화가 없다. 외부 단편화가 발생한다.</div>
+    <div class="trap-item">세그먼트 테이블에는 프레임 번호가 저장된다. → <strong>오답!</strong> 프레임 번호는 페이지 테이블의 항목이다. 세그먼트 테이블에는 기준값(Base)과 한계값(Limit)이 저장된다.</div>
+    <div class="trap-item">변위(d)가 한계값(Limit)보다 크거나 같으면 물리 주소를 계산한다. → <strong>오답!</strong> d ≥ Limit이면 세그먼트 폴트(인터럽트)가 발생하여 물리 주소 계산 없이 프로세스가 종료된다.</div>
+    <div class="trap-item">세그멘테이션은 모든 세그먼트 크기가 동일하다. → <strong>오답!</strong> 세그멘테이션의 핵심은 가변 크기 분할이다. 모든 세그먼트 크기가 같다면 그것은 페이징이다.</div>
+    <div class="trap-item">물리 주소 = 세그먼트 번호 × Limit + 변위 → <strong>오답!</strong> 물리 주소 = Base + 변위(d). 기준값(Base)에 변위를 더하는 것이다.</div>
+  </div>
+
+</div>
+
+<!-- ═══════════════ TAB 4: COMPARE ═══════════════ -->
+<div id="tab-compare" class="tab-pane">
+
+  <div class="sec-title">페이징 vs 세그멘테이션 핵심 비교</div>
+
+  <div class="card">
+    <h2>📊 두 기법의 전면 비교</h2>
+    <p>두 기법은 "메모리를 어떻게 나누느냐"의 철학이 달라요. 페이징은 하드웨어 친화적인 고정 크기 분할이고, 세그멘테이션은 프로그래머 친화적인 논리 단위 분할이에요. 시험에서는 이 두 기법의 차이를 묻는 문제가 꾸준히 나와요. 아래 표의 내용을 모두 암기해야 해요.</p>
+    <table class="cmp-table">
+      <thead>
+        <tr><th>구분</th><th class="teal" style="background:#3b7dd8">페이징</th><th class="teal" style="background:#0e7f8a">세그멘테이션</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>분할 기준</strong></td><td class="hi">고정 크기 (Page, 예: 4KB)</td><td class="hi2">가변 크기 (논리적 의미 단위)</td></tr>
+        <tr><td><strong>논리 주소 구성</strong></td><td>페이지 번호(p) + 변위(d)</td><td>세그먼트 번호(s) + 변위(d)</td></tr>
+        <tr><td><strong>변환 테이블</strong></td><td>페이지 테이블 → 프레임 번호</td><td>세그먼트 테이블 → Base, Limit</td></tr>
+        <tr><td><strong>물리 주소 계산</strong></td><td>프레임번호 × 페이지크기 + d</td><td>Base + d (d &lt; Limit 검사 후)</td></tr>
+        <tr><td><strong>내부 단편화</strong></td><td class="bad">발생 (마지막 페이지 잔여 공간)</td><td class="good">없음 (가변 크기이므로)</td></tr>
+        <tr><td><strong>외부 단편화</strong></td><td class="good">없음 (임의 프레임에 배치)</td><td class="bad">발생 (홀이 생김)</td></tr>
+        <tr><td><strong>보호·공유 용이성</strong></td><td>어려움 (크기 기준 분할)</td><td class="good">용이 (논리 단위별 권한 설정)</td></tr>
+        <tr><td><strong>범위 초과 접근 시</strong></td><td>별도 처리 없음(페이지 테이블 범위로 제어)</td><td class="bad">세그먼트 폴트 발생</td></tr>
+        <tr><td><strong>현실적 구현 가능성</strong></td><td class="good">완전 구현 가능, 현재 주류</td><td>구현 가능, 외부 단편화 문제</td></tr>
+        <tr><td><strong>실제 사용 현황</strong></td><td class="good">현대 OS 주류 (가상 메모리)</td><td>레거시 (x86 세그먼트 레지스터)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec-title">단편화 시각 비교</div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 820 210" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Noto Sans KR',sans-serif">
+      <!-- PAGING -->
+      <text x="185" y="20" text-anchor="middle" fill="#3b7dd8" font-size="14" font-weight="700">페이징 — 내부 단편화</text>
+      <rect x="40" y="36" width="64" height="56" rx="6" fill="#3b7dd8"/>
+      <text x="72" y="58" text-anchor="middle" fill="white" font-size="11" font-weight="700">Page 0</text>
+      <text x="72" y="74" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="10">4KB 전부 사용</text>
+      <rect x="110" y="36" width="64" height="56" rx="6" fill="#3b7dd8"/>
+      <text x="142" y="58" text-anchor="middle" fill="white" font-size="11" font-weight="700">Page 1</text>
+      <text x="142" y="74" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="10">4KB 전부 사용</text>
+      <!-- last page partial -->
+      <rect x="180" y="36" width="64" height="56" rx="6" fill="#3b7dd8"/>
+      <text x="212" y="54" text-anchor="middle" fill="white" font-size="11" font-weight="700">Page 2</text>
+      <text x="212" y="68" text-anchor="middle" fill="rgba(255,255,255,.75)" font-size="10">1.2KB 사용</text>
+      <rect x="192" y="76" width="40" height="14" rx="3" fill="#ffd070"/>
+      <text x="212" y="87" text-anchor="middle" fill="#7a5800" font-size="9" font-weight="700">2.8KB 낭비</text>
+      <line x1="212" y1="94" x2="212" y2="116" stroke="#c0392b" stroke-width="1.5"/>
+      <text x="212" y="130" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="700">내부 단편화</text>
+      <text x="212" y="146" text-anchor="middle" fill="#7b2a2a" font-size="11">할당된 공간 내부에서 낭비</text>
+      <rect x="40" y="158" width="266" height="28" rx="8" fill="#f0faf5" stroke="#a8d5bc" stroke-width="1.5"/>
+      <text x="173" y="177" text-anchor="middle" fill="#1a7a4a" font-size="11" font-weight="700">✓ 빈 프레임 있으면 언제든 할당 가능 → 외부 단편화 없음</text>
+
+      <!-- Divider -->
+      <line x1="420" y1="15" x2="420" y2="200" stroke="#d0d8e8" stroke-width="1.5" stroke-dasharray="6,4"/>
+
+      <!-- SEGMENTATION -->
+      <text x="630" y="20" text-anchor="middle" fill="#0e7f8a" font-size="14" font-weight="700">세그멘테이션 — 외부 단편화</text>
+      <rect x="450" y="36" width="90" height="56" rx="6" fill="#0e7f8a"/>
+      <text x="495" y="58" text-anchor="middle" fill="white" font-size="11" font-weight="700">코드 Seg</text>
+      <text x="495" y="74" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="10">꽉 찬 상태</text>
+      <!-- hole1 -->
+      <rect x="546" y="36" width="28" height="56" rx="4" fill="#ffd070" stroke="#f0c040" stroke-dasharray="3,2"/>
+      <text x="560" y="62" text-anchor="middle" fill="#7a5800" font-size="9" font-weight="700">홀</text>
+      <text x="560" y="76" text-anchor="middle" fill="#7a5800" font-size="9">8KB</text>
+      <rect x="580" y="36" width="80" height="56" rx="6" fill="#5b4fcf"/>
+      <text x="620" y="58" text-anchor="middle" fill="white" font-size="11" font-weight="700">데이터 Seg</text>
+      <text x="620" y="74" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="10">꽉 찬 상태</text>
+      <!-- hole2 -->
+      <rect x="666" y="36" width="18" height="56" rx="4" fill="#ffd070" stroke="#f0c040" stroke-dasharray="3,2"/>
+      <text x="675" y="60" text-anchor="middle" fill="#7a5800" font-size="9">홀</text>
+      <text x="675" y="74" text-anchor="middle" fill="#7a5800" font-size="9">5K</text>
+      <rect x="690" y="36" width="70" height="56" rx="6" fill="#7c6ef5"/>
+      <text x="725" y="58" text-anchor="middle" fill="white" font-size="11" font-weight="700">스택 Seg</text>
+      <text x="725" y="74" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="10">꽉 찬 상태</text>
+
+      <line x1="600" y1="94" x2="600" y2="116" stroke="#c0392b" stroke-width="1.5"/>
+      <text x="600" y="130" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="700">외부 단편화</text>
+      <text x="600" y="146" text-anchor="middle" fill="#7b2a2a" font-size="11">홀들이 흩어져 → 합치면 13KB인데 연속 공간 없음</text>
+      <rect x="450" y="158" width="310" height="28" rx="8" fill="#fff5f5" stroke="#f5c6c6" stroke-width="1.5"/>
+      <text x="605" y="177" text-anchor="middle" fill="#c0392b" font-size="11" font-weight="700">⚠ 큰 새 세그먼트는 배치 불가 → 압축(Compaction) 필요</text>
+    </svg>
+    <div class="svg-caption">페이징(내부 단편화: 마지막 페이지 잔여) vs 세그멘테이션(외부 단편화: 흩어진 홀)</div>
+  </div>
+
+  <div class="sec-title">세그먼트화된 페이징 — 현대 OS의 선택</div>
+
+  <div class="card">
+    <h2>🔗 두 기법을 결합한 세그먼트화된 페이징 (Segmented Paging)</h2>
+    <p>세그멘테이션과 페이징을 결합한 방식이에요. 먼저 프로그램을 세그먼트로 나눠서 논리적 구조를 잡고, 그 세그먼트를 다시 페이지로 나눠서 물리 메모리에 배치해요. 이렇게 하면 세그멘테이션의 보호·공유 장점과 페이징의 외부 단편화 없음 장점을 동시에 누릴 수 있어요.</p>
+    <p>논리 주소는 세 부분으로 이루어져요: <strong>세그먼트 번호(s) | 페이지 번호(p) | 변위(d)</strong>. 주소 변환은 ①세그먼트 테이블로 해당 세그먼트의 페이지 테이블 시작 주소를 찾고 → ②그 페이지 테이블에서 프레임 번호를 찾고 → ③프레임 번호 × 페이지 크기 + 변위 = 물리 주소로 계산해요. 테이블 접근이 두 단계(2단계 페이지 테이블과 유사)라 약간 느릴 수 있지만, TLB로 보완해요.</p>
+
+    <svg viewBox="0 0 820 130" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Noto Sans KR',sans-serif">
+      <!-- 논리 주소 3부분 -->
+      <rect x="10" y="20" width="120" height="40" rx="8" fill="#0e7f8a"/>
+      <text x="70" y="38" text-anchor="middle" fill="white" font-size="12" font-weight="700">세그먼트 번호</text>
+      <text x="70" y="52" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="10">s</text>
+      <rect x="136" y="20" width="120" height="40" rx="8" fill="#3b7dd8"/>
+      <text x="196" y="38" text-anchor="middle" fill="white" font-size="12" font-weight="700">페이지 번호</text>
+      <text x="196" y="52" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="10">p</text>
+      <rect x="262" y="20" width="100" height="40" rx="8" fill="#e8f0fe" stroke="#b0c8f0" stroke-width="1.5"/>
+      <text x="312" y="38" text-anchor="middle" fill="#1a2540" font-size="12" font-weight="700">변위</text>
+      <text x="312" y="52" text-anchor="middle" fill="#4a5568" font-size="10">d</text>
+      <line x1="370" y1="40" x2="405" y2="40" stroke="#888" stroke-width="2" marker-end="url(#ar1)"/>
+      <!-- Step 1 -->
+      <rect x="410" y="10" width="108" height="60" rx="8" fill="#0a2a30"/>
+      <text x="464" y="30" text-anchor="middle" fill="#5bf6d0" font-size="11" font-weight="700">①세그먼트 테이블</text>
+      <text x="464" y="46" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="10">→ 해당 세그먼트의</text>
+      <text x="464" y="60" text-anchor="middle" fill="rgba(255,255,255,.6)" font-size="10">페이지 테이블 위치</text>
+      <line x1="518" y1="40" x2="548" y2="40" stroke="#888" stroke-width="2" marker-end="url(#ar1)"/>
+      <!-- Step 2 -->
+      <rect x="553" y="10" width="108" height="60" rx="8" fill="#1a2540"/>
+      <text x="607" y="30" text-anchor="middle" fill="#5b9cf6" font-size="11" font-weight="700">②페이지 테이블</text>
+      <text x="607" y="46" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="10">→ 프레임 번호 f</text>
+      <text x="607" y="60" text-anchor="middle" fill="rgba(255,255,255,.6)" font-size="10">획득</text>
+      <line x1="661" y1="40" x2="691" y2="40" stroke="#888" stroke-width="2" marker-end="url(#ar1)"/>
+      <!-- Step 3 -->
+      <rect x="696" y="10" width="116" height="60" rx="8" fill="#1a7a4a"/>
+      <text x="754" y="30" text-anchor="middle" fill="white" font-size="11" font-weight="700">③물리 주소 계산</text>
+      <text x="754" y="46" text-anchor="middle" fill="rgba(255,255,255,.85)" font-size="11" font-family="'JetBrains Mono',monospace">f × sz + d</text>
+      <text x="754" y="60" text-anchor="middle" fill="rgba(255,255,255,.6)" font-size="10">최종 물리 주소</text>
+      <!-- benefit labels -->
+      <rect x="10" y="90" width="240" height="32" rx="8" fill="#f0fafa" stroke="#8ad5dc" stroke-width="1.5"/>
+      <text x="130" y="111" text-anchor="middle" fill="#0a3038" font-size="11" font-weight="700">✓ 세그먼트 단위 보호·공유 + 외부 단편화 없음</text>
+      <rect x="264" y="90" width="170" height="32" rx="8" fill="#fff8e1" stroke="#f0d080" stroke-width="1.5"/>
+      <text x="349" y="111" text-anchor="middle" fill="#7a5800" font-size="11" font-weight="700">⚠ 2단계 접근 → TLB로 보완</text>
+      <defs><marker id="ar1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#888"/></marker></defs>
+    </svg>
+  </div>
+
+  <div class="sec-title">단편화 총정리 암기표</div>
+
+  <div class="card">
+    <table class="cmp-table">
+      <thead><tr><th>메모리 관리 기법</th><th>내부 단편화</th><th>외부 단편화</th><th>특징 및 해결책</th></tr></thead>
+      <tbody>
+        <tr><td><strong>단순 연속 할당 (고정 분할)</strong></td><td class="bad">발생 ✗</td><td class="bad">발생 ✗</td><td>가장 단순, 단편화 모두 발생</td></tr>
+        <tr><td><strong>단순 연속 할당 (가변 분할)</strong></td><td class="good">없음 ✓</td><td class="bad">발생 ✗</td><td>압축(Compaction)으로 부분 해결</td></tr>
+        <tr><td><strong>페이징</strong></td><td class="bad">발생 ✗ (마지막 페이지)</td><td class="good">없음 ✓</td><td>페이지 크기 작게 하면 감소, 페이지 테이블 커짐</td></tr>
+        <tr><td><strong>세그멘테이션</strong></td><td class="good">없음 ✓</td><td class="bad">발생 ✗ (홀)</td><td>보호·공유 유리, 압축 필요할 수 있음</td></tr>
+        <tr><td><strong>세그멘테이션 + 페이징</strong></td><td class="bad">소량 발생 ✗</td><td class="good">없음 ✓</td><td>현대 OS 채택. 장점 결합, TLB로 속도 보완</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="trap-box">
+    <div class="trap-title">⚠️ 비교 문제 핵심 함정 — 선지 뒤집기 패턴</div>
+    <div class="trap-item">페이징은 논리적 의미 단위로 메모리를 분할한다. → <strong>오답!</strong> 논리적 의미 단위 분할은 세그멘테이션이다. 페이징은 고정 크기 분할이다.</div>
+    <div class="trap-item">세그멘테이션은 내부 단편화와 외부 단편화가 모두 발생한다. → <strong>오답!</strong> 세그멘테이션은 외부 단편화만 발생한다.</div>
+    <div class="trap-item">페이징에서 변위(Offset)는 물리 주소 계산 시 새로운 값으로 변환된다. → <strong>오답!</strong> 변위는 논리 주소와 물리 주소에서 동일하게 유지된다. 변환이 필요한 것은 페이지 번호뿐이다.</div>
+    <div class="trap-item">세그멘테이션은 페이징보다 외부 단편화가 적게 발생한다. → <strong>오답!</strong> 정반대다. 페이징은 외부 단편화가 없고, 세그멘테이션에서 외부 단편화가 발생한다.</div>
+  </div>
+
+</div>
+
+<!-- ═══════════════ TAB 5: QUIZ ═══════════════ -->
+<div id="tab-quiz" class="tab-pane">
+
+  <div class="sec-title">실제 기출문제</div>
+
+  <!-- Q1 -->
+  <div class="q-block">
+    <div class="q-header">
+      <span class="q-num">문제 01</span>
+      <span class="q-src">[2023_지방직 9급]</span>
+    </div>
+    <div class="q-text">페이징(Paging) 기법에 대한 설명으로 옳지 않은 것은?</div>
+    <div class="choice wrong"><span class="num">①</span><span class="txt">가상 주소 공간을 동일한 크기의 블록(페이지)으로 나눈다.</span></div>
+    <div class="choice wrong"><span class="num">②</span><span class="txt">페이지 테이블을 이용하여 논리 주소를 물리 주소로 변환한다.</span></div>
+    <div class="choice correct"><span class="num">③</span><span class="txt">외부 단편화가 발생하며, 이를 해결하기 위해 압축(Compaction)을 수행한다.</span></div>
+    <div class="choice wrong"><span class="num">④</span><span class="txt">TLB(Translation Lookaside Buffer)를 사용하면 주소 변환 속도를 향상시킬 수 있다.</span></div>
+    <div class="explanation">
+      <div class="ex-title">📖 해설</div>
+      <p><strong>③번이 오답이에요.</strong> 이 선지는 두 가지 내용이 모두 틀렸어요. 페이징에서는 외부 단편화가 발생하지 않아요. 페이징은 고정 크기의 프레임에 페이지를 어디든 배치할 수 있기 때문에 연속된 빈 공간이 필요 없고, 따라서 외부 단편화가 원리적으로 발생하지 않아요. 페이징에서 실제로 발생하는 단편화는 <strong>내부 단편화</strong>예요 — 마지막 페이지가 꽉 차지 않아서 생기는 공간 낭비예요.</p>
+      <p>압축(Compaction)은 외부 단편화를 해결하기 위해 메모리의 빈 공간을 한쪽으로 모으는 기법인데, 페이징에는 외부 단편화 자체가 없으니 압축이 필요 없어요. 압축은 세그멘테이션이나 가변 분할 방식에서 사용하는 기법이에요.</p>
+      <p>나머지 선지들은 모두 정확해요. ①은 페이징의 기본 정의, ②는 페이지 테이블의 역할, ④는 TLB가 주소 변환 캐시로 속도를 높인다는 올바른 설명이에요.</p>
+      <div class="key-point">✓ 페이징: 외부 단편화 없음, 내부 단편화 발생 / 세그멘테이션: 내부 단편화 없음, 외부 단편화 발생 — 반드시 쌍으로 암기!</div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="q-block">
+    <div class="q-header">
+      <span class="q-num">문제 02</span>
+      <span class="q-src">[2022_국가직 9급]</span>
+    </div>
+    <div class="q-text">페이지 크기가 2KB이고 논리 주소가 16비트인 시스템에서, 논리 주소 중 페이지 번호를 나타내는 비트 수와 변위(offset)를 나타내는 비트 수를 순서대로 옳게 나열한 것은?</div>
+    <div class="choice wrong"><span class="num">①</span><span class="txt">8비트, 8비트</span></div>
+    <div class="choice correct"><span class="num">②</span><span class="txt">5비트, 11비트</span></div>
+    <div class="choice wrong"><span class="num">③</span><span class="txt">11비트, 5비트</span></div>
+    <div class="choice wrong"><span class="num">④</span><span class="txt">6비트, 10비트</span></div>
+    <div class="explanation">
+      <div class="ex-title">📖 해설 — 비트 수 계산 단계별</div>
+      <p><strong>풀이 원리:</strong> 변위(offset)는 한 페이지 내에서의 위치를 나타내므로, 페이지 크기(=한 페이지가 담을 수 있는 바이트 수)만큼의 경우의 수를 표현할 수 있어야 해요. 페이지 크기가 N이면 변위 비트 수 = log₂(N)이에요.</p>
+      <p><strong>계산 단계:</strong><br>
+      ① 페이지 크기 = 2KB = 2 × 1,024 = 2,048 Byte = 2¹¹ Byte<br>
+      ② 변위 비트 수 = log₂(2¹¹) = <strong>11비트</strong><br>
+      ③ 페이지 번호 비트 수 = 전체 논리 주소 비트 − 변위 비트 수 = 16 − 11 = <strong>5비트</strong><br>
+      ④ 검증: 5비트 페이지 번호 → 최대 2⁵ = 32페이지. 11비트 변위 → 페이지당 2¹¹ = 2,048 Byte = 2KB. 32 × 2KB = 64KB = 2¹⁶ Byte → 16비트 주소 공간 전체. 맞아요!</p>
+      <p>③번 선지(11비트, 5비트)는 페이지 번호와 변위를 뒤바꾼 함정이에요. 변위가 페이지 크기에 의해 결정된다는 원리를 정확히 알아야 피할 수 있어요.</p>
+      <div class="key-point">✓ 변위 비트 수 = log₂(페이지 크기) → 2KB = 2¹¹이므로 11비트, 페이지 번호 = 16 - 11 = 5비트</div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="q-block">
+    <div class="q-header">
+      <span class="q-num">문제 03</span>
+      <span class="q-src">[2024_군무원 9급]</span>
+    </div>
+    <div class="q-text">세그멘테이션(Segmentation) 기법에 대한 설명으로 옳은 것은?</div>
+    <div class="choice wrong"><span class="num">①</span><span class="txt">메모리를 고정 크기의 블록으로 나누어 관리한다.</span></div>
+    <div class="choice wrong"><span class="num">②</span><span class="txt">내부 단편화가 발생하지만 외부 단편화는 발생하지 않는다.</span></div>
+    <div class="choice wrong"><span class="num">③</span><span class="txt">세그먼트 테이블에는 각 세그먼트의 프레임 번호가 저장된다.</span></div>
+    <div class="choice correct"><span class="num">④</span><span class="txt">세그먼트 단위로 보호(Protection)와 공유(Sharing)가 가능하다.</span></div>
+    <div class="explanation">
+      <div class="ex-title">📖 해설</div>
+      <p><strong>①번 오답</strong> — "고정 크기 블록"은 페이징의 설명이에요. 세그멘테이션은 코드, 데이터, 스택 등 논리적 의미에 따라 <em>가변 크기</em>로 나눠요. 페이징과 세그멘테이션의 가장 기본적인 차이점인데, 출제자들이 이걸 바꿔서 함정 선지로 자주 넣어요.</p>
+      <p><strong>②번 오답</strong> — ①번과 같은 뒤바꾸기 함정이에요. "내부 단편화 발생, 외부 단편화 없음"은 페이징의 설명이에요. 세그멘테이션은 정반대로 내부 단편화가 없고 외부 단편화가 발생해요. 세그먼트 크기가 가변적이라 내부 단편화가 생길 이유가 없고, 대신 세그먼트들이 들어오고 나가면서 메모리에 홀이 생겨 외부 단편화가 발생해요.</p>
+      <p><strong>③번 오답</strong> — 세그먼트 테이블에는 각 세그먼트의 <em>기준값(Base)과 한계값(Limit)</em>이 저장돼요. "프레임 번호"는 페이지 테이블의 항목이에요. 두 테이블의 저장 내용을 명확히 구분해야 해요.</p>
+      <p><strong>④번 정답</strong> — 세그멘테이션의 핵심 장점이에요. 코드 세그먼트는 읽기+실행만, 데이터 세그먼트는 읽기+쓰기로 권한을 다르게 설정할 수 있어요. 공유의 경우, 여러 프로세스가 같은 라이브러리 코드 세그먼트의 Base 주소를 공유하면 메모리를 절약하면서 공유 코드를 실행할 수 있어요. 페이징은 코드와 데이터가 같은 페이지에 섞일 수 있어서 이런 세밀한 보호·공유가 어려워요.</p>
+      <div class="key-point">✓ 세그먼트 테이블: Base(시작 주소) + Limit(크기) / 페이지 테이블: 프레임 번호 — 반드시 구분!</div>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="q-block">
+    <div class="q-header">
+      <span class="q-num">문제 04</span>
+      <span class="q-src">[2022_해경 9급]</span>
+    </div>
+    <div class="q-text">세그먼트-페이징 결합 방식에서 페이지 크기가 512Byte이고 세그먼트 번호(s)=2, 페이지 번호(p)=3, 변위(d)=100일 때, 세그먼트 2의 페이지 테이블에서 페이지 3의 프레임 번호가 5라면 최종 물리 주소는?</div>
+    <div class="choice wrong"><span class="num">①</span><span class="txt">2,500</span></div>
+    <div class="choice wrong"><span class="num">②</span><span class="txt">2,600</span></div>
+    <div class="choice correct"><span class="num">③</span><span class="txt">2,660</span></div>
+    <div class="choice wrong"><span class="num">④</span><span class="txt">3,100</span></div>
+    <div class="explanation">
+      <div class="ex-title">📖 해설 — 단계별 계산</div>
+      <p><strong>세그먼트-페이징 결합 방식의 물리 주소 계산 과정:</strong></p>
+      <p><strong>1단계:</strong> 세그먼트 테이블에서 세그먼트 번호 2를 조회해 해당 세그먼트의 페이지 테이블 위치를 찾아요.</p>
+      <p><strong>2단계:</strong> 세그먼트 2의 페이지 테이블에서 페이지 번호 3을 조회해요. 문제에서 "프레임 번호 = 5"라고 주어졌어요.</p>
+      <p><strong>3단계:</strong> 물리 주소를 계산해요.<br>
+      물리 주소 = 프레임 번호 × 페이지 크기 + 변위<br>
+      = 5 × 512 + 100<br>
+      = 2,560 + 100<br>
+      = <strong>2,660</strong></p>
+      <p>자주 틀리는 오답 패턴을 살펴볼게요. ①번(2,500) = 5 × 500 + 0 같은 잘못된 계산. ②번(2,600) = 5 × 512 + 40처럼 변위를 잘못 적용. ④번(3,100) = (5+2+3) × 512 ÷ ... 같은 억지 계산 패턴이에요.</p>
+      <div class="key-point">✓ 물리 주소 = 프레임번호 × 페이지크기 + 변위 → 5 × 512 + 100 = 2,660</div>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="q-block">
+    <div class="q-header">
+      <span class="q-num">문제 05</span>
+      <span class="q-src">[2021_국회직 9급]</span>
+    </div>
+    <div class="q-text">TLB(Translation Lookaside Buffer)에 대한 설명으로 옳지 않은 것은?</div>
+    <div class="choice wrong"><span class="num">①</span><span class="txt">TLB는 페이지 테이블의 일부를 캐시하는 하드웨어 장치이다.</span></div>
+    <div class="choice wrong"><span class="num">②</span><span class="txt">TLB 히트 시 메모리 접근 없이 바로 프레임 번호를 얻을 수 있다.</span></div>
+    <div class="choice correct"><span class="num">③</span><span class="txt">TLB 미스가 발생하면 페이지 폴트가 반드시 발생한다.</span></div>
+    <div class="choice wrong"><span class="num">④</span><span class="txt">유효 접근 시간(EAT)은 TLB 히트율(α)에 따라 달라진다.</span></div>
+    <div class="explanation">
+      <div class="ex-title">📖 해설</div>
+      <p><strong>③번이 오답이에요.</strong> TLB 미스(TLB Miss)와 페이지 폴트(Page Fault)는 완전히 다른 개념이에요. 많은 수험생이 이 두 개념을 혼동하는데, 아주 중요한 구분이에요.</p>
+      <p><strong>TLB 미스</strong>란 TLB(CPU 내부의 주소 변환 캐시)에 해당 페이지 번호의 항목이 없는 상태예요. 이때는 메인 메모리에 있는 페이지 테이블을 직접 조회해서 프레임 번호를 가져와요. 그런 다음 그 정보를 TLB에 추가해두고, 최종적으로 해당 프레임에서 데이터를 읽어요. 페이지 자체는 이미 물리 메모리에 올라와 있어요. TLB 미스는 "캐시 미스"일 뿐, 페이지의 존재 여부와는 무관해요.</p>
+      <p><strong>페이지 폴트</strong>란 CPU가 접근하려는 페이지가 아예 물리 메모리(RAM)에 없는 상태예요. 페이지가 디스크에 있을 때 발생하는 인터럽트예요. 운영체제가 디스크에서 해당 페이지를 읽어 메모리에 올린 다음 실행을 재개해요.</p>
+      <p>TLB 미스가 발생해도 해당 페이지가 메모리에 있으면 페이지 폴트는 발생하지 않아요. 페이지 폴트가 발생할 때는 항상 TLB 미스도 함께 발생하지만(메모리에 없는 페이지가 TLB에 있을 리 없으므로), 역방향은 성립하지 않아요.</p>
+      <div class="key-point">✓ TLB 미스 ≠ 페이지 폴트! TLB 미스 = 캐시 항목 없음(+메모리 접근 1회 추가) / 페이지 폴트 = 페이지 자체가 RAM에 없음(+디스크에서 로드)</div>
+    </div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="q-block">
+    <div class="q-header">
+      <span class="q-num">문제 06</span>
+      <span class="q-src">[2025_지방직 9급]</span>
+    </div>
+    <div class="q-text">다음 중 페이징과 세그멘테이션을 올바르게 비교한 것은?</div>
+    <div class="choice wrong"><span class="num">①</span><span class="txt">페이징은 외부 단편화, 세그멘테이션은 내부 단편화가 발생한다.</span></div>
+    <div class="choice wrong"><span class="num">②</span><span class="txt">세그멘테이션에서 논리 주소는 프레임 번호와 변위로 구성된다.</span></div>
+    <div class="choice wrong"><span class="num">③</span><span class="txt">페이징은 논리적 의미 단위로 메모리를 분할하므로 보호와 공유가 용이하다.</span></div>
+    <div class="choice correct"><span class="num">④</span><span class="txt">페이징은 고정 크기 분할이고, 세그멘테이션은 가변 크기 분할이다.</span></div>
+    <div class="explanation">
+      <div class="ex-title">📖 해설</div>
+      <p><strong>①번 오답</strong> — 정반대예요. 페이징은 내부 단편화, 세그멘테이션은 외부 단편화가 발생해요. 출제자들이 가장 즐겨 쓰는 뒤바꾸기 함정이에요. 두 기법의 단편화 종류는 쌍으로 암기해야 해요.</p>
+      <p><strong>②번 오답</strong> — 세그멘테이션의 논리 주소는 세그먼트 번호(s) + 변위(d)로 구성돼요. "프레임 번호"는 물리 주소에 등장하는 개념이고, 페이징에서 페이지 테이블 변환 후 나오는 값이에요. 세그멘테이션에서는 프레임이라는 개념 자체가 없어요.</p>
+      <p><strong>③번 오답</strong> — "논리적 의미 단위로 메모리를 분할"하는 것은 세그멘테이션이에요. 보호와 공유가 용이한 것도 세그멘테이션의 특징이에요. 페이징은 고정 크기로 기계적으로 잘라서 코드·데이터·스택이 섞일 수 있어요.</p>
+      <p><strong>④번 정답</strong> — 페이징과 세그멘테이션의 가장 근본적인 차이예요. 페이징은 4KB처럼 고정된 크기로 분할하고, 세그멘테이션은 프로그램의 논리적 구조에 따라 각기 다른 크기로 분할해요. 이 차이에서 각 기법의 모든 특징들이 파생돼요.</p>
+      <div class="key-point">✓ 최종 핵심 비교: 페이징=고정크기=내부단편화=외부단편화없음 / 세그멘테이션=가변크기=외부단편화=내부단편화없음</div>
+    </div>
+  </div>
+
+  <div class="sec-title">핵심 암기 카드</div>
+
+  <div class="memo-card">
+    <h3>🗝️ 페이징 vs 세그멘테이션 핵심 1줄 정의</h3>
+    <div class="memo-item"><code>페이징</code> 고정 크기 분할 → 외부단편화 없음, 내부단편화 발생, 페이지 테이블(p→프레임번호)</div>
+    <div class="memo-item"><code>세그멘테이션</code> 가변 크기 분할 → 내부단편화 없음, 외부단편화 발생, 세그먼트 테이블(s→Base, Limit)</div>
+    <div class="memo-item"><code>TLB 히트</code> 메모리 접근 1회 (TLB에서 바로 프레임 번호 획득)</div>
+    <div class="memo-item"><code>TLB 미스</code> 메모리 접근 2회 (페이지 테이블 1회 + 데이터 1회). 페이지 폴트와 다름!</div>
+    <div class="memo-item"><code>물리주소 (페이징)</code> = 프레임번호 × 페이지크기 + 변위(d)</div>
+    <div class="memo-item"><code>물리주소 (세그멘테이션)</code> = Base + 변위(d) &nbsp;&nbsp; [단, d &lt; Limit 검사 필수]</div>
+    <div class="memo-item"><code>세그먼트 폴트</code> 변위 ≥ Limit 이거나 권한 위반 시. C언어의 "Segmentation fault"가 이것.</div>
+  </div>
+
+  <div class="memo-card">
+    <h3>📌 비트 수 계산 공식</h3>
+    <div class="memo-item">변위 비트 수 = log₂(페이지 크기) — 페이지 내부 위치를 표현해야 하므로</div>
+    <div class="memo-item">페이지 번호 비트 수 = 전체 논리 주소 비트 − 변위 비트</div>
+    <div class="memo-item">예) 페이지 크기 4KB(=2¹²), 32비트 주소 → 변위 12비트, 페이지번호 20비트</div>
+    <div class="memo-item">예) 페이지 크기 2KB(=2¹¹), 16비트 주소 → 변위 11비트, 페이지번호 5비트</div>
+    <div class="memo-item">최대 페이지 수 = 2^(페이지번호 비트), 예) 20비트 → 2²⁰ ≈ 100만 페이지</div>
+  </div>
+
+  <div class="checklist">
+    <h3>✅ 시험 직전 최종 점검 체크리스트</h3>
+    <div class="cl-item"><span class="cl-icon">⚠</span><div>"페이징 = 외부 단편화" 선지 → 무조건 오답! (페이징은 내부 단편화)</div></div>
+    <div class="cl-item"><span class="cl-icon">⚠</span><div>"세그멘테이션 = 내부 단편화" 선지 → 무조건 오답! (세그멘테이션은 외부 단편화)</div></div>
+    <div class="cl-item"><span class="cl-icon">⚠</span><div>세그먼트 테이블 = "프레임 번호 저장" 선지 → 오답! (Base + Limit 저장)</div></div>
+    <div class="cl-item"><span class="cl-icon">⚠</span><div>"TLB 미스 = 페이지 폴트 발생" 선지 → 오답! 두 개념은 완전히 다름</div></div>
+    <div class="cl-item"><span class="cl-icon">⚠</span><div>"페이징이 보호·공유에 유리" 선지 → 오답! 세그멘테이션이 보호·공유에 유리</div></div>
+    <div class="cl-item"><span class="cl-icon">✓</span><div>변위 비트 계산: log₂(페이지 크기) 공식 반드시 손으로 연습</div></div>
+    <div class="cl-item"><span class="cl-icon">✓</span><div>물리 주소 계산: 프레임번호 × 페이지크기 + 변위 — 계산 문제 단골</div></div>
+    <div class="cl-item"><span class="cl-icon">✓</span><div>세그멘테이션 한계값 검사: d ≥ Limit → 세그먼트 폴트 인터럽트</div></div>
+    <div class="cl-item"><span class="cl-icon">✓</span><div>내부 단편화 크기 = 페이지크기 − (프로세스크기 mod 페이지크기)</div></div>
+    <div class="cl-item"><span class="cl-icon">✓</span><div>현대 OS = 세그+페이징 결합 방식. 외부 단편화 없음 + 보호·공유 모두 가능</div></div>
+  </div>
+
+</div>
+
+<script>
+function sw(id){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b=>{
+    if(b.getAttribute('onclick')&&b.getAttribute('onclick').includes("'"+id+"'")){
+      b.classList.add('active');
+    }
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>

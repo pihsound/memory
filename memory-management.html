@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>메모리 관리 정책 & 기법 | 컴퓨터일반 9급 공무원</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Noto+Serif+KR:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1a2540; --navy2:#243050; --navy3:#2e3c66;
+  --accent:#3b7dd8; --accent2:#5b9cf6;
+  --orange:#c0621a; --orange2:#e07828; --orange-bg:#fff8f2;
+  --purple:#5b4fcf; --purple2:#7c6ef5;
+  --red:#c0392b; --red-bg:#fff5f5;
+  --green:#1a7a4a; --green-bg:#f0faf5;
+  --yellow:#b8860b; --yellow-bg:#fffbf0;
+  --teal:#0e7f8a; --teal2:#12a8b8;
+  --bg:#eef1f8; --card:#ffffff;
+  --text:#1c2235; --text2:#4a5568;
+  --border:#d0d8e8;
+  --tab-h:52px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh}
+
+/* ── BACK LINK ── */
+.back-bar{
+  background:var(--navy2);padding:10px 24px;
+  display:flex;align-items:center;gap:10px;
+}
+.back-bar a{
+  color:rgba(255,255,255,.7);font-size:12px;text-decoration:none;
+  display:flex;align-items:center;gap:6px;transition:color .2s;
+}
+.back-bar a:hover{color:#fff;}
+.back-bar a::before{content:'←';}
+
+/* ── HEADER ── */
+.site-header{
+  background:linear-gradient(135deg,#0a0f20 0%,#1a2540 35%,#2a1a40 65%,#1a1060 100%);
+  padding:36px 24px 30px;text-align:center;position:relative;overflow:hidden;
+}
+.site-header::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 70% 40%,rgba(192,98,26,.2) 0%,transparent 55%),
+             radial-gradient(ellipse at 25% 65%,rgba(91,79,207,.18) 0%,transparent 52%);}
+.site-header .badge{
+  display:inline-block;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);
+  color:rgba(255,255,255,.8);font-size:11px;font-weight:600;letter-spacing:1.2px;
+  padding:4px 14px;border-radius:20px;margin-bottom:14px;text-transform:uppercase;position:relative;
+}
+.site-header h1{
+  font-family:'Noto Serif KR',serif;font-size:clamp(20px,4.5vw,34px);
+  font-weight:700;color:#fff;letter-spacing:-0.5px;margin-bottom:8px;position:relative;
+}
+.site-header h1 em{color:#ffb347;font-style:normal;}
+.site-header .sub{font-size:13px;color:rgba(255,255,255,.55);letter-spacing:0.3px;position:relative;}
+.site-header .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px;position:relative;}
+.site-header .chip{
+  background:rgba(192,98,26,.28);border:1px solid rgba(224,120,40,.5);
+  color:rgba(255,255,255,.9);font-size:11px;padding:3px 11px;border-radius:12px;
+}
+
+/* ── TAB BAR ── */
+.tab-bar{
+  background:var(--navy);display:flex;overflow-x:auto;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 14px rgba(0,0,0,.35);scrollbar-width:none;
+}
+.tab-bar::-webkit-scrollbar{display:none}
+.tab-btn{
+  flex:none;min-width:max-content;padding:0 18px;height:var(--tab-h);
+  background:transparent;border:none;color:rgba(255,255,255,.5);
+  font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:500;
+  cursor:pointer;position:relative;white-space:nowrap;transition:color .2s;
+}
+.tab-btn:hover{color:rgba(255,255,255,.85)}
+.tab-btn.active{color:#fff;font-weight:700}
+.tab-btn.active::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:3px;
+  background:var(--orange2);border-radius:3px 3px 0 0;
+}
+
+/* ── LAYOUT ── */
+.tab-pane{display:none;max-width:900px;margin:0 auto;padding:32px 16px 80px}
+.tab-pane.active{display:block}
+
+/* ── SECTION TITLE ── */
+.sec-title{
+  font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--orange);margin:32px 0 16px;display:flex;align-items:center;gap:8px;
+}
+.sec-title::before{content:'';display:inline-block;width:4px;height:16px;background:var(--orange2);border-radius:2px;}
+
+/* ── DEFINITION BOX ── */
+.def-box{border-radius:14px;padding:22px 26px;margin-bottom:22px;}
+.def-box.dark{background:linear-gradient(135deg,#1a1060 0%,#2a1a40 60%,#1a2540 100%);}
+.def-box.orange{background:linear-gradient(135deg,#3a1800 0%,#5a2c00 60%,#3a1a00 100%);}
+.def-box .label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:8px;}
+.def-box .term{font-size:19px;font-weight:900;color:#fff;margin-bottom:8px;}
+.def-box .term em{color:#ffb347;font-style:normal;}
+.def-box .def{font-size:14px;line-height:1.8;color:rgba(255,255,255,.82);}
+
+/* ── CARD ── */
+.card{background:var(--card);border-radius:12px;padding:22px 24px;box-shadow:0 2px 12px rgba(0,0,0,.07);margin-bottom:20px;}
+.card h2{font-size:16px;font-weight:700;color:var(--navy);margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid var(--border);}
+.card h3{font-size:14px;font-weight:700;color:var(--navy2);margin:18px 0 9px;padding-left:10px;border-left:3px solid var(--orange2);}
+.card p{font-size:14px;color:var(--text2);line-height:1.9;margin-bottom:12px;}
+.card p:last-child{margin-bottom:0}
+
+/* ── STORY ── */
+.story-block{background:var(--card);border-radius:14px;padding:28px 30px;margin-bottom:22px;border-left:5px solid var(--orange2);box-shadow:0 2px 10px rgba(0,0,0,.06);}
+.story-block h2{font-family:'Noto Serif KR',serif;font-size:19px;color:var(--navy);margin-bottom:16px;line-height:1.5;}
+.story-block p{font-size:14.5px;color:var(--text2);line-height:1.95;margin-bottom:14px;}
+.story-block p:last-child{margin-bottom:0}
+.story-block h3{font-size:15px;font-weight:700;color:var(--navy2);margin:22px 0 10px;padding-left:12px;border-left:3px solid var(--orange2);}
+
+.quote-box{
+  background:linear-gradient(135deg,#fff8f0,#fff2e0);
+  border-left:4px solid var(--orange2);border-radius:0 10px 10px 0;
+  padding:16px 20px;margin:16px 0;font-size:14px;color:var(--navy);font-style:italic;line-height:1.85;
+}
+.quote-box::before{content:'💬 ';font-style:normal;}
+
+.callout{background:#f5f8ff;border:1.5px solid #c8d8f0;border-radius:10px;padding:16px 20px;margin:16px 0;font-size:14px;color:var(--navy2);line-height:1.85;}
+.callout strong{color:var(--accent);}
+.callout.warn{background:#fffbf0;border-color:#f0d080;}
+.callout.warn strong{color:var(--yellow);}
+.callout.good{background:var(--green-bg);border-color:#a8d5bc;}
+.callout.good strong{color:var(--green);}
+.callout.orange{background:var(--orange-bg);border-color:#f0c090;}
+.callout.orange strong{color:var(--orange);}
+
+/* ── GRID CARDS ── */
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:20px;}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:20px;}
+.grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-bottom:20px;}
+.mini-card{background:var(--card);border-radius:10px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.07);border-top:3px solid var(--orange2);}
+.mini-card.purple{border-top-color:var(--purple);}
+.mini-card.green{border-top-color:var(--green);}
+.mini-card.blue{border-top-color:var(--accent);}
+.mini-card.red{border-top-color:var(--red);}
+.mini-card .icon{font-size:24px;margin-bottom:8px;}
+.mini-card .title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:5px;}
+.mini-card .desc{font-size:12.5px;color:var(--text2);line-height:1.7;}
+
+/* ── TRAP BOX ── */
+.trap-box{background:var(--red-bg);border:1.5px solid #f5c6c6;border-left:5px solid var(--red);border-radius:10px;padding:18px 20px;margin-bottom:20px;}
+.trap-box .trap-title{font-size:14px;font-weight:700;color:var(--red);margin-bottom:12px;}
+.trap-box .trap-item{font-size:13.5px;color:#7b2a2a;line-height:1.85;padding-left:20px;position:relative;margin-bottom:8px;}
+.trap-box .trap-item::before{content:'✗';position:absolute;left:0;color:var(--red);font-weight:700;}
+.trap-box .trap-item:last-child{margin-bottom:0}
+
+/* ── TABLE ── */
+.cmp-table{width:100%;border-collapse:collapse;margin-bottom:20px;font-size:13px;}
+.cmp-table th{background:var(--navy);color:#fff;padding:10px 14px;text-align:left;font-weight:600;}
+.cmp-table th.orange{background:var(--orange);}
+.cmp-table th.purple{background:var(--purple);}
+.cmp-table th.green{background:var(--green);}
+.cmp-table td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:top;line-height:1.7;}
+.cmp-table tr:nth-child(even) td{background:#f8faff;}
+.cmp-table tr:hover td{background:#fdf5ee;}
+.cmp-table .hi{color:var(--orange);font-weight:700;}
+.cmp-table .hi2{color:var(--purple);font-weight:700;}
+.cmp-table .bad{color:var(--red);font-weight:700;}
+.cmp-table .good{color:var(--green);font-weight:700;}
+
+/* ── QUIZ ── */
+.q-block{background:var(--card);border-radius:12px;padding:22px;margin-bottom:18px;box-shadow:0 2px 10px rgba(0,0,0,.07);}
+.q-block .q-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:6px;}
+.q-block .q-num{background:var(--navy);color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;}
+.q-block .q-src{font-size:11px;color:var(--text2);background:var(--bg);padding:3px 10px;border-radius:10px;}
+.q-block .q-text{font-size:14.5px;font-weight:600;color:var(--navy);margin-bottom:16px;line-height:1.75;}
+.choice{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-radius:8px;margin-bottom:8px;font-size:13.5px;line-height:1.65;}
+.choice .num{min-width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px;}
+.choice.correct{background:var(--green-bg);border:1.5px solid #a8d5bc;}
+.choice.correct .num{background:var(--green);color:#fff;}
+.choice.correct .txt{color:#145a35;}
+.choice.wrong{background:var(--red-bg);border:1.5px solid #f5c6c6;}
+.choice.wrong .num{background:var(--red);color:#fff;}
+.choice.wrong .txt{color:#7b2a2a;text-decoration:line-through;opacity:.72;}
+.explanation{background:#fff8f2;border-left:4px solid var(--orange2);border-radius:0 10px 10px 0;padding:16px 18px;margin-top:14px;}
+.explanation .ex-title{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--orange);text-transform:uppercase;margin-bottom:10px;}
+.explanation p{font-size:13.5px;color:var(--text2);line-height:1.9;margin-bottom:8px;}
+.explanation p:last-child{margin-bottom:0}
+.explanation .key-point{background:var(--navy);color:#fff;border-radius:8px;padding:10px 14px;margin-top:12px;font-size:12.5px;font-weight:600;line-height:1.6;}
+
+/* ── MEMORY VISUALIZER ── */
+.mem-vis{background:var(--card);border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.07);}
+.mem-vis h3{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:14px;text-align:center;}
+.mem-row{display:flex;gap:3px;margin-bottom:3px;align-items:stretch;}
+.mem-block{
+  flex:1;border-radius:5px;padding:8px 4px;
+  font-size:11px;font-weight:600;text-align:center;line-height:1.4;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:40px;
+}
+.mem-block.os{background:#c8c8d8;color:#333;}
+.mem-block.used{background:#3b7dd8;color:#fff;}
+.mem-block.used2{background:#5b9cf6;color:#fff;}
+.mem-block.used3{background:#0e7f8a;color:#fff;}
+.mem-block.used4{background:#5b4fcf;color:#fff;}
+.mem-block.free{background:#e8eeee;color:#888;border:1.5px dashed #b0c0c0;}
+.mem-block.hole{background:#ffd070;color:#7a5800;border:1.5px dashed #e0b030;}
+.mem-block.frag{background:#ffaaaa;color:#800;border:1.5px dashed #cc6666;}
+.mem-caption{font-size:11px;color:var(--text2);text-align:center;margin-top:8px;}
+
+/* ── SVG WRAP ── */
+.svg-wrap{background:var(--card);border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.07);overflow-x:auto;}
+.svg-caption{text-align:center;font-size:12px;color:var(--text2);margin-top:8px;}
+
+/* ── SPLIT ── */
+.split-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+.split-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;}
+.split-card{background:var(--card);border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.07);}
+.split-card.orange-top{border-top:4px solid var(--orange2);}
+.split-card.purple-top{border-top:4px solid var(--purple);}
+.split-card.green-top{border-top:4px solid var(--green);}
+.split-card.blue-top{border-top:4px solid var(--accent);}
+.split-card h3{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:10px;}
+.split-card p,.split-card li{font-size:13.5px;color:var(--text2);line-height:1.85;}
+.split-card ul{padding-left:18px;}
+.split-card li{margin-bottom:5px;}
+
+/* ── INFO BOX ── */
+.info-box{background:var(--yellow-bg);border-left:4px solid var(--yellow);border-radius:0 10px 10px 0;padding:14px 18px;margin-bottom:16px;font-size:13.5px;color:#5a4500;line-height:1.8;}
+.info-box strong{color:var(--yellow);}
+.tip-box{background:var(--orange-bg);border-left:4px solid var(--orange2);border-radius:0 10px 10px 0;padding:14px 18px;margin-bottom:16px;font-size:13.5px;color:#4a2000;line-height:1.8;}
+
+/* ── PROCESS FLOW ── */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:14px 0;}
+.flow-box{background:var(--navy);color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;font-weight:600;text-align:center;}
+.flow-box.orange{background:var(--orange);}
+.flow-box.purple{background:var(--purple);}
+.flow-box.green{background:var(--green);}
+.flow-arrow{font-size:18px;color:#aaa;padding:0 2px;}
+
+/* ── MEMO CARD ── */
+.memo-card{background:var(--navy);color:#fff;border-radius:12px;padding:22px 26px;margin-bottom:16px;}
+.memo-card h3{font-size:14px;color:rgba(255,255,255,.65);margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:10px;}
+.memo-item{font-size:13px;color:rgba(255,255,255,.82);padding:7px 0 7px 20px;position:relative;border-bottom:1px solid rgba(255,255,255,.07);}
+.memo-item::before{content:'▸';position:absolute;left:0;color:var(--orange2);}
+.memo-item:last-child{border-bottom:none;}
+.memo-item code{font-family:'JetBrains Mono',monospace;background:rgba(255,255,255,.12);padding:1px 7px;border-radius:4px;font-size:12px;}
+
+/* ── CHECKLIST ── */
+.checklist{background:var(--card);border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.07);}
+.checklist h3{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:12px;}
+.cl-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13.5px;line-height:1.7;}
+.cl-item:last-child{border-bottom:none;}
+.cl-icon{font-size:15px;flex-shrink:0;margin-top:1px;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:640px){
+  .tab-btn{padding:0 12px;font-size:12px;}
+  .site-header{padding:24px 14px 20px;}
+  .tab-pane{padding:20px 12px 60px;}
+  .split-2,.split-3{grid-template-columns:1fr;}
+  .cmp-table{font-size:12px;}
+  .cmp-table th,.cmp-table td{padding:8px 10px;}
+  .story-block{padding:20px 18px;}
+}
+</style>
+</head>
+<body>
+
+<div class="back-bar">
+  <a href="index.html">운영체제 메모리 관리 단원 목록으로 돌아가기</a>
+</div>
+
+<header class="site-header">
+  <div class="badge">운영체제 · 메모리 관리</div>
+  <h1>메모리 관리 <em>정책 & 기법</em></h1>
+  <p class="sub">반입·배치·교체 정책 / 고정분할·가변분할·가상메모리 — 9급 공무원 컴퓨터일반 완전 정복</p>
+  <div class="chips">
+    <span class="chip">국가직 9급</span>
+    <span class="chip">지방직 9급</span>
+    <span class="chip">군무원</span>
+    <span class="chip">해경 전산직</span>
+    <span class="chip">국회직</span>
+  </div>
+</header>
+
+<nav class="tab-bar">
+  <button class="tab-btn active" onclick="sw('story')">📖 탄생 스토리</button>
+  <button class="tab-btn" onclick="sw('policy')">⚙️ 3대 관리 정책</button>
+  <button class="tab-btn" onclick="sw('fixed')">📦 고정분할</button>
+  <button class="tab-btn" onclick="sw('variable')">📐 가변분할</button>
+  <button class="tab-btn" onclick="sw('virtual')">🌐 가상메모리</button>
+  <button class="tab-btn" onclick="sw('quiz')">📝 기출문제</button>
+</nav>
+
+<!-- ═══ TAB 1: STORY ═══ -->
+<div id="tab-story" class="tab-pane active">
+
+  <div class="sec-title">문제의 시작</div>
+
+  <div class="story-block">
+    <h2>🏭 초창기 컴퓨터 — 메모리는 단 하나의 프로그램만을 위한 공간이었다</h2>
+    <p>1940~50년대 초기 컴퓨터에서 메모리 관리란 개념 자체가 없었어요. 메모리에는 딱 하나의 프로그램만 올라가고, 그 프로그램이 끝나야 다음 프로그램을 올릴 수 있었어요. 마치 작은 무대에 배우가 한 명씩만 서는 것처럼요.</p>
+    <p>그런데 컴퓨터가 점점 빨라지고 비싸지면서, 사람들은 이렇게 쓰는 게 너무 아깝다는 걸 깨달았어요. CPU가 I/O 작업(디스크 읽기, 프린터 출력 등)을 기다리는 동안에는 아무것도 안 해요. 이 시간 동안 다른 프로그램을 실행하면 어떨까요? 이 생각이 <strong>다중 프로그래밍(Multiprogramming)</strong>의 시작이에요.</p>
+    <p>다중 프로그래밍을 하려면 메모리에 여러 프로그램이 동시에 올라와 있어야 해요. 그러면 자연스럽게 이런 질문들이 생겨요. "어떤 프로그램을 메모리에 올릴까?", "메모리의 어느 위치에 올릴까?", "메모리가 꽉 차면 어떤 걸 내쫓을까?" 이 세 가지 질문에 대한 답이 바로 <strong>메모리 관리의 3대 정책(반입·배치·교체)</strong>이에요.</p>
+
+    <h3>운영체제가 메모리를 관리해야 하는 이유</h3>
+    <p>사용자 프로그램들은 자신이 메모리의 어느 위치를 쓰는지, 다른 프로그램과 얼마나 가까이 있는지 알지 못해요. 각 프로그램은 "나 혼자 메모리를 다 쓰는 것처럼" 동작하고 싶어 해요. 이걸 <strong>가상 메모리(Virtual Memory)</strong>라고 하는데, 운영체제가 중간에서 이 환상을 만들어줘요.</p>
+    <p>동시에 운영체제는 여러 프로그램들이 서로의 메모리 공간을 침범하지 못하도록 보호해야 하고, 제한된 물리 메모리를 최대한 효율적으로 나눠줘야 해요. 이런 복잡한 일을 처리하기 위해 다양한 기법들이 발전해 왔어요.</p>
+
+    <div class="quote-box">
+      "메모리 관리는 '공간의 정치'다. 모두가 더 많은 공간을 원하고, 운영체제는 공정하고 효율적으로 분배해야 한다."
+    </div>
+  </div>
+
+  <div class="story-block">
+    <h2>📦 1960년대 — 고정분할 시대: 케이크를 미리 잘라두다</h2>
+    <p>처음에 나온 해결책은 단순했어요. 메모리를 미리 몇 개의 고정된 구역으로 나눠두는 거예요. 예를 들어 512KB 메모리를 64KB씩 8개 구역으로 나눠두고, 프로그램이 오면 빈 구역에 하나씩 배정해요. 이를 <strong>고정분할(Fixed Partition)</strong>이라고 해요.</p>
+    <p>케이크를 미리 8조각으로 잘라두는 것과 같아요. 손님이 오면 조각 하나씩 드리면 되니 간단하죠. 하지만 손님이 아주 작은 걸 원해도 무조건 한 조각을 다 드려야 해요. 손님이 조각보다 큰 걸 원하면 줄 수도 없어요. 이 문제들이 고정분할의 한계였어요.</p>
+
+    <h3>고정분할의 두 가지 단편화</h3>
+    <p>첫째, <strong>내부 단편화(Internal Fragmentation)</strong>: 64KB 구역에 10KB 프로그램을 넣으면 54KB가 낭비돼요. 이 54KB는 다른 프로그램이 쓸 수도 없고, 비어 있지만 접근도 안 돼요. 둘째, <strong>외부 단편화(External Fragmentation)</strong>: 여러 구역에 걸쳐 빈 공간이 생기는 문제인데, 고정분할에서는 구역 단위로 관리하므로 빈 구역 자체가 "구역 크기보다 큰 프로그램"은 받지 못해요.</p>
+  </div>
+
+  <div class="story-block">
+    <h2>📐 1970년대 — 가변분할 시대: 그때그때 필요한 만큼 잘라주다</h2>
+    <p>"미리 잘라두지 말고, 프로그램이 요청하는 크기만큼 그때그때 잘라서 주자"는 아이디어가 <strong>가변분할(Variable Partition)</strong>이에요. 프로그램 A가 50KB를 원하면 50KB를, 프로그램 B가 30KB를 원하면 30KB를 딱 맞게 잘라서 줘요.</p>
+    <p>이렇게 하면 내부 단편화는 없어져요. 딱 맞게 주니까요. 하지만 새로운 문제가 생겨요. 프로그램들이 메모리에 들어오고 나가기를 반복하다 보면, 중간중간에 쓸 수 없는 작은 빈 공간들(홀, Hole)이 여기저기 생겨요. 이것이 외부 단편화예요.</p>
+    <p>그래서 "빈 홀 중 어디에 새 프로그램을 넣을 것인가"를 결정하는 <strong>배치 알고리즘(최초 적합, 최적 적합, 최악 적합)</strong>이 중요해졌어요.</p>
+
+    <div class="quote-box">
+      "최초 적합(First Fit)은 첫 번째로 맞는 빈 공간에, 최적 적합(Best Fit)은 가장 딱 맞는 빈 공간에, 최악 적합(Worst Fit)은 가장 큰 빈 공간에 넣어요. 각각 장단점이 있어요."
+    </div>
+
+    <h3>가변분할의 외부 단편화 해결책 — 압축(Compaction)</h3>
+    <p>외부 단편화가 심해지면 압축(Compaction)을 해요. 사용 중인 프로그램들을 메모리 한쪽으로 몰고 빈 공간들을 합치는 거예요. 방 청소를 할 때 물건들을 한쪽으로 몰아서 빈 공간을 확보하는 것과 같아요. 하지만 이 작업은 시간이 오래 걸리고, 진행 중인 프로그램들을 잠깐 멈춰야 해요.</p>
+  </div>
+
+  <div class="story-block">
+    <h2>🌐 1960~70년대 — 가상 메모리의 등장: 없는 공간도 있는 척 할 수 있다</h2>
+    <p>고정분할과 가변분할은 모두 "프로그램 전체가 메모리에 올라와 있어야 한다"는 전제를 가져요. 하지만 실제 프로그램을 들여다보면, 한 번 실행할 때 전체 코드의 일부만 사용하는 경우가 많아요. 에러 처리 코드, 잘 안 쓰는 기능 등은 대부분의 실행에서 거의 사용되지 않아요.</p>
+    <p>그래서 나온 아이디어가 <strong>가상 메모리(Virtual Memory)</strong>예요. "지금 당장 필요한 부분만 메모리에 올리고, 나머지는 디스크에 두자. 필요해지면 그때 가져오면 돼." 이렇게 하면 물리 메모리보다 훨씬 큰 프로그램도 실행할 수 있어요. 각 프로그램은 물리 메모리 크기에 상관없이 매우 큰 가상 주소 공간을 가질 수 있어요.</p>
+    <p>가상 메모리를 구현하는 방식이 바로 <strong>페이징(Paging)</strong>과 <strong>세그멘테이션(Segmentation)</strong>이에요. 그리고 "어떤 부분을 언제 메모리에 가져올지(반입 정책)", "가져온 것을 어디에 놓을지(배치 정책)", "메모리가 꽉 차면 무엇을 내쫓을지(교체 정책)" 이 세 정책이 가상 메모리 시스템을 지탱해요.</p>
+
+    <div class="callout good">
+      <strong>✓ 큰 그림 요약:</strong> 고정분할 → 내부단편화 문제 → 가변분할 도입 → 외부단편화 문제 → 페이징/세그멘테이션 도입 → 이 모든 기법 위에서 반입·배치·교체 정책이 동작하여 메모리를 효율적으로 관리한다.
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══ TAB 2: 3대 관리 정책 ═══ -->
+<div id="tab-policy" class="tab-pane">
+
+  <div class="def-box dark">
+    <div class="label">Core Concept · 핵심 개념</div>
+    <div class="term">메모리 관리의 <em>3대 정책</em></div>
+    <div class="def">운영체제가 메모리를 효율적으로 관리하기 위해 사용하는 세 가지 핵심 정책. <strong>반입(Fetch)</strong>은 무엇을 언제 메모리에 올릴지, <strong>배치(Placement)</strong>는 올린 것을 어디에 놓을지, <strong>교체(Replacement)</strong>는 메모리가 꽉 찼을 때 무엇을 내쫓을지를 결정한다. 이 세 정책이 조화를 이루어야 성능이 좋은 메모리 관리가 된다.</div>
+  </div>
+
+  <div class="sec-title">정책 1 — 반입 정책 (Fetch Policy)</div>
+
+  <div class="card">
+    <h2>📥 반입 정책 — "언제, 무엇을 메모리로 가져올까?"</h2>
+    <p>반입 정책은 보조기억장치(디스크)에 있는 프로그램이나 데이터를 주기억장치(RAM)로 가져오는 시점과 방식을 결정하는 정책이에요. 크게 두 가지 방식이 있어요.</p>
+
+    <h3>① 요구 반입 (Demand Fetch) — 필요할 때만 가져온다</h3>
+    <p>프로그램이 특정 페이지나 세그먼트에 접근을 시도했을 때, 그것이 메모리에 없으면(페이지 폴트 발생) 그때서야 디스크에서 가져와요. <strong>현재 대부분의 OS가 채택하는 기본 방식</strong>이에요. 실제로 필요한 것만 메모리에 올리기 때문에 메모리를 절약할 수 있어요.</p>
+    <p>장점: 메모리 낭비 없음, 실제 사용되는 것만 올라옴. 단점: 처음 접근할 때 항상 페이지 폴트가 발생하므로, 프로그램 시작 초기에 페이지 폴트가 집중됨(초기 오버헤드).</p>
+
+    <div class="callout orange">
+      <strong>💡 요구 페이징(Demand Paging):</strong> 요구 반입 정책을 페이징에 적용한 것. 처음에는 아무 페이지도 메모리에 없고, 실행하면서 필요한 페이지가 없을 때마다 페이지 폴트가 발생하고 그때 디스크에서 가져와요. 오늘날 가상 메모리 시스템의 표준 동작 방식.
+    </div>
+
+    <h3>② 예상 반입 (Anticipatory Fetch / Prefetch) — 미리 가져온다</h3>
+    <p>앞으로 곧 필요할 것으로 예측되는 페이지를 미리 가져오는 방식이에요. 예를 들어 페이지 5를 가져올 때 곧 페이지 6도 쓸 것 같으면 미리 6도 가져와요. 이 예측이 맞으면 페이지 폴트 횟수가 줄어서 성능이 향상돼요. 하지만 예측이 틀리면 불필요한 I/O가 발생하고 메모리가 낭비돼요.</p>
+    <p>공간 지역성(Spatial Locality)을 활용한 방식이에요. 최근에 접근한 페이지와 인접한 페이지도 곧 쓸 가능성이 높다는 경험적 사실에 근거해요.</p>
+
+    <table class="cmp-table">
+      <thead><tr><th>구분</th><th class="orange">요구 반입 (Demand Fetch)</th><th class="purple">예상 반입 (Prefetch)</th></tr></thead>
+      <tbody>
+        <tr><td><strong>반입 시점</strong></td><td>페이지 폴트 발생 시 (요청 후)</td><td>폴트 발생 전 미리</td></tr>
+        <tr><td><strong>메모리 효율</strong></td><td class="good">높음 (실제 사용분만)</td><td>예측 실패 시 낭비</td></tr>
+        <tr><td><strong>I/O 횟수</strong></td><td>필요 시마다 발생</td><td>미리 가져와 I/O 집중</td></tr>
+        <tr><td><strong>구현 복잡도</strong></td><td class="good">단순</td><td>예측 로직 필요</td></tr>
+        <tr><td><strong>현재 사용</strong></td><td class="good">기본 방식 (표준)</td><td>보조적으로 활용</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec-title">정책 2 — 배치 정책 (Placement Policy)</div>
+
+  <div class="card">
+    <h2>📍 배치 정책 — "메모리의 어느 빈 공간에 넣을까?"</h2>
+    <p>배치 정책은 새로 반입할 프로그램이나 데이터를 주기억장치의 어느 위치에 넣을지 결정해요. <strong>페이징에서는 임의의 프레임에 넣으면 되므로 배치 정책이 단순하지만, 가변분할(연속 할당)에서는 여러 빈 홀 중 어디에 넣을지가 성능에 큰 영향을 미쳐요.</strong></p>
+    <p>가변분할 방식에서 메모리에 빈 홀(Hole)이 여러 개 있을 때, 새 프로세스를 어느 홀에 넣을지 결정하는 알고리즘이 배치 정책의 핵심이에요.</p>
+
+    <h3>① 최초 적합 (First Fit) — 처음으로 맞는 곳에</h3>
+    <p>메모리를 처음부터 탐색해서, 크기가 충분한 <strong>첫 번째 홀</strong>에 배치해요. 탐색을 일찍 멈추므로 속도가 빠르고 구현이 간단해요. 메모리의 앞쪽(낮은 주소)에 작은 홀이 모이는 경향이 있어요. 일반적으로 성능이 가장 좋다고 평가받아요.</p>
+
+    <h3>② 최적 적합 (Best Fit) — 가장 딱 맞는 곳에</h3>
+    <p>크기가 충분한 홀 중에서 <strong>가장 작은 홀</strong>에 배치해요. 공간 낭비를 최소화하려는 직관적인 아이디어예요. 하지만 모든 홀을 탐색해야 해서 느리고, 배치 후 남는 자투리 공간이 매우 작아서 사용하기 어려운 아주 작은 홀들이 많이 생겨요. 오히려 외부 단편화를 심화시킬 수 있어요.</p>
+
+    <h3>③ 최악 적합 (Worst Fit) — 가장 큰 곳에</h3>
+    <p>크기가 충분한 홀 중에서 <strong>가장 큰 홀</strong>에 배치해요. 배치 후 남는 공간이 최대한 크게 남으므로, 그 공간이 다른 프로세스에게 유용하게 쓰일 수 있다는 아이디어예요. 하지만 역시 모든 홀을 탐색해야 하고, 큰 홀을 쓰다 보면 나중에 큰 프로세스를 위한 홀이 부족해질 수 있어요. 성능이 가장 낮다고 평가돼요.</p>
+  </div>
+
+  <!-- SVG: Placement Policy Visualization -->
+  <div class="svg-wrap">
+    <svg viewBox="0 0 820 340" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Noto Sans KR',sans-serif">
+
+      <!-- 현재 메모리 상태 -->
+      <text x="10" y="20" fill="#1a2540" font-size="13" font-weight="700">현재 메모리 상태 (새 프로세스 크기: 20KB)</text>
+
+      <!-- Memory bar -->
+      <rect x="10" y="30" width="60" height="50" rx="4" fill="#3b7dd8"/>
+      <text x="40" y="52" text-anchor="middle" fill="white" font-size="10" font-weight="700">OS</text>
+      <text x="40" y="65" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="9">30KB</text>
+
+      <rect x="74" y="30" width="50" height="50" rx="4" fill="#ffd070" stroke="#e0b030" stroke-dasharray="3,2"/>
+      <text x="99" y="52" text-anchor="middle" fill="#7a5800" font-size="10" font-weight="700">Hole A</text>
+      <text x="99" y="65" text-anchor="middle" fill="#7a5800" font-size="9">25KB ✓</text>
+
+      <rect x="128" y="30" width="70" height="50" rx="4" fill="#5b9cf6"/>
+      <text x="163" y="52" text-anchor="middle" fill="white" font-size="10" font-weight="700">Process 1</text>
+      <text x="163" y="65" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="9">35KB</text>
+
+      <rect x="202" y="30" width="36" height="50" rx="4" fill="#ffd070" stroke="#e0b030" stroke-dasharray="3,2"/>
+      <text x="220" y="52" text-anchor="middle" fill="#7a5800" font-size="10" font-weight="700">Hole B</text>
+      <text x="220" y="65" text-anchor="middle" fill="#7a5800" font-size="9">18KB ✗</text>
+
+      <rect x="242" y="30" width="55" height="50" rx="4" fill="#0e7f8a"/>
+      <text x="269" y="52" text-anchor="middle" fill="white" font-size="10" font-weight="700">Process 2</text>
+      <text x="269" y="65" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="9">27KB</text>
+
+      <rect x="301" y="30" width="80" height="50" rx="4" fill="#ffd070" stroke="#e0b030" stroke-dasharray="3,2"/>
+      <text x="341" y="52" text-anchor="middle" fill="#7a5800" font-size="10" font-weight="700">Hole C</text>
+      <text x="341" y="65" text-anchor="middle" fill="#7a5800" font-size="9">40KB ✓</text>
+
+      <rect x="385" y="30" width="45" height="50" rx="4" fill="#5b4fcf"/>
+      <text x="407" y="52" text-anchor="middle" fill="white" font-size="10" font-weight="700">Process 3</text>
+      <text x="407" y="65" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="9">22KB</text>
+
+      <text x="440" y="57" fill="#888" font-size="12">빈 홀: A(25KB), B(18KB), C(40KB) → 20KB 프로세스 배치 결과:</text>
+
+      <!-- ── FIRST FIT ── -->
+      <rect x="10" y="110" width="800" height="70" rx="10" fill="#f0f4ff" stroke="#b0c8f0" stroke-width="1.5"/>
+      <text x="26" y="134" fill="#1a3a8a" font-size="13" font-weight="700">① 최초 적합 (First Fit) — "첫 번째로 충분히 큰 Hole A(25KB)에 배치"</text>
+
+      <!-- First Fit Memory -->
+      <rect x="26" y="142" width="42" height="28" rx="3" fill="#3b7dd8"/>
+      <text x="47" y="161" text-anchor="middle" fill="white" font-size="9">OS</text>
+      <rect x="72" y="142" width="34" height="28" rx="3" fill="#c0392b"/>
+      <text x="89" y="156" text-anchor="middle" fill="white" font-size="9" font-weight="700">새 프로</text>
+      <text x="89" y="166" text-anchor="middle" fill="white" font-size="9">20KB</text>
+      <rect x="110" y="142" width="12" height="28" rx="2" fill="#ffd070" stroke="#e0b030" stroke-dasharray="2,1"/>
+      <text x="116" y="160" text-anchor="middle" fill="#7a5800" font-size="8">5K</text>
+      <rect x="126" y="142" width="48" height="28" rx="3" fill="#5b9cf6"/>
+      <text x="150" y="160" text-anchor="middle" fill="white" font-size="9">P1</text>
+      <rect x="178" y="142" width="24" height="28" rx="2" fill="#ffd070" stroke="#e0b030" stroke-dasharray="2,1"/>
+      <text x="190" y="156" text-anchor="middle" fill="#7a5800" font-size="8">B</text>
+      <text x="190" y="166" text-anchor="middle" fill="#7a5800" font-size="8">18K</text>
+      <rect x="206" y="142" width="38" height="28" rx="3" fill="#0e7f8a"/>
+      <text x="225" y="160" text-anchor="middle" fill="white" font-size="9">P2</text>
+      <rect x="248" y="142" width="55" height="28" rx="2" fill="#ffd070" stroke="#e0b030" stroke-dasharray="2,1"/>
+      <text x="275" y="156" text-anchor="middle" fill="#7a5800" font-size="8">C</text>
+      <text x="275" y="166" text-anchor="middle" fill="#7a5800" font-size="8">40KB</text>
+      <rect x="307" y="142" width="30" height="28" rx="3" fill="#5b4fcf"/>
+      <text x="322" y="160" text-anchor="middle" fill="white" font-size="9">P3</text>
+      <text x="360" y="162" fill="#1a7a4a" font-size="11" font-weight="700">✓ 빠름, 탐색 일찍 종료. 남은 홀: 5KB+18KB+40KB</text>
+
+      <!-- ── BEST FIT ── -->
+      <rect x="10" y="192" width="800" height="70" rx="10" fill="#f0fff5" stroke="#a8d5bc" stroke-width="1.5"/>
+      <text x="26" y="216" fill="#1a5a30" font-size="13" font-weight="700">② 최적 적합 (Best Fit) — "가장 딱 맞는 Hole A(25KB, 낭비 5KB)에 배치"</text>
+
+      <rect x="26" y="224" width="42" height="28" rx="3" fill="#3b7dd8"/>
+      <text x="47" y="243" text-anchor="middle" fill="white" font-size="9">OS</text>
+      <rect x="72" y="224" width="34" height="28" rx="3" fill="#1a7a4a"/>
+      <text x="89" y="238" text-anchor="middle" fill="white" font-size="9" font-weight="700">새 프로</text>
+      <text x="89" y="248" text-anchor="middle" fill="white" font-size="9">20KB</text>
+      <rect x="110" y="224" width="12" height="28" rx="2" fill="#ffaaaa" stroke="#cc6666" stroke-dasharray="2,1"/>
+      <text x="116" y="240" text-anchor="middle" fill="#800" font-size="8">5K</text>
+      <rect x="126" y="224" width="48" height="28" rx="3" fill="#5b9cf6"/>
+      <text x="150" y="243" text-anchor="middle" fill="white" font-size="9">P1</text>
+      <rect x="178" y="224" width="24" height="28" rx="2" fill="#ffd070" stroke="#e0b030" stroke-dasharray="2,1"/>
+      <text x="190" y="243" text-anchor="middle" fill="#7a5800" font-size="8">18KB</text>
+      <rect x="206" y="224" width="38" height="28" rx="3" fill="#0e7f8a"/>
+      <text x="225" y="243" text-anchor="middle" fill="white" font-size="9">P2</text>
+      <rect x="248" y="224" width="55" height="28" rx="2" fill="#ffd070" stroke="#e0b030" stroke-dasharray="2,1"/>
+      <text x="275" y="243" text-anchor="middle" fill="#7a5800" font-size="8">40KB</text>
+      <rect x="307" y="224" width="30" height="28" rx="3" fill="#5b4fcf"/>
+      <text x="322" y="243" text-anchor="middle" fill="white" font-size="9">P3</text>
+      <text x="360" y="244" fill="#c0392b" font-size="11" font-weight="700">⚠ 5KB 자투리 홀 생성 — 사용 불가 크기</text>
+
+      <!-- ── WORST FIT ── -->
+      <rect x="10" y="274" width="800" height="58" rx="10" fill="#fff8f0" stroke="#f0c090" stroke-width="1.5"/>
+      <text x="26" y="298" fill="#7a3000" font-size="13" font-weight="700">③ 최악 적합 (Worst Fit) — "가장 큰 Hole C(40KB)에 배치, 20KB 자투리 남김"</text>
+      <text x="26" y="320" fill="#888" font-size="11">Hole C(40KB)에 20KB 배치 → 나머지 20KB 홀 생성. 큰 홀 소비, 나중에 큰 프로세스 배치 곤란할 수 있음.</text>
+    </svg>
+    <div class="svg-caption">배치 정책 3가지 비교 — 같은 메모리 상태에서 20KB 프로세스 배치 결과</div>
+  </div>
+
+  <div class="card">
+    <h2>📊 배치 알고리즘 비교표</h2>
+    <table class="cmp-table">
+      <thead><tr><th>알고리즘</th><th>배치 기준</th><th>탐색 방식</th><th>속도</th><th>단편화 경향</th><th>성능 평가</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>최초 적합 (First Fit)</strong></td>
+          <td>첫 번째로 충분히 큰 홀</td>
+          <td>앞에서부터 선형 탐색, 찾으면 즉시 중단</td>
+          <td class="good">가장 빠름</td>
+          <td>앞쪽에 자투리 홀 집중</td>
+          <td class="good">일반적으로 최우수</td>
+        </tr>
+        <tr>
+          <td><strong>최적 적합 (Best Fit)</strong></td>
+          <td>딱 맞거나 가장 작은 홀</td>
+          <td>전체 탐색 후 최솟값 선택</td>
+          <td class="bad">느림</td>
+          <td>매우 작은 자투리 홀 생성</td>
+          <td>중간 이하</td>
+        </tr>
+        <tr>
+          <td><strong>최악 적합 (Worst Fit)</strong></td>
+          <td>가장 큰 홀</td>
+          <td>전체 탐색 후 최댓값 선택</td>
+          <td class="bad">느림</td>
+          <td>큰 홀이 사라짐</td>
+          <td class="bad">가장 나쁨</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="tip-box">
+      <strong>💡 시험 핵심 암기:</strong> 속도 순서 = 최초 적합 > (최적·최악은 비슷하게 느림). 성능 순서 = 최초 적합 ≥ 최적 적합 > 최악 적합. 최초 적합과 최적 적합이 최악 적합보다 메모리 이용률이 높다.
+    </div>
+  </div>
+
+  <div class="sec-title">정책 3 — 교체 정책 (Replacement Policy)</div>
+
+  <div class="card">
+    <h2>🔄 교체 정책 — "메모리가 꽉 찼을 때 누구를 내쫓을까?"</h2>
+    <p>가상 메모리 시스템에서 페이지 폴트가 발생했는데 메모리에 빈 프레임이 없을 때, 기존에 있는 페이지 중 하나를 디스크로 내보내고(스왑 아웃) 새 페이지를 적재(스왑 인)해야 해요. 어떤 페이지를 내보낼지 결정하는 것이 교체 정책이에요.</p>
+    <p>교체 정책의 목표는 <strong>페이지 폴트 횟수를 최소화</strong>하는 것이에요. 잘못 내보내면 내보낸 페이지가 금방 다시 필요해져서 또 페이지 폴트가 발생하고, 이것이 반복되면 <strong>스래싱(Thrashing)</strong>이 발생해요.</p>
+
+    <div class="callout orange">
+      <strong>📚 교체 알고리즘 종류:</strong> FIFO(선입선출), OPT(최적 교체), LRU(최근 최소 사용), LFU(최소 사용 빈도), NUR/NRU(최근 미사용) 등. 이 알고리즘들의 상세 내용은 <strong>페이지 교체 정책</strong> 학습자료에서 다루고 있어요.
+    </div>
+
+    <table class="cmp-table">
+      <thead><tr><th>교체 알고리즘</th><th>교체 기준</th><th>특징</th></tr></thead>
+      <tbody>
+        <tr><td><strong>FIFO</strong></td><td>가장 먼저 적재된 페이지</td><td>구현 단순, Belady 이상 현상 발생 가능</td></tr>
+        <tr><td><strong>OPT</strong></td><td>미래에 가장 오래 사용 안 할 페이지</td><td class="good">최적 성능, 단 미래 예측 불가 → 구현 불가(이론 기준)</td></tr>
+        <tr><td><strong>LRU</strong></td><td>가장 오래 전에 사용된 페이지</td><td class="good">실용적 최우수, 시간 스탬프 필요</td></tr>
+        <tr><td><strong>LFU</strong></td><td>사용 횟수가 가장 적은 페이지</td><td>빈도 카운터 필요, 초기 다중 사용 문제</td></tr>
+        <tr><td><strong>NUR(Clock)</strong></td><td>참조비트=0인 페이지</td><td class="good">LRU 근사, 실제 OS 활용(Linux 등)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec-title">3대 정책 흐름도</div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 820 130" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Noto Sans KR',sans-serif">
+      <defs>
+        <marker id="fa" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#888"/></marker>
+        <marker id="fa2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#c0392b"/></marker>
+      </defs>
+
+      <!-- Disk -->
+      <ellipse cx="60" cy="65" rx="50" ry="30" fill="#243050"/>
+      <text x="60" y="60" text-anchor="middle" fill="rgba(255,255,255,.9)" font-size="11" font-weight="700">보조기억장치</text>
+      <text x="60" y="76" text-anchor="middle" fill="rgba(255,255,255,.6)" font-size="10">(디스크)</text>
+
+      <!-- Arrow 1: Disk to RAM -->
+      <line x1="112" y1="55" x2="178" y2="55" stroke="#c0621a" stroke-width="2.5" marker-end="url(#fa)"/>
+      <text x="145" y="48" text-anchor="middle" fill="#c0621a" font-size="11" font-weight="700">반입 정책</text>
+      <text x="145" y="70" text-anchor="middle" fill="#888" font-size="10">무엇을 언제?</text>
+
+      <!-- RAM -->
+      <rect x="180" y="25" width="200" height="80" rx="10" fill="#1a2540"/>
+      <text x="280" y="55" text-anchor="middle" fill="rgba(255,255,255,.8)" font-size="13" font-weight="700">주기억장치 (RAM)</text>
+      <text x="280" y="73" text-anchor="middle" fill="rgba(255,255,255,.5)" font-size="10">물리 메모리</text>
+
+      <!-- Arrow 2: inside RAM -->
+      <text x="280" y="98" text-anchor="middle" fill="#5b4fcf" font-size="11" font-weight="700">↕ 배치 정책: 어느 위치에?</text>
+
+      <!-- Arrow 3: RAM to CPU -->
+      <line x1="382" y1="55" x2="448" y2="55" stroke="#1a7a4a" stroke-width="2.5" marker-end="url(#fa)"/>
+      <text x="414" y="48" text-anchor="middle" fill="#1a7a4a" font-size="11" font-weight="700">실행</text>
+      <text x="414" y="70" text-anchor="middle" fill="#888" font-size="10">CPU 처리</text>
+
+      <!-- CPU -->
+      <rect x="450" y="35" width="100" height="60" rx="10" fill="#0e7f8a"/>
+      <text x="500" y="62" text-anchor="middle" fill="white" font-size="13" font-weight="700">CPU</text>
+      <text x="500" y="78" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="10">명령 처리</text>
+
+      <!-- Page Fault loop -->
+      <line x1="500" y1="95" x2="500" y2="120" stroke="#c0392b" stroke-width="2" stroke-dasharray="4,3"/>
+      <line x1="500" y1="120" x2="280" y2="120" stroke="#c0392b" stroke-width="2" stroke-dasharray="4,3"/>
+      <line x1="280" y1="120" x2="280" y2="107" stroke="#c0392b" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#fa2)"/>
+      <text x="390" y="117" text-anchor="middle" fill="#c0392b" font-size="10">페이지 폴트 시 교체 정책 발동</text>
+
+      <!-- Replacement arrow back to disk -->
+      <line x1="180" y1="75" x2="114" y2="75" stroke="#c0392b" stroke-width="2" marker-end="url(#fa2)"/>
+      <text x="147" y="90" text-anchor="middle" fill="#c0392b" font-size="10">교체 정책</text>
+      <text x="147" y="103" text-anchor="middle" fill="#c0392b" font-size="10">무엇을 내쫓을?</text>
+
+      <!-- Labels -->
+      <rect x="580" y="18" width="230" height="90" rx="10" fill="#fff8f0" stroke="#f0c090" stroke-width="1.5"/>
+      <text x="695" y="38" text-anchor="middle" fill="#7a3000" font-size="12" font-weight="700">3대 정책 요약</text>
+      <text x="595" y="56" fill="#c0621a" font-size="11" font-weight="700">반입:</text>
+      <text x="635" y="56" fill="#555" font-size="11">요구 반입 vs 예상 반입</text>
+      <text x="595" y="74" fill="#5b4fcf" font-size="11" font-weight="700">배치:</text>
+      <text x="635" y="74" fill="#555" font-size="11">최초·최적·최악 적합</text>
+      <text x="595" y="92" fill="#c0392b" font-size="11" font-weight="700">교체:</text>
+      <text x="635" y="92" fill="#555" font-size="11">FIFO·OPT·LRU·LFU·NUR</text>
+    </svg>
+    <div class="svg-caption">메모리 관리 3대 정책 동작 흐름 — 반입(디스크→RAM), 배치(RAM 내 위치), 교체(RAM→디스크)</div>
+  </div>
+
+  <div class="trap-box">
+    <div class="trap-title">⚠️ 3대 정책 시험 함정</div>
+    <div class="trap-item">요구 반입은 페이지 폴트가 발생하기 전에 미리 페이지를 가져오는 방식이다. → <strong>오답!</strong> 그것은 예상 반입(Prefetch). 요구 반입은 페이지 폴트가 발생한 후 해당 페이지를 가져온다.</div>
+    <div class="trap-item">최적 적합(Best Fit)은 성능이 가장 좋은 배치 알고리즘이다. → <strong>오답!</strong> 일반적으로 최초 적합(First Fit)의 성능이 더 좋거나 동등하다고 평가된다. 최적 적합은 작은 자투리 홀을 많이 만들어 오히려 외부 단편화를 심화시킬 수 있다.</div>
+    <div class="trap-item">교체 정책(예: LRU)은 주기억장치의 배치 위치를 결정한다. → <strong>오답!</strong> 교체 정책은 메모리에서 내쫓을 페이지를 선택하는 것이고, 배치 위치 결정은 배치 정책의 역할이다.</div>
+    <div class="trap-item">최악 적합(Worst Fit)은 가장 작은 홀에 배치한다. → <strong>오답!</strong> 최악 적합은 가장 큰 홀에 배치한다. 가장 작은 홀에 배치하는 것은 최적 적합(Best Fit)이다.</div>
+  </div>
+
+</div>
+
+<!-- ═══ TAB 3: 고정분할 ═══ -->
+<div id="tab-fixed" class="tab-pane">
+
+  <div class="def-box orange">
+    <div class="label">Definition · 정의</div>
+    <div class="term">고정 분할 기법 <em>(Fixed Partition)</em></div>
+    <div class="def">주기억장치를 미리 고정된 크기의 여러 구역(파티션, Partition)으로 분할하고, 각 파티션에 프로세스를 하나씩 할당하는 메모리 관리 기법이다. 구현이 단순하고 운영체제 오버헤드가 적지만, 내부 단편화와 외부 단편화가 모두 발생할 수 있으며, 파티션보다 큰 프로그램은 실행이 불가능하다.</div>
+  </div>
+
+  <div class="sec-title">고정 분할의 두 가지 방식</div>
+
+  <div class="split-2">
+    <div class="split-card orange-top">
+      <h3>📦 균등 분할 (Equal-size Partition)</h3>
+      <p>모든 파티션의 크기를 동일하게 나누는 방식이에요. 예를 들어 512KB 메모리를 64KB씩 8개 파티션으로 나눠요.</p>
+      <ul>
+        <li>구현이 가장 단순해요. 파티션 번호만 관리하면 돼요.</li>
+        <li>내부 단편화가 심하게 발생해요. 작은 프로세스가 큰 파티션을 통째로 쓰면 공간이 많이 낭비돼요.</li>
+        <li>파티션 크기보다 큰 프로그램은 절대 실행 불가능해요.</li>
+        <li>최대 동시 실행 프로세스 수가 파티션 수로 제한돼요.</li>
+      </ul>
+    </div>
+    <div class="split-card purple-top">
+      <h3>📦 비균등 분할 (Unequal-size Partition)</h3>
+      <p>파티션의 크기를 서로 다르게 나누는 방식이에요. 예: 16KB × 2 + 32KB × 2 + 64KB × 2 + 128KB × 1 처럼요.</p>
+      <ul>
+        <li>작은 프로세스는 작은 파티션에, 큰 프로세스는 큰 파티션에 배치 → 낭비 감소.</li>
+        <li>균등 분할보다 내부 단편화가 줄어요.</li>
+        <li>하지만 여전히 파티션 크기를 벗어나는 프로세스는 실행 불가능해요.</li>
+        <li>파티션 크기 설계를 잘못하면 특정 크기의 프로세스 처리가 어려워져요.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sec-title">고정 분할의 단편화 — 두 종류 모두 발생</div>
+
+  <!-- Memory Visual: Fixed Partition -->
+  <div class="mem-vis">
+    <h3>고정 분할 메모리 배치 예시 (512KB, 64KB × 8 균등 분할)</h3>
+    <div style="display:flex;gap:3px;flex-wrap:wrap;">
+      <div class="mem-block os" style="flex:64;min-height:60px;">OS<br><span style="font-size:10px;">30KB</span><br><span style="font-size:9px;color:#c0392b;">내부단편화 34KB</span></div>
+      <div class="mem-block used" style="flex:64;min-height:60px;">P1<br><span style="font-size:10px;">50KB</span><br><span style="font-size:9px;">낭비 14KB</span></div>
+      <div class="mem-block used2" style="flex:64;min-height:60px;">P2<br><span style="font-size:10px;">60KB</span><br><span style="font-size:9px;">낭비 4KB</span></div>
+      <div class="mem-block free" style="flex:64;min-height:60px;">빈 파티션<br><span style="font-size:10px;">64KB</span><br><span style="font-size:9px;">(대기 중)</span></div>
+      <div class="mem-block used3" style="flex:64;min-height:60px;">P3<br><span style="font-size:10px;">10KB</span><br><span style="font-size:9px;color:#c0392b;">낭비 54KB!</span></div>
+      <div class="mem-block free" style="flex:64;min-height:60px;">빈 파티션<br><span style="font-size:10px;">64KB</span></div>
+      <div class="mem-block used4" style="flex:64;min-height:60px;">P4<br><span style="font-size:10px;">55KB</span><br><span style="font-size:9px;">낭비 9KB</span></div>
+      <div class="mem-block free" style="flex:64;min-height:60px;">빈 파티션<br><span style="font-size:10px;">64KB</span></div>
+    </div>
+    <div class="mem-caption">각 파티션은 64KB 고정. P3(10KB)가 64KB 파티션 전체를 차지 → 54KB 내부 단편화 발생</div>
+  </div>
+
+  <div class="card">
+    <h2>📊 고정 분할 특성 정리</h2>
+    <h3>단편화 발생 패턴</h3>
+    <p><strong>내부 단편화:</strong> 파티션 크기보다 작은 프로세스가 들어오면 그 차이만큼 공간이 낭비돼요. 파티션이 64KB인데 프로세스가 10KB라면 54KB가 내부 단편화예요. 이 공간은 다른 누구도 쓸 수 없어요.</p>
+    <p><strong>외부 단편화:</strong> 엄밀하게는 파티션 단위로 관리하므로 전통적 의미의 외부 단편화는 없어요. 하지만 비어 있는 파티션들이 있어도 그 파티션 크기보다 큰 프로그램은 들어갈 수 없으므로, 넓은 의미로 외부 단편화라고 부르기도 해요.</p>
+
+    <h3>고정 분할에서의 주소 변환</h3>
+    <p>각 파티션의 시작 주소(Base Register)와 프로세스가 파티션을 넘어가지 않는지 체크하는 한계 레지스터(Limit Register)를 사용해요. CPU가 생성한 논리 주소에 Base를 더하면 물리 주소가 되고, 논리 주소가 Limit를 넘으면 인터럽트가 발생해요. 이것이 세그멘테이션 주소 변환과 유사한 구조예요.</p>
+
+    <table class="cmp-table">
+      <thead><tr><th>항목</th><th>내용</th></tr></thead>
+      <tbody>
+        <tr><td><strong>장점</strong></td><td>구현 단순, 운영체제 오버헤드 적음, 하드웨어 지원 최소화</td></tr>
+        <tr><td><strong>단점</strong></td><td>내부 단편화 심각, 파티션보다 큰 프로그램 실행 불가, 동시 실행 프로세스 수 제한</td></tr>
+        <tr><td><strong>다중 프로그래밍 정도</strong></td><td>파티션 수로 제한됨</td></tr>
+        <tr><td><strong>단편화 종류</strong></td><td class="bad">내부 단편화 발생</td></tr>
+        <tr><td><strong>현재 사용</strong></td><td>거의 사용 안 함. 임베디드·실시간 시스템 일부에서 단순성 때문에 사용</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="trap-box">
+    <div class="trap-title">⚠️ 고정 분할 시험 함정</div>
+    <div class="trap-item">고정 분할은 외부 단편화만 발생한다. → <strong>오답!</strong> 고정 분할은 주로 내부 단편화가 발생한다. 파티션 크기와 프로세스 크기의 차이만큼 낭비됨.</div>
+    <div class="trap-item">고정 분할에서는 물리 메모리보다 큰 프로그램을 실행할 수 있다. → <strong>오답!</strong> 고정 분할은 가상 메모리 기법이 아니다. 파티션 크기를 넘는 프로그램은 실행이 불가능하다.</div>
+    <div class="trap-item">고정 분할에서 압축(Compaction)을 통해 단편화를 해결한다. → <strong>오답!</strong> 압축은 가변 분할의 외부 단편화 해결책이다. 고정 분할의 내부 단편화는 압축으로 해결 불가능하다.</div>
+  </div>
+
+</div>
+
+<!-- ═══ TAB 4: 가변분할 ═══ -->
+<div id="tab-variable" class="tab-pane">
+
+  <div class="def-box dark">
+    <div class="label">Definition · 정의</div>
+    <div class="term">가변 분할 기법 <em>(Variable Partition)</em></div>
+    <div class="def">프로세스를 메모리에 적재할 때 그 크기에 딱 맞는 연속된 공간을 동적으로 할당하는 메모리 관리 기법이다. 사전에 분할 크기를 정하지 않으므로 내부 단편화는 없지만, 프로세스가 할당·해제를 반복하면서 사이사이에 사용 불가능한 빈 공간(홀, Hole)이 생기는 외부 단편화가 발생한다. 배치 정책(최초·최적·최악 적합)과 압축(Compaction)이 핵심 관리 기법이다.</div>
+  </div>
+
+  <div class="sec-title">가변 분할의 동작 과정 — 메모리 변화 추적</div>
+
+  <!-- Memory state sequence SVG -->
+  <div class="svg-wrap">
+    <svg viewBox="0 0 820 290" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Noto Sans KR',sans-serif">
+
+      <!-- State 1: Initial -->
+      <text x="60" y="18" text-anchor="middle" fill="#1a2540" font-size="12" font-weight="700">① 초기 상태</text>
+      <rect x="10" y="26" width="100" height="250" rx="6" fill="#f0f4ff" stroke="#c8d8f0" stroke-width="1.5"/>
+      <rect x="15" y="30" width="90" height="30" rx="4" fill="#243050"/>
+      <text x="60" y="50" text-anchor="middle" fill="white" font-size="11" font-weight="700">OS (30KB)</text>
+      <rect x="15" y="64" width="90" height="206" rx="4" fill="#e8eeee" stroke="#b0c0c0" stroke-dasharray="4,3"/>
+      <text x="60" y="165" text-anchor="middle" fill="#888" font-size="11">빈 공간</text>
+      <text x="60" y="180" text-anchor="middle" fill="#888" font-size="10">200KB</text>
+
+      <!-- Arrow 1→2 -->
+      <line x1="115" y1="150" x2="145" y2="150" stroke="#888" stroke-width="2" marker-end="url(#arr_mm)"/>
+      <text x="130" y="143" fill="#888" font-size="9" text-anchor="middle">P1,P2,P3</text>
+      <text x="130" y="155" fill="#888" font-size="9" text-anchor="middle">적재</text>
+
+      <!-- State 2: After loading -->
+      <text x="220" y="18" text-anchor="middle" fill="#1a2540" font-size="12" font-weight="700">② P1·P2·P3 적재</text>
+      <rect x="150" y="26" width="140" height="250" rx="6" fill="#f0f4ff" stroke="#c8d8f0" stroke-width="1.5"/>
+      <rect x="155" y="30" width="130" height="30" rx="4" fill="#243050"/>
+      <text x="220" y="50" text-anchor="middle" fill="white" font-size="11" font-weight="700">OS (30KB)</text>
+      <rect x="155" y="64" width="130" height="60" rx="4" fill="#3b7dd8"/>
+      <text x="220" y="90" text-anchor="middle" fill="white" font-size="12" font-weight="700">P1 (60KB)</text>
+      <rect x="155" y="128" width="130" height="45" rx="4" fill="#0e7f8a"/>
+      <text x="220" y="154" text-anchor="middle" fill="white" font-size="12" font-weight="700">P2 (45KB)</text>
+      <rect x="155" y="177" width="130" height="50" rx="4" fill="#5b4fcf"/>
+      <text x="220" y="203" text-anchor="middle" fill="white" font-size="12" font-weight="700">P3 (50KB)</text>
+      <rect x="155" y="231" width="130" height="39" rx="4" fill="#e8eeee" stroke="#b0c0c0" stroke-dasharray="3,2"/>
+      <text x="220" y="248" text-anchor="middle" fill="#888" font-size="10">빈 공간 (45KB)</text>
+
+      <!-- Arrow 2→3 -->
+      <line x1="295" y1="150" x2="325" y2="150" stroke="#888" stroke-width="2" marker-end="url(#arr_mm)"/>
+      <text x="310" y="143" fill="#888" font-size="9" text-anchor="middle">P2 종료</text>
+
+      <!-- State 3: P2 freed -->
+      <text x="420" y="18" text-anchor="middle" fill="#1a2540" font-size="12" font-weight="700">③ P2 종료 — 홀 발생</text>
+      <rect x="330" y="26" width="140" height="250" rx="6" fill="#f0f4ff" stroke="#c8d8f0" stroke-width="1.5"/>
+      <rect x="335" y="30" width="130" height="30" rx="4" fill="#243050"/>
+      <text x="400" y="50" text-anchor="middle" fill="white" font-size="11" font-weight="700">OS (30KB)</text>
+      <rect x="335" y="64" width="130" height="60" rx="4" fill="#3b7dd8"/>
+      <text x="400" y="90" text-anchor="middle" fill="white" font-size="12" font-weight="700">P1 (60KB)</text>
+      <rect x="335" y="128" width="130" height="45" rx="4" fill="#ffd070" stroke="#e0b030" stroke-dasharray="3,2"/>
+      <text x="400" y="148" text-anchor="middle" fill="#7a5800" font-size="11" font-weight="700">홀 (45KB)</text>
+      <text x="400" y="163" text-anchor="middle" fill="#7a5800" font-size="10">P2가 나간 자리</text>
+      <rect x="335" y="177" width="130" height="50" rx="4" fill="#5b4fcf"/>
+      <text x="400" y="203" text-anchor="middle" fill="white" font-size="12" font-weight="700">P3 (50KB)</text>
+      <rect x="335" y="231" width="130" height="39" rx="4" fill="#e8eeee" stroke="#b0c0c0" stroke-dasharray="3,2"/>
+      <text x="400" y="252" text-anchor="middle" fill="#888" font-size="10">빈 공간 (45KB)</text>
+
+      <!-- Arrow 3→4 -->
+      <line x1="475" y1="150" x2="505" y2="150" stroke="#888" stroke-width="2" marker-end="url(#arr_mm)"/>
+      <text x="490" y="143" fill="#888" font-size="9" text-anchor="middle">P4(60KB)</text>
+      <text x="490" y="155" fill="#888" font-size="9" text-anchor="middle">적재 시도</text>
+
+      <!-- State 4: External fragmentation problem -->
+      <text x="605" y="18" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="700">④ 외부 단편화 발생!</text>
+      <rect x="510" y="26" width="140" height="250" rx="6" fill="#fff5f5" stroke="#f5c6c6" stroke-width="1.5"/>
+      <rect x="515" y="30" width="130" height="30" rx="4" fill="#243050"/>
+      <text x="580" y="50" text-anchor="middle" fill="white" font-size="11" font-weight="700">OS (30KB)</text>
+      <rect x="515" y="64" width="130" height="60" rx="4" fill="#3b7dd8"/>
+      <text x="580" y="90" text-anchor="middle" fill="white" font-size="12" font-weight="700">P1 (60KB)</text>
+      <rect x="515" y="128" width="130" height="45" rx="4" fill="#ffaaaa" stroke="#cc6666" stroke-dasharray="3,2"/>
+      <text x="580" y="148" text-anchor="middle" fill="#800" font-size="11" font-weight="700">홀 A (45KB)</text>
+      <text x="580" y="163" text-anchor="middle" fill="#800" font-size="9">P4(60KB) 못 들어감</text>
+      <rect x="515" y="177" width="130" height="50" rx="4" fill="#5b4fcf"/>
+      <text x="580" y="203" text-anchor="middle" fill="white" font-size="12" font-weight="700">P3 (50KB)</text>
+      <rect x="515" y="231" width="130" height="39" rx="4" fill="#ffaaaa" stroke="#cc6666" stroke-dasharray="3,2"/>
+      <text x="580" y="248" text-anchor="middle" fill="#800" font-size="10">홀 B (45KB)</text>
+      <!-- annotation -->
+      <text x="665" y="165" fill="#c0392b" font-size="11" font-weight="700">홀 A(45KB)</text>
+      <text x="665" y="180" fill="#c0392b" font-size="11" font-weight="700">+ 홀 B(45KB)</text>
+      <text x="665" y="195" fill="#c0392b" font-size="11" font-weight="700">= 90KB인데!</text>
+      <text x="665" y="215" fill="#888" font-size="11">연속되지 않아</text>
+      <text x="665" y="230" fill="#888" font-size="11">P4(60KB) 배치 불가</text>
+
+      <defs>
+        <marker id="arr_mm" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#888"/>
+        </marker>
+      </defs>
+    </svg>
+    <div class="svg-caption">가변 분할 메모리 변화 — 프로세스 적재·해제 후 홀이 생겨 외부 단편화 발생</div>
+  </div>
+
+  <div class="sec-title">외부 단편화 해결 — 압축 (Compaction)</div>
+
+  <div class="card">
+    <h2>🗜️ 압축 (Compaction) — 흩어진 빈 공간을 한곳으로 모으기</h2>
+    <p>압축은 메모리에 분산된 빈 공간(홀)들을 한쪽으로 모아서 큰 연속 공간을 만드는 기법이에요. 하드 디스크를 조각 모음하는 것과 비슷한 개념이에요. 위의 예에서 홀 A(45KB)와 홀 B(45KB)를 합쳐서 90KB의 연속 공간을 만들면 P4(60KB)를 배치할 수 있어요.</p>
+    <p>하지만 압축에는 큰 비용이 따라요. 메모리에 있는 프로세스들의 코드와 데이터를 물리적으로 다른 위치로 복사해야 하기 때문에, 이 작업 동안 해당 프로세스들을 일시 중단해야 해요. 메모리가 클수록, 프로세스가 많을수록 압축 시간이 기하급수적으로 늘어나요. 그래서 현실적으로 자주 실행하기 어렵고, 심각한 단편화가 발생했을 때만 선택적으로 수행해요.</p>
+
+    <div class="callout warn">
+      <strong>⚠ 압축의 전제 조건:</strong> 압축을 하려면 프로세스들이 실행 중에 메모리 위치가 바뀌어도 정상 동작해야 해요. 즉, 모든 주소 참조가 동적 재배치(Dynamic Relocation)를 지원해야 해요. 정적으로 주소가 고정된 프로그램에서는 압축이 불가능해요.
+    </div>
+
+    <h3>압축 vs 페이징의 관계</h3>
+    <p>페이징이 등장한 이유 중 하나가 바로 압축의 이 단점을 극복하기 위해서였어요. 페이징은 고정 크기 프레임에 페이지를 아무 프레임에나 넣을 수 있으므로, 외부 단편화가 아예 발생하지 않아요. 그래서 압축 자체가 필요 없어요. 페이징이 가변 분할의 주요 문제를 해결한 셈이에요.</p>
+
+    <table class="cmp-table">
+      <thead><tr><th>구분</th><th class="orange">가변 분할</th><th class="green">페이징</th></tr></thead>
+      <tbody>
+        <tr><td><strong>내부 단편화</strong></td><td class="good">없음</td><td class="bad">발생 (마지막 페이지)</td></tr>
+        <tr><td><strong>외부 단편화</strong></td><td class="bad">발생</td><td class="good">없음</td></tr>
+        <tr><td><strong>해결책</strong></td><td>압축 (비용 큼)</td><td>불필요</td></tr>
+        <tr><td><strong>연속 공간 필요</strong></td><td class="bad">필요</td><td class="good">불필요</td></tr>
+        <tr><td><strong>보호·공유</strong></td><td>가능 (Base/Limit)</td><td>가능 (페이지 테이블)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec-title">고정분할 vs 가변분할 vs 페이징 최종 비교</div>
+
+  <div class="card">
+    <table class="cmp-table">
+      <thead><tr><th>항목</th><th>고정 분할</th><th>가변 분할</th><th>페이징</th></tr></thead>
+      <tbody>
+        <tr><td><strong>분할 방식</strong></td><td>미리 고정된 크기</td><td>프로세스 크기에 맞게 동적</td><td>고정 크기(페이지/프레임)</td></tr>
+        <tr><td><strong>내부 단편화</strong></td><td class="bad">발생 (파티션-프로세스 차이)</td><td class="good">없음</td><td class="bad">발생 (마지막 페이지)</td></tr>
+        <tr><td><strong>외부 단편화</strong></td><td>(파티션 단위 낭비)</td><td class="bad">발생 (홀)</td><td class="good">없음</td></tr>
+        <tr><td><strong>단편화 해결</strong></td><td>없음 (구조적 문제)</td><td>압축(비용 높음)</td><td>불필요</td></tr>
+        <tr><td><strong>구현 복잡도</strong></td><td class="good">가장 단순</td><td>중간</td><td>복잡 (페이지 테이블)</td></tr>
+        <tr><td><strong>연속 공간</strong></td><td>필요</td><td>필요</td><td class="good">불필요 (비연속 배치)</td></tr>
+        <tr><td><strong>가상 메모리</strong></td><td class="bad">미지원</td><td class="bad">미지원</td><td class="good">지원</td></tr>
+        <tr><td><strong>현재 사용</strong></td><td>레거시</td><td>레거시</td><td class="good">현대 OS 표준</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="trap-box">
+    <div class="trap-title">⚠️ 가변 분할 시험 함정</div>
+    <div class="trap-item">가변 분할은 내부 단편화가 발생한다. → <strong>오답!</strong> 가변 분할은 프로세스 크기에 딱 맞게 할당하므로 내부 단편화가 없다. 외부 단편화가 발생한다.</div>
+    <div class="trap-item">압축(Compaction)은 내부 단편화를 해결하기 위한 기법이다. → <strong>오답!</strong> 압축은 외부 단편화를 해결하기 위한 기법이다. 내부 단편화는 구조적 문제라 압축으로 해결 불가능하다.</div>
+    <div class="trap-item">가변 분할에서 최초 적합(First Fit) 알고리즘은 모든 홀을 탐색한 후 최솟값을 선택한다. → <strong>오답!</strong> 그것은 최적 적합(Best Fit). 최초 적합은 처음으로 충분히 큰 홀을 찾으면 바로 그곳에 배치하고 탐색을 중단한다.</div>
+    <div class="trap-item">가변 분할은 페이징보다 메모리 관리 효율이 항상 높다. → <strong>오답!</strong> 가변 분할은 외부 단편화 문제가 있고 연속 공간이 필요해서 페이징보다 효율이 낮다. 현대 OS는 페이징을 표준으로 채택하고 있다.</div>
+  </div>
+
+</div>
+
+<!-- ═══ TAB 5: 가상메모리 ═══ -->
+<div id="tab-virtual" class="tab-pane">
+
+  <div class="def-box dark">
+    <div class="label">Definition · 정의</div>
+    <div class="term">가상 메모리 <em>(Virtual Memory)</em></div>
+    <div class="def">물리 메모리(RAM)보다 훨씬 큰 주소 공간을 프로세스에 제공하는 기법이다. 프로세스 전체를 메모리에 올리지 않고, 현재 실행에 필요한 부분만 적재하며 나머지는 보조기억장치(디스크)에 두는 방식으로 동작한다. 각 프로세스는 독립적인 가상 주소 공간을 가지며, 운영체제와 하드웨어(MMU)가 가상 주소를 물리 주소로 변환한다. 페이징 또는 세그멘테이션 기법으로 구현된다.</div>
+  </div>
+
+  <div class="sec-title">가상 메모리의 핵심 구성 요소</div>
+
+  <div class="grid-3">
+    <div class="mini-card blue">
+      <div class="icon">🗺️</div>
+      <div class="title">MMU (메모리 관리 장치)</div>
+      <div class="desc">CPU와 물리 메모리 사이에서 가상 주소를 물리 주소로 실시간 변환하는 하드웨어 장치. 페이지 테이블을 참조해 변환 수행.</div>
+    </div>
+    <div class="mini-card blue">
+      <div class="icon">📋</div>
+      <div class="title">페이지 테이블</div>
+      <div class="desc">가상 페이지 번호와 물리 프레임 번호의 매핑 정보를 담은 표. 각 항목에 유효 비트(Valid bit)가 있어 메모리에 있는지 여부를 표시.</div>
+    </div>
+    <div class="mini-card blue">
+      <div class="icon">💾</div>
+      <div class="title">스왑 공간 (Swap Space)</div>
+      <div class="desc">물리 메모리에 올라오지 못한 페이지들이 저장되는 디스크 영역. 스왑 아웃(메모리→디스크), 스왑 인(디스크→메모리) 발생.</div>
+    </div>
+    <div class="mini-card green">
+      <div class="icon">⚡</div>
+      <div class="title">페이지 폴트 (Page Fault)</div>
+      <div class="desc">CPU가 접근하려는 페이지가 물리 메모리에 없을 때 발생하는 인터럽트. OS가 처리하여 해당 페이지를 디스크에서 읽어옴.</div>
+    </div>
+    <div class="mini-card green">
+      <div class="icon">📈</div>
+      <div class="title">작업 집합 (Working Set)</div>
+      <div class="desc">프로세스가 최근 일정 시간 동안 참조한 페이지들의 집합. 이 집합이 메모리에 있어야 효율적 실행 가능. 스래싱 방지에 활용.</div>
+    </div>
+    <div class="mini-card" style="border-top-color:var(--red)">
+      <div class="icon">🌪️</div>
+      <div class="title">스래싱 (Thrashing)</div>
+      <div class="desc">페이지 교체가 너무 빈번해 실제 작업보다 페이지 교체에 더 많은 시간을 쓰는 현상. CPU 이용률이 급격히 하락. 다중 프로그래밍 과도 시 발생.</div>
+    </div>
+  </div>
+
+  <div class="sec-title">페이지 폴트 처리 절차 상세</div>
+
+  <div class="card">
+    <h2>🔄 페이지 폴트 처리 단계 — OS가 하는 일</h2>
+    <p>페이지 폴트는 단순히 "페이지가 없다"는 신호가 아니라, 운영체제가 여러 단계를 거쳐 처리해야 하는 복잡한 이벤트예요. 각 단계를 정확히 알아야 해요.</p>
+
+    <div class="flow" style="flex-wrap:nowrap;overflow-x:auto;gap:3px;">
+      <div class="flow-box" style="font-size:11px;padding:7px 10px;">① CPU 접근<br>페이지 없음</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box orange" style="font-size:11px;padding:7px 10px;">② 페이지 폴트<br>인터럽트 발생</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box purple" style="font-size:11px;padding:7px 10px;">③ OS 인터럽트<br>핸들러 실행</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box" style="font-size:11px;padding:7px 10px;">④ 디스크에서<br>페이지 위치 확인</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box green" style="font-size:11px;padding:7px 10px;">⑤ 빈 프레임<br>있으면 적재</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box orange" style="font-size:11px;padding:7px 10px;">⑥ 없으면 교체<br>알고리즘 실행</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box green" style="font-size:11px;padding:7px 10px;">⑦ 페이지 테이블<br>갱신</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box" style="font-size:11px;padding:7px 10px;">⑧ 중단된<br>명령 재실행</div>
+    </div>
+
+    <p>특히 ⑥단계에서 교체할 페이지가 수정된(Dirty) 상태라면, 그 내용을 먼저 디스크에 기록(Write Back)해야 해요. 수정되지 않은 페이지는 그냥 버려도 되지만, 수정된 페이지는 디스크의 최신 상태가 아니므로 저장해야 해요. 이 추가 I/O 때문에 Dirty 페이지 교체 비용이 더 높아요.</p>
+  </div>
+
+  <div class="sec-title">스래싱과 작업 집합 모델</div>
+
+  <div class="split-2">
+    <div class="split-card" style="border-top:4px solid var(--red)">
+      <h3>🌪️ 스래싱 (Thrashing) 발생 원인과 결과</h3>
+      <p>다중 프로그래밍 수준(동시 실행 프로세스 수)을 높이면 CPU 이용률이 올라가요. 그런데 어느 임계점을 넘으면 각 프로세스에게 돌아가는 메모리 프레임 수가 너무 적어져요. 프로세스들은 필요한 페이지가 없어서 계속 페이지 폴트를 내고, OS는 페이지 교체만 반복해요. CPU가 실제 작업을 못 하고 I/O 대기만 하므로 CPU 이용률이 오히려 곤두박질쳐요.</p>
+      <ul>
+        <li><strong>증상:</strong> CPU 이용률 급락, 페이지 폴트율 급증, I/O 장치 과부하</li>
+        <li><strong>원인:</strong> 각 프로세스의 작업 집합(Working Set)보다 할당 프레임 수가 적을 때</li>
+        <li><strong>해결책:</strong> ①다중 프로그래밍 수준 낮추기 ②작업 집합 모델 적용 ③물리 메모리 증설</li>
+      </ul>
+    </div>
+    <div class="split-card green-top">
+      <h3>📐 작업 집합 모델 (Working Set Model)</h3>
+      <p>프로세스가 최근 Δ(델타) 시간 동안 참조한 페이지들의 집합을 작업 집합(WS)이라고 해요. 이 집합 전체가 메모리에 올라와 있어야 프로세스가 페이지 폴트 없이 효율적으로 실행될 수 있어요.</p>
+      <ul>
+        <li>OS는 각 프로세스의 WS 크기를 추적해요</li>
+        <li>WS 크기 합이 전체 프레임 수를 초과하면 일부 프로세스를 일시 중단(Suspend)</li>
+        <li>중단된 프로세스의 프레임을 나머지 프로세스에게 분배 → 스래싱 방지</li>
+        <li>시간이 지나면서 WS는 변화함 (지역성의 이동)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sec-title">유효 접근 시간 (EAT) 계산</div>
+
+  <div class="card">
+    <h2>🧮 유효 접근 시간 (Effective Access Time, EAT)</h2>
+    <p>가상 메모리 시스템에서 메모리 접근에 실제로 걸리는 평균 시간이에요. 페이지 폴트 발생 확률(p)에 따라 크게 달라져요.</p>
+
+    <div class="callout orange">
+      <strong>EAT 계산 공식:</strong><br>
+      EAT = (1 − p) × 메모리 접근 시간 + p × 페이지 폴트 처리 시간<br><br>
+      여기서 p = 페이지 폴트율 (0 ≤ p ≤ 1)<br>
+      페이지 폴트 처리 시간 = 디스크 I/O 시간 (보통 수~수십 ms, 메모리 접근의 수십만 배)
+    </div>
+
+    <p><strong>예시 계산:</strong> 메모리 접근 시간 = 100ns, 페이지 폴트 처리 시간 = 10ms = 10,000,000ns, 페이지 폴트율 p = 0.001(0.1%)</p>
+    <p>EAT = (1 − 0.001) × 100 + 0.001 × 10,000,000 = 99.9 + 10,000 ≈ <strong>10,100ns</strong></p>
+    <p>페이지 폴트가 0.1%만 발생해도 접근 시간이 약 101배나 느려져요! 이것이 페이지 폴트를 최소화해야 하는 이유예요.</p>
+
+    <div class="tip-box">
+      <strong>💡 TLB를 포함한 EAT:</strong><br>
+      EAT = α × (t_TLB + t_mem) + (1−α) × (t_TLB + 2×t_mem)<br>
+      여기서 α = TLB 히트율. TLB 미스 시 페이지 테이블 접근(+1회) + 데이터 접근(1회) = 2회 메모리 접근.
+    </div>
+  </div>
+
+  <div class="trap-box">
+    <div class="trap-title">⚠️ 가상 메모리 시험 함정</div>
+    <div class="trap-item">스래싱이 발생하면 CPU 이용률이 최고치에 달한다. → <strong>오답!</strong> 스래싱이 발생하면 CPU는 페이지 교체 I/O 대기만 하므로 CPU 이용률이 급격히 하락한다.</div>
+    <div class="trap-item">페이지 폴트가 발생하면 항상 TLB 미스도 동시에 발생한다. → <strong>맞음.</strong> 하지만 역방향(TLB 미스 → 페이지 폴트)은 성립하지 않는다. TLB 미스가 발생해도 해당 페이지가 메모리에 있으면 페이지 폴트는 발생하지 않는다.</div>
+    <div class="trap-item">가상 메모리는 물리 메모리가 부족할 때만 사용하는 기법이다. → <strong>오답!</strong> 가상 메모리는 항상 동작하는 기본 메모리 관리 기법이다. 물리 메모리가 충분해도 각 프로세스는 독립적인 가상 주소 공간을 사용한다.</div>
+    <div class="trap-item">작업 집합(Working Set)이 클수록 스래싱이 발생하기 쉽다. → <strong>오답!</strong> 작업 집합 크기 자체가 아니라, 모든 프로세스의 작업 집합 합계가 물리 메모리(프레임 총수)를 초과할 때 스래싱이 발생한다.</div>
+  </div>
+
+</div>
+
+<!-- ═══ TAB 6: QUIZ ═══ -->
+<div id="tab-quiz" class="tab-pane">
+
+  <div class="sec-title">실제 기출문제</div>
+
+  <!-- Q1 -->
+  <div class="q-block">
+    <div class="q-header"><span class="q-num">문제 01</span><span class="q-src">[2023_국가직 9급]</span></div>
+    <div class="q-text">메모리 배치 정책에서 빈 공간(Hole) 중 프로세스 크기에 가장 근접한 크기의 공간에 배치하는 방식은?</div>
+    <div class="choice wrong"><span class="num">①</span><span class="txt">최초 적합 (First Fit)</span></div>
+    <div class="choice correct"><span class="num">②</span><span class="txt">최적 적합 (Best Fit)</span></div>
+    <div class="choice wrong"><span class="num">③</span><span class="txt">최악 적합 (Worst Fit)</span></div>
+    <div class="choice wrong"><span class="num">④</span><span class="txt">순환 최초 적합 (Next Fit)</span></div>
+    <div class="explanation">
+      <div class="ex-title">📖 해설</div>
+      <p><strong>②번 최적 적합(Best Fit)</strong>이 정답이에요. "프로세스 크기에 가장 근접한" = 남는 공간이 가장 적은 = 가장 작은 홀에 배치하는 방식이 최적 적합이에요.</p>
+      <p>①번 최초 적합은 처음으로 충분히 큰 홀에 배치해요. ③번 최악 적합은 반대로 가장 큰 홀에 배치해요. ④번 순환 최초 적합(Next Fit)은 최초 적합의 변형으로, 이전 배치 위치에서 이어서 탐색해요.</p>
+      <p>최적 적합은 직관적으로 좋아 보이지만, 실제로는 아주 작은 자투리 홀을 많이 만들어 장기적으로 외부 단편화를 악화시킬 수 있어요. 그래서 성능은 최초 적합이 더 좋은 경우가 많아요.</p>
+      <div class="key-point">✓ 최초 적합=첫 번째 충분한 홀 / 최적 적합=가장 작은 충분한 홀 / 최악 적합=가장 큰 홀</div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="q-block">
+    <div class="q-header"><span class="q-num">문제 02</span><span class="q-src">[2024_지방직 9급]</span></div>
+    <div class="q-text">메모리 관리 기법에서 고정 분할(Fixed Partition)에 대한 설명으로 옳지 않은 것은?</div>
+    <div class="choice wrong"><span class="num">①</span><span class="txt">메모리를 미리 고정된 크기의 여러 파티션으로 나눈다.</span></div>
+    <div class="choice wrong"><span class="num">②</span><span class="txt">내부 단편화가 발생할 수 있다.</span></div>
+    <div class="choice correct"><span class="num">③</span><span class="txt">외부 단편화가 심하게 발생하며, 이를 해결하기 위해 압축(Compaction)을 자주 수행한다.</span></div>
+    <div class="choice wrong"><span class="num">④</span><span class="txt">파티션 크기보다 큰 프로세스는 실행할 수 없다.</span></div>
+    <div class="explanation">
+      <div class="ex-title">📖 해설</div>
+      <p><strong>③번이 오답이에요.</strong> 외부 단편화가 심하게 발생하고 압축이 필요한 것은 <strong>가변 분할</strong>의 특징이에요. 고정 분할에서는 각 파티션이 고정된 크기로 관리되므로 전통적인 의미의 외부 단편화(연속 공간 부족)가 발생하지 않아요. 고정 분할의 주요 문제는 <strong>내부 단편화</strong>예요. 파티션 크기보다 작은 프로세스가 들어오면 그 차이만큼 공간이 낭비돼요.</p>
+      <p>나머지 선지들은 모두 고정 분할의 올바른 설명이에요. ①은 정의, ②는 내부 단편화 발생, ④는 파티션 크기 제한 — 모두 맞아요.</p>
+      <div class="key-point">✓ 고정 분할 → 내부 단편화 / 가변 분할 → 외부 단편화 + 압축 필요</div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="q-block">
+    <div class="q-header"><span class="q-num">문제 03</span><span class="q-src">[2022_군무원 9급]</span></div>
+    <div class="q-text">다음 중 반입 정책(Fetch Policy)에 대한 설명으로 옳은 것은?</div>
+    <div class="choice wrong"><span class="num">①</span><span class="txt">요구 반입(Demand Fetch)은 앞으로 필요할 것으로 예상되는 프로그램을 미리 메모리에 올리는 방식이다.</span></div>
+    <div class="choice correct"><span class="num">②</span><span class="txt">요구 반입(Demand Fetch)은 프로세스가 특정 페이지를 요청할 때 비로소 해당 페이지를 메모리에 올리는 방식이다.</span></div>
+    <div class="choice wrong"><span class="num">③</span><span class="txt">예상 반입(Anticipatory Fetch)은 현재 메모리에 있는 프로그램을 다시 메모리에 올리는 방식이다.</span></div>
+    <div class="choice wrong"><span class="num">④</span><span class="txt">반입 정책은 메모리의 어느 위치에 프로그램을 적재할지 결정하는 정책이다.</span></div>
+    <div class="explanation">
+      <div class="ex-title">📖 해설</div>
+      <p><strong>②번이 정답이에요.</strong> 요구 반입(Demand Fetch)은 프로세스가 필요로 하는 페이지에 접근할 때 페이지 폴트가 발생하고, 그때서야 해당 페이지를 디스크에서 메모리로 올리는 방식이에요.</p>
+      <p><strong>①번 오답</strong> — "앞으로 필요할 것으로 예상되는 것을 미리 올린다"는 예상 반입(Anticipatory Fetch / Prefetch)의 설명이에요. 요구 반입과 예상 반입의 설명을 뒤바꾼 함정이에요.</p>
+      <p><strong>③번 오답</strong> — 예상 반입은 아직 접근하지 않았지만 곧 필요할 것으로 예측되는 페이지를 미리 가져오는 방식이에요. "이미 메모리에 있는 것을 다시 올린다"는 말이 안 돼요.</p>
+      <p><strong>④번 오답</strong> — "메모리의 어느 위치에 적재할지 결정"하는 것은 반입 정책이 아니라 <strong>배치 정책(Placement Policy)</strong>이에요. 반입 정책은 무엇을 언제 올릴지를 결정해요.</p>
+      <div class="key-point">✓ 반입=무엇을 언제 올릴지 / 배치=어느 위치에 놓을지 / 교체=무엇을 내쫓을지</div>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="q-block">
+    <div class="q-header"><span class="q-num">문제 04</span><span class="q-src">[2025_해경 9급]</span></div>
+    <div class="q-text">가변 분할(Variable Partition) 메모리 관리 기법에서 압축(Compaction)이 필요한 이유로 가장 적절한 것은?</div>
+    <div class="choice wrong"><span class="num">①</span><span class="txt">내부 단편화로 인한 메모리 낭비를 줄이기 위해</span></div>
+    <div class="choice wrong"><span class="num">②</span><span class="txt">페이지 테이블의 크기를 줄이기 위해</span></div>
+    <div class="choice correct"><span class="num">③</span><span class="txt">흩어진 빈 공간(외부 단편화)을 연속된 하나의 큰 공간으로 합치기 위해</span></div>
+    <div class="choice wrong"><span class="num">④</span><span class="txt">TLB의 히트율을 높이기 위해</span></div>
+    <div class="explanation">
+      <div class="ex-title">📖 해설</div>
+      <p><strong>③번이 정답이에요.</strong> 가변 분할에서는 프로세스들이 할당·해제를 반복하면서 메모리 여기저기에 작은 빈 공간(홀)들이 흩어지는 외부 단편화가 발생해요. 각각의 홀은 작아서 새 프로세스를 배치하기 어렵지만, 모두 합치면 충분한 크기예요. 이 흩어진 홀들을 한쪽으로 모아서 큰 연속 공간을 만드는 것이 압축(Compaction)이에요.</p>
+      <p><strong>①번 오답</strong> — 내부 단편화는 고정 분할에서 발생하고, 압축으로 해결 불가능해요. 압축은 메모리를 물리적으로 재배치하는 것이라 파티션 안의 낭비 공간과는 무관해요.</p>
+      <p><strong>②번 오답</strong> — 페이지 테이블은 페이징에서 사용하는 개념이에요. 가변 분할과 페이지 테이블은 직접 연관이 없어요.</p>
+      <p><strong>④번 오답</strong> — TLB는 페이징 시스템의 주소 변환 캐시예요. 압축과 TLB 히트율은 전혀 관계가 없어요.</p>
+      <div class="key-point">✓ 압축(Compaction): 가변 분할의 외부 단편화 해결 기법 → 흩어진 홀을 모아 큰 연속 공간 생성</div>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="q-block">
+    <div class="q-header"><span class="q-num">문제 05</span><span class="q-src">[2024_국가직 9급]</span></div>
+    <div class="q-text">스래싱(Thrashing)에 대한 설명으로 옳은 것을 모두 고른 것은?<br><br>ㄱ. 다중 프로그래밍의 정도가 지나치게 높아질 때 발생할 수 있다.<br>ㄴ. 스래싱이 발생하면 CPU 이용률이 높아진다.<br>ㄷ. 작업 집합(Working Set) 모델을 통해 스래싱을 예방할 수 있다.<br>ㄹ. 스래싱 발생 시 페이지 교체 횟수가 급격히 증가한다.</div>
+    <div class="choice wrong"><span class="num">①</span><span class="txt">ㄱ, ㄴ</span></div>
+    <div class="choice wrong"><span class="num">②</span><span class="txt">ㄴ, ㄷ</span></div>
+    <div class="choice correct"><span class="num">③</span><span class="txt">ㄱ, ㄷ, ㄹ</span></div>
+    <div class="choice wrong"><span class="num">④</span><span class="txt">ㄴ, ㄷ, ㄹ</span></div>
+    <div class="explanation">
+      <div class="ex-title">📖 해설</div>
+      <p><strong>ㄱ (맞음)</strong> — 다중 프로그래밍 정도가 높아질수록 각 프로세스에 할당되는 프레임 수가 줄어들어, 작업 집합이 메모리에 다 올라오지 못하면 스래싱이 발생해요.</p>
+      <p><strong>ㄴ (틀림)</strong> — 스래싱이 발생하면 CPU는 페이지 교체 I/O를 기다리며 대부분의 시간을 보내요. 따라서 CPU 이용률이 급격히 <em>하락</em>해요. "높아진다"는 정반대의 설명이에요. 이 문장이 포함된 ①②④는 모두 오답이에요.</p>
+      <p><strong>ㄷ (맞음)</strong> — 작업 집합 모델은 각 프로세스의 현재 작업 집합 크기를 추적해서, 전체 작업 집합의 합이 물리 메모리를 초과하면 일부 프로세스를 일시 중단시켜요. 이렇게 다중 프로그래밍 수준을 조절해서 스래싱을 예방해요.</p>
+      <p><strong>ㄹ (맞음)</strong> — 스래싱의 정의 자체가 "페이지 교체가 너무 빈번해서 실제 작업보다 페이지 교체에 더 많은 시간을 쓰는 상황"이에요. 페이지 교체 횟수가 급격히 증가하는 것은 스래싱의 핵심 증상이에요.</p>
+      <div class="key-point">✓ 스래싱: CPU 이용률 ↓ / 페이지 폴트율 ↑ / 원인: 다중 프로그래밍 과도 / 해결: Working Set, 다중 프로그래밍 수준 낮추기</div>
+    </div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="q-block">
+    <div class="q-header"><span class="q-num">문제 06</span><span class="q-src">[2023_군무원 9급]</span></div>
+    <div class="q-text">메모리 관리에 관한 설명으로 옳지 않은 것은?</div>
+    <div class="choice wrong"><span class="num">①</span><span class="txt">요구 페이징(Demand Paging)은 필요한 페이지만 메모리에 올리는 방식이다.</span></div>
+    <div class="choice wrong"><span class="num">②</span><span class="txt">고정 분할 방식은 내부 단편화가 발생할 수 있다.</span></div>
+    <div class="choice correct"><span class="num">③</span><span class="txt">가변 분할 방식에서 최적 적합(Best Fit)은 가장 큰 빈 공간에 프로세스를 배치한다.</span></div>
+    <div class="choice wrong"><span class="num">④</span><span class="txt">가변 분할 방식에서 외부 단편화가 발생할 수 있으며, 압축(Compaction)으로 이를 완화할 수 있다.</span></div>
+    <div class="explanation">
+      <div class="ex-title">📖 해설</div>
+      <p><strong>③번이 오답이에요.</strong> "가장 큰 빈 공간에 배치"하는 것은 <strong>최악 적합(Worst Fit)</strong>의 설명이에요. <strong>최적 적합(Best Fit)</strong>은 프로세스 크기에 가장 근접한(= 충분한 홀 중 가장 작은) 빈 공간에 배치해요. 이 두 알고리즘 이름과 동작을 반대로 서술한 전형적인 함정 선지예요.</p>
+      <p>①번: 요구 페이징 = 필요할 때만 올리는 방식 ✓. ②번: 고정 분할 = 내부 단편화 ✓. ④번: 가변 분할 = 외부 단편화, 압축으로 완화 ✓. 모두 올바른 설명이에요.</p>
+      <div class="key-point">✓ Best Fit = 가장 작은(딱 맞는) 홀 / Worst Fit = 가장 큰 홀 — 이름과 동작이 직관과 반대처럼 느껴지므로 주의!</div>
+    </div>
+  </div>
+
+  <div class="sec-title">핵심 암기 카드</div>
+
+  <div class="memo-card">
+    <h3>🗝️ 메모리 관리 3대 정책 정의</h3>
+    <div class="memo-item"><code>반입 정책</code> 무엇을 언제 메모리에 올릴지. 요구 반입(폴트 후) vs 예상 반입(미리)</div>
+    <div class="memo-item"><code>배치 정책</code> 어느 빈 공간에 넣을지. 최초(첫 번째) / 최적(가장 작은) / 최악(가장 큰) 적합</div>
+    <div class="memo-item"><code>교체 정책</code> 메모리 꽉 찼을 때 무엇을 내쫓을지. FIFO / OPT / LRU / LFU / NUR</div>
+  </div>
+
+  <div class="memo-card">
+    <h3>📌 단편화 & 해결책 완전 암기</h3>
+    <div class="memo-item">고정 분할 → <code>내부 단편화</code> (파티션 크기 > 프로세스 크기 → 차이만큼 낭비)</div>
+    <div class="memo-item">가변 분할 → <code>외부 단편화</code> (홀이 흩어짐) → 해결책: <code>압축(Compaction)</code></div>
+    <div class="memo-item">페이징 → <code>내부 단편화</code> (마지막 페이지 잔여) / <code>외부 단편화 없음</code></div>
+    <div class="memo-item">세그멘테이션 → <code>외부 단편화</code> / <code>내부 단편화 없음</code></div>
+    <div class="memo-item">세그+페이징 → 소량 내부 단편화 / 외부 단편화 없음 → 현대 OS 표준</div>
+  </div>
+
+  <div class="memo-card">
+    <h3>📌 배치 알고리즘 3종 요약</h3>
+    <div class="memo-item"><code>최초 적합 First Fit</code> 첫 번째로 충분한 홀. 빠름. 성능 가장 좋음(일반적)</div>
+    <div class="memo-item"><code>최적 적합 Best Fit</code> 가장 작은 충분한 홀. 전체 탐색 필요. 자투리 홀 생성.</div>
+    <div class="memo-item"><code>최악 적합 Worst Fit</code> 가장 큰 홀. 전체 탐색 필요. 큰 홀 소비. 성능 가장 나쁨.</div>
+  </div>
+
+  <div class="checklist">
+    <h3>✅ 시험 직전 최종 점검</h3>
+    <div class="cl-item"><span class="cl-icon">⚠</span><div>요구 반입="미리 올린다" 선지 → 오답! (그건 예상 반입)</div></div>
+    <div class="cl-item"><span class="cl-icon">⚠</span><div>최적 적합="가장 큰 홀에 배치" 선지 → 오답! (그건 최악 적합)</div></div>
+    <div class="cl-item"><span class="cl-icon">⚠</span><div>압축(Compaction)="내부 단편화 해결" 선지 → 오답! (외부 단편화 해결)</div></div>
+    <div class="cl-item"><span class="cl-icon">⚠</span><div>스래싱="CPU 이용률 높아짐" 선지 → 오답! (CPU 이용률 급락)</div></div>
+    <div class="cl-item"><span class="cl-icon">⚠</span><div>고정 분할="외부 단편화 발생" 선지 → 주로 오답! (내부 단편화가 핵심)</div></div>
+    <div class="cl-item"><span class="cl-icon">✓</span><div>3대 정책 구분: 반입(언제) / 배치(어디) / 교체(무엇을 내쫓을) — 한 줄씩 암기</div></div>
+    <div class="cl-item"><span class="cl-icon">✓</span><div>배치 알고리즘 속도: 최초 적합 > 최적 = 최악 (최초가 가장 빠름)</div></div>
+    <div class="cl-item"><span class="cl-icon">✓</span><div>EAT 공식: (1-p)×메모리시간 + p×폴트처리시간 — 계산 문제 대비</div></div>
+  </div>
+
+</div>
+
+<script>
+function sw(id){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b=>{
+    if(b.getAttribute('onclick')&&b.getAttribute('onclick').includes("'"+id+"'")){
+      b.classList.add('active');
+    }
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>

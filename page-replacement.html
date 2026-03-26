@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>페이지 교체 정책 | 컴퓨터일반 9급 공무원</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Noto+Serif+KR:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1a2540;
+  --navy2:#243050;
+  --navy3:#2e3c66;
+  --accent:#3b7dd8;
+  --accent2:#5b9cf6;
+  --red:#c0392b;
+  --red-bg:#fdf2f2;
+  --green:#1a7a4a;
+  --green-bg:#f0faf5;
+  --yellow:#b8860b;
+  --yellow-bg:#fffbf0;
+  --bg:#eef1f8;
+  --card:#ffffff;
+  --text:#1c2235;
+  --text2:#4a5568;
+  --border:#d0d8e8;
+  --tab-h:52px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh}
+a{color:var(--accent);text-decoration:none}
+
+/* HEADER */
+.site-header{
+  background:linear-gradient(135deg,#0d1528 0%,#1a2540 40%,#243050 70%,#1a3a6e 100%);
+  padding:36px 24px 28px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.site-header::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 70% 50%,rgba(59,125,216,.18) 0%,transparent 60%);
+}
+.site-header .badge{
+  display:inline-block;
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.25);
+  color:rgba(255,255,255,.85);
+  font-size:12px;font-weight:500;letter-spacing:1px;
+  padding:4px 14px;border-radius:20px;margin-bottom:14px;
+  text-transform:uppercase;
+}
+.site-header h1{
+  font-family:'Noto Serif KR',serif;
+  font-size:clamp(22px,5vw,36px);
+  font-weight:700;color:#fff;
+  letter-spacing:-0.5px;margin-bottom:8px;
+  position:relative;
+}
+.site-header .sub{
+  font-size:13px;color:rgba(255,255,255,.6);
+  letter-spacing:0.5px;
+  position:relative;
+}
+.site-header .chips{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px;
+  position:relative;
+}
+.site-header .chip{
+  background:rgba(59,125,216,.25);
+  border:1px solid rgba(91,156,246,.4);
+  color:rgba(255,255,255,.9);
+  font-size:11px;padding:3px 10px;border-radius:12px;
+}
+
+/* TAB BAR */
+.tab-bar{
+  background:var(--navy);
+  display:flex;overflow-x:auto;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 12px rgba(0,0,0,.3);
+  scrollbar-width:none;
+}
+.tab-bar::-webkit-scrollbar{display:none}
+.tab-btn{
+  flex:none;min-width:max-content;
+  padding:0 20px;height:var(--tab-h);
+  background:transparent;border:none;
+  color:rgba(255,255,255,.55);
+  font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:500;
+  cursor:pointer;position:relative;white-space:nowrap;
+  transition:color .2s;
+}
+.tab-btn:hover{color:rgba(255,255,255,.85)}
+.tab-btn.active{color:#fff;font-weight:700}
+.tab-btn.active::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:3px;
+  background:var(--accent2);border-radius:3px 3px 0 0;
+}
+
+/* CONTENT */
+.tab-pane{display:none;max-width:900px;margin:0 auto;padding:32px 16px 80px}
+.tab-pane.active{display:block}
+
+/* CARDS / SHARED */
+.card{background:var(--card);border-radius:12px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.07);margin-bottom:20px;}
+.card h2{font-size:17px;font-weight:700;color:var(--navy);margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid var(--border);}
+.card h3{font-size:15px;font-weight:700;color:var(--navy2);margin:16px 0 8px;}
+
+/* DEFINITION BOX */
+.def-box{
+  background:var(--navy);color:#fff;
+  border-radius:12px;padding:22px 26px;margin-bottom:20px;
+}
+.def-box .label{
+  font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  color:rgba(255,255,255,.5);margin-bottom:8px;
+}
+.def-box .term{font-size:19px;font-weight:900;color:#fff;margin-bottom:8px;}
+.def-box .def{font-size:14px;line-height:1.7;color:rgba(255,255,255,.85);}
+
+/* STORY */
+.story-block{background:var(--card);border-radius:12px;padding:26px;margin-bottom:20px;border-left:5px solid var(--accent);}
+.story-block h2{font-family:'Noto Serif KR',serif;font-size:18px;color:var(--navy);margin-bottom:14px;}
+.story-block p{font-size:14.5px;color:var(--text2);line-height:1.9;margin-bottom:12px;}
+.story-block p:last-child{margin-bottom:0}
+.quote-box{
+  background:#f0f5ff;border-left:4px solid var(--accent2);
+  border-radius:0 10px 10px 0;padding:14px 18px;margin:14px 0;
+  font-size:14px;color:var(--navy);font-style:italic;
+}
+.quote-box::before{content:'💬 ';font-style:normal;}
+
+/* GRID CARDS */
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px;}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px;}
+.mini-card{
+  background:var(--card);border-radius:10px;padding:16px;
+  box-shadow:0 2px 8px rgba(0,0,0,.07);border-top:3px solid var(--accent);
+  text-align:center;
+}
+.mini-card .icon{font-size:26px;margin-bottom:8px;}
+.mini-card .title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:4px;}
+.mini-card .desc{font-size:12px;color:var(--text2);line-height:1.6;}
+
+/* TRAP BOX */
+.trap-box{
+  background:#fff5f5;border:1.5px solid #f5c6c6;border-left:5px solid var(--red);
+  border-radius:10px;padding:18px 20px;margin-bottom:20px;
+}
+.trap-box .trap-title{font-size:14px;font-weight:700;color:var(--red);margin-bottom:12px;}
+.trap-box .trap-item{font-size:13.5px;color:#7b2a2a;line-height:1.8;padding-left:18px;position:relative;margin-bottom:6px;}
+.trap-box .trap-item::before{content:'✗';position:absolute;left:0;color:var(--red);font-weight:700;}
+
+/* COMPARISON TABLE */
+.cmp-table{width:100%;border-collapse:collapse;margin-bottom:20px;font-size:13px;}
+.cmp-table th{background:var(--navy);color:#fff;padding:10px 14px;text-align:left;font-weight:600;}
+.cmp-table td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:top;}
+.cmp-table tr:nth-child(even) td{background:#f8faff;}
+.cmp-table tr:hover td{background:#eef3ff;}
+.cmp-table .highlight{color:var(--accent);font-weight:700;}
+
+/* QUIZ */
+.q-block{background:var(--card);border-radius:12px;padding:22px;margin-bottom:18px;box-shadow:0 2px 10px rgba(0,0,0,.07);}
+.q-block .q-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.q-block .q-num{
+  background:var(--navy);color:#fff;font-size:11px;font-weight:700;
+  padding:4px 10px;border-radius:20px;
+}
+.q-block .q-src{font-size:11px;color:var(--text2);background:var(--bg);padding:3px 10px;border-radius:10px;}
+.q-block .q-text{font-size:14.5px;font-weight:600;color:var(--navy);margin-bottom:16px;line-height:1.7;}
+.choice{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:11px 14px;border-radius:8px;margin-bottom:8px;
+  font-size:13.5px;line-height:1.6;
+}
+.choice .num{
+  min-width:22px;height:22px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px;
+}
+.choice.correct{background:var(--green-bg);border:1.5px solid #a8d5bc;}
+.choice.correct .num{background:var(--green);color:#fff;}
+.choice.correct .txt{color:#145a35;}
+.choice.wrong{background:#fff5f5;border:1.5px solid #f5c6c6;}
+.choice.wrong .num{background:var(--red);color:#fff;}
+.choice.wrong .txt{color:#7b2a2a;text-decoration:line-through;opacity:.75;}
+.explanation{
+  background:#f0f4ff;border-left:4px solid var(--accent);
+  border-radius:0 10px 10px 0;padding:14px 16px;margin-top:14px;
+}
+.explanation .ex-title{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--accent);text-transform:uppercase;margin-bottom:8px;}
+.explanation p{font-size:13px;color:var(--text2);line-height:1.8;}
+.explanation .key-point{
+  background:var(--navy);color:#fff;
+  border-radius:8px;padding:8px 14px;margin-top:10px;
+  font-size:12.5px;font-weight:600;
+}
+
+/* MEMO CARD */
+.memo-card{
+  background:var(--navy);color:#fff;
+  border-radius:12px;padding:22px 26px;margin-bottom:16px;
+}
+.memo-card h3{font-size:15px;color:rgba(255,255,255,.75);margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,.15);padding-bottom:10px;}
+.memo-item{font-size:13px;color:rgba(255,255,255,.85);padding:6px 0 6px 18px;position:relative;border-bottom:1px solid rgba(255,255,255,.08);}
+.memo-item::before{content:'▸';position:absolute;left:0;color:var(--accent2);}
+.memo-item:last-child{border-bottom:none;}
+.memo-item code{font-family:'JetBrains Mono',monospace;background:rgba(255,255,255,.12);padding:1px 6px;border-radius:4px;font-size:12px;}
+
+/* CHECKLIST */
+.checklist{background:var(--card);border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.07);}
+.checklist h3{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:12px;}
+.cl-item{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13.5px;}
+.cl-item:last-child{border-bottom:none;}
+.cl-icon{font-size:16px;flex-shrink:0;}
+
+/* SECTION TITLE */
+.sec-title{
+  font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--accent);margin:28px 0 14px;display:flex;align-items:center;gap:8px;
+}
+.sec-title::before{content:'';display:inline-block;width:4px;height:16px;background:var(--accent);border-radius:2px;}
+
+/* HIGHLIGHT BADGE */
+.badge-tag{
+  display:inline-block;
+  background:rgba(59,125,216,.12);
+  color:var(--accent);border:1px solid rgba(59,125,216,.3);
+  font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;margin-left:6px;vertical-align:middle;
+}
+.badge-hot{background:rgba(192,57,43,.12);color:var(--red);border-color:rgba(192,57,43,.3);}
+.badge-new{background:rgba(26,122,74,.12);color:var(--green);border-color:rgba(26,122,74,.3);}
+
+/* STEP FLOW */
+.step-flow{display:flex;flex-wrap:wrap;gap:0;margin-bottom:20px;align-items:center;}
+.step-node{
+  background:var(--navy);color:#fff;
+  padding:10px 16px;border-radius:8px;font-size:13px;font-weight:600;text-align:center;
+  min-width:80px;
+}
+.step-arrow{font-size:18px;color:var(--accent);padding:0 6px;font-weight:700;}
+
+/* SVG WRAPPER */
+.svg-wrap{background:var(--card);border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.07);overflow-x:auto;}
+.svg-caption{text-align:center;font-size:12px;color:var(--text2);margin-top:8px;}
+
+/* INFO BOX */
+.info-box{
+  background:var(--yellow-bg);border-left:4px solid var(--yellow);
+  border-radius:0 10px 10px 0;padding:14px 18px;margin-bottom:16px;
+  font-size:13.5px;color:#5a4500;
+}
+.info-box strong{color:var(--yellow);}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  .tab-btn{padding:0 14px;font-size:12px;}
+  .site-header{padding:24px 16px 20px;}
+  .tab-pane{padding:20px 12px 60px;}
+  .cmp-table{font-size:12px;}
+  .cmp-table th,.cmp-table td{padding:8px 10px;}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="badge">운영체제 · 메모리 관리</div>
+  <h1>페이지 교체 정책</h1>
+  <p class="sub">Page Replacement Policy — 9급 공무원 컴퓨터일반 완전 정복</p>
+  <div class="chips">
+    <span class="chip">국가직 9급</span>
+    <span class="chip">지방직 9급</span>
+    <span class="chip">군무원</span>
+    <span class="chip">해경 전산직</span>
+    <span class="chip">국회직</span>
+  </div>
+</header>
+
+<nav class="tab-bar">
+  <button class="tab-btn active" onclick="sw('story')">📖 탄생 스토리</button>
+  <button class="tab-btn" onclick="sw('concept1')">🧠 핵심 개념</button>
+  <button class="tab-btn" onclick="sw('concept2')">📊 알고리즘 비교</button>
+  <button class="tab-btn" onclick="sw('quiz')">📝 기출문제</button>
+</nav>
+
+<!-- ===== TAB 1: STORY ===== -->
+<div id="tab-story" class="tab-pane active">
+
+  <div class="sec-title">탄생 배경</div>
+
+  <div class="story-block">
+    <h2>🕰️ 1960년대 — 메모리가 너무 비쌌던 시절</h2>
+    <p>1960년대 컴퓨터의 메인 메모리(RAM)는 지금 상상을 초월할 만큼 비쌌어요. 1킬로바이트의 메모리를 사는 데 드는 비용이 오늘날 스마트폰 하나 값과 맞먹었어요. 그러니 프로그램 전체를 통째로 메모리에 올려두는 건 꿈도 꾸기 어려웠죠.</p>
+    <p>당시 개발자들은 "메모리 오버레이(overlay)"라는 방법을 썼어요. 프로그램을 조각조각 잘라서, 필요한 조각만 손으로 직접 올리고 내리는 방식이었어요. 하지만 이건 프로그래머가 메모리 구조를 전부 손수 관리해야 했기 때문에 실수가 넘쳐났어요.</p>
+    <div class="quote-box">
+      "프로그래머가 메모리를 직접 관리한다는 건, 운전할 때마다 엔진 밸브를 손으로 조작하는 것과 같다."
+    </div>
+  </div>
+
+  <div class="story-block">
+    <h2>💡 1962년 — 가상 메모리의 탄생 아이디어</h2>
+    <p>영국 맨체스터 대학에서 "Atlas" 컴퓨터를 만들던 팀이 기발한 아이디어를 냈어요. "실제 메모리보다 큰 프로그램도 실행할 수 있으면 어떨까? 디스크(보조기억장치)를 마치 메모리처럼 쓰는 거야!" 이것이 바로 <strong>가상 메모리(Virtual Memory)</strong>의 시작이에요.</p>
+    <p>아이디어는 간단했어요. 프로그램 전체를 메모리에 안 올려도 돼요. 지금 당장 필요한 페이지(4KB 단위 조각)만 메모리에 올리고, 나머지는 디스크에 두는 거예요. 프로그램이 디스크에 있는 페이지에 접근하려 하면? 그때 운영체제가 가져오면 돼요. 이걸 <strong>페이지 폴트(Page Fault)</strong>라고 불러요.</p>
+    <div class="quote-box">
+      "메모리가 꽉 찼는데 새 페이지를 가져와야 한다면? 기존에 있던 페이지 중 하나를 내보내면 돼. 근데 어떤 걸 내보내야 가장 똑똑한 걸까?"
+    </div>
+  </div>
+
+  <div class="story-block">
+    <h2>🔄 문제의 핵심 — 어떤 페이지를 내쫓을 것인가?</h2>
+    <p>바로 여기서 <strong>페이지 교체 정책(Page Replacement Policy)</strong>이 필요해졌어요. 메모리가 가득 찼을 때, 새 페이지를 넣기 위해 기존 페이지 중 하나를 디스크로 내보내야 하는데, "어떤 걸 내보낼지" 결정하는 규칙이 교체 정책이에요.</p>
+    <p>잘못 내보내면 어떻게 될까요? 내보낸 페이지를 금방 또 써야 할 수도 있어요. 그러면 또 디스크에서 가져와야 하는 페이지 폴트가 발생해요. 이게 반복되면 CPU는 일은 안 하고 페이지만 교체하는 최악의 상황인 <strong>스래싱(Thrashing)</strong>에 빠지게 돼요.</p>
+    <p>1960~70년대 컴퓨터 과학자들은 서로 다른 교체 전략을 연구했고, 그 결과 FIFO, OPT, LRU, LFU, NUR 등 다양한 알고리즘이 탄생했어요. 이 알고리즘들의 성질과 차이점이 지금도 공무원 시험에 꾸준히 출제되고 있어요.</p>
+  </div>
+
+  <div class="story-block">
+    <h2>🧩 페이지 교체가 필요한 순간 — 요구 페이징</h2>
+    <p>현대 OS가 쓰는 방식인 <strong>요구 페이징(Demand Paging)</strong>은 "필요할 때만 페이지를 올려라"는 원칙을 따라요. 처음에는 아무 페이지도 메모리에 없고, 프로그램이 실행되면서 필요한 페이지가 없으면(=페이지 폴트) 그때서야 디스크에서 가져와요. 메모리가 꽉 차 있다면, 누군가는 자리를 내줘야 하는 거죠. 그게 바로 페이지 교체예요.</p>
+    <div class="info-box">
+      <strong>💡 요약:</strong> 가상 메모리 → 요구 페이징 → 페이지 폴트 발생 → 메모리 꽉 참 → <strong>페이지 교체 정책 필요!</strong>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== TAB 2: CONCEPT 1 ===== -->
+<div id="tab-concept1" class="tab-pane">
+
+  <div class="def-box">
+    <div class="label">Definition · 정의</div>
+    <div class="term">페이지 교체 정책 (Page Replacement Policy)</div>
+    <div class="def">가상 메모리 시스템에서 페이지 폴트 발생 시 메모리가 가득 찬 경우, 새 페이지를 적재하기 위해 현재 메모리에 있는 페이지 중 어느 것을 제거할지 결정하는 알고리즘이다. 페이지 폴트 횟수를 최소화하여 시스템 성능을 높이는 것이 목표이다.</div>
+  </div>
+
+  <div class="sec-title">핵심 용어 정리</div>
+
+  <div class="grid-2">
+    <div class="mini-card">
+      <div class="icon">📄</div>
+      <div class="title">페이지 (Page)</div>
+      <div class="desc">가상 메모리를 일정 크기(보통 4KB)로 나눈 논리적 단위. 프레임(Frame)에 적재됨.</div>
+    </div>
+    <div class="mini-card">
+      <div class="icon">🗂️</div>
+      <div class="title">프레임 (Frame)</div>
+      <div class="desc">물리 메모리(RAM)를 페이지와 같은 크기로 나눈 물리적 단위.</div>
+    </div>
+    <div class="mini-card">
+      <div class="icon">⚡</div>
+      <div class="title">페이지 폴트 (Page Fault)</div>
+      <div class="desc">CPU가 접근하려는 페이지가 현재 메모리에 없을 때 발생하는 인터럽트. 디스크에서 페이지를 읽어와야 함.</div>
+    </div>
+    <div class="mini-card">
+      <div class="icon">🔄</div>
+      <div class="title">페이지 교체 (Page Replacement)</div>
+      <div class="desc">메모리가 가득 찬 상태에서 페이지 폴트 발생 시, 기존 페이지를 디스크로 내보내고 새 페이지를 적재하는 작업.</div>
+    </div>
+    <div class="mini-card">
+      <div class="icon">🌪️</div>
+      <div class="title">스래싱 (Thrashing)</div>
+      <div class="desc">페이지 교체가 너무 빈번하게 발생해 CPU 이용률이 급격히 떨어지는 현상. 교체 정책이 나쁠수록 심해짐.</div>
+    </div>
+    <div class="mini-card">
+      <div class="icon">📈</div>
+      <div class="title">지역성 (Locality)</div>
+      <div class="desc">시간 지역성(최근 사용 페이지 재사용)과 공간 지역성(인접 페이지 참조)이 교체 알고리즘 효율의 이론적 근거.</div>
+    </div>
+  </div>
+
+  <div class="sec-title">페이지 폴트 처리 흐름</div>
+
+  <!-- SVG 1: Page Fault Flow -->
+  <div class="svg-wrap">
+    <svg viewBox="0 0 820 180" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Noto Sans KR', sans-serif">
+      <!-- boxes -->
+      <rect x="10" y="60" width="110" height="60" rx="10" fill="#1a2540"/>
+      <text x="65" y="86" text-anchor="middle" fill="white" font-size="12" font-weight="700">CPU 접근 요청</text>
+      <text x="65" y="104" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="11">페이지 참조</text>
+
+      <polygon points="155,60 185,90 155,120 125,90" fill="#3b7dd8"/>
+      <text x="155" y="86" text-anchor="middle" fill="white" font-size="10" font-weight="700">메모리</text>
+      <text x="155" y="100" text-anchor="middle" fill="white" font-size="10" font-weight="700">에 있나?</text>
+
+      <!-- Yes path -->
+      <line x1="185" y1="90" x2="230" y2="90" stroke="#1a7a4a" stroke-width="2" marker-end="url(#arr-g)"/>
+      <text x="207" y="84" text-anchor="middle" fill="#1a7a4a" font-size="11" font-weight="700">YES</text>
+      <rect x="230" y="60" width="100" height="60" rx="10" fill="#1a7a4a"/>
+      <text x="280" y="86" text-anchor="middle" fill="white" font-size="12" font-weight="700">페이지 히트</text>
+      <text x="280" y="104" text-anchor="middle" fill="rgba(255,255,255,.8)" font-size="11">바로 사용</text>
+
+      <!-- No path -->
+      <line x1="155" y1="120" x2="155" y2="148" stroke="#c0392b" stroke-width="2"/>
+      <line x1="155" y1="148" x2="380" y2="148" stroke="#c0392b" stroke-width="2"/>
+      <line x1="380" y1="148" x2="380" y2="120" stroke="#c0392b" stroke-width="2" marker-end="url(#arr-r)"/>
+      <text x="267" y="145" text-anchor="middle" fill="#c0392b" font-size="11" font-weight="700">NO → 페이지 폴트 발생!</text>
+
+      <rect x="330" y="60" width="100" height="60" rx="10" fill="#c0392b"/>
+      <text x="380" y="83" text-anchor="middle" fill="white" font-size="12" font-weight="700">페이지 폴트</text>
+      <text x="380" y="100" text-anchor="middle" fill="rgba(255,255,255,.8)" font-size="11">인터럽트 발생</text>
+
+      <!-- Arrow to diamond -->
+      <line x1="430" y1="90" x2="475" y2="90" stroke="#888" stroke-width="2" marker-end="url(#arr-b)"/>
+      <polygon points="520,60 550,90 520,120 490,90" fill="#5b4fcf"/>
+      <text x="520" y="86" text-anchor="middle" fill="white" font-size="10" font-weight="700">메모리</text>
+      <text x="520" y="100" text-anchor="middle" fill="white" font-size="10" font-weight="700">여유 있나?</text>
+
+      <!-- Yes2 -->
+      <line x1="550" y1="90" x2="595" y2="90" stroke="#1a7a4a" stroke-width="2" marker-end="url(#arr-g)"/>
+      <text x="572" y="84" text-anchor="middle" fill="#1a7a4a" font-size="11" font-weight="700">YES</text>
+      <rect x="595" y="60" width="110" height="60" rx="10" fill="#2e3c66"/>
+      <text x="650" y="83" text-anchor="middle" fill="white" font-size="12" font-weight="700">페이지 적재</text>
+      <text x="650" y="100" text-anchor="middle" fill="rgba(255,255,255,.75)" font-size="11">빈 프레임에 삽입</text>
+
+      <!-- No2 -->
+      <line x1="520" y1="120" x2="520" y2="158" stroke="#b8860b" stroke-width="2"/>
+      <line x1="520" y1="158" x2="720" y2="158" stroke="#b8860b" stroke-width="2"/>
+      <line x1="720" y1="158" x2="720" y2="120" stroke="#b8860b" stroke-width="2" marker-end="url(#arr-y)"/>
+      <text x="620" y="153" text-anchor="middle" fill="#b8860b" font-size="11" font-weight="700">NO → 교체 알고리즘 실행!</text>
+      <rect x="665" y="60" width="110" height="60" rx="10" fill="#b8860b"/>
+      <text x="720" y="83" text-anchor="middle" fill="white" font-size="12" font-weight="700">페이지 교체</text>
+      <text x="720" y="100" text-anchor="middle" fill="rgba(255,255,255,.8)" font-size="11">희생 페이지 선택</text>
+
+      <!-- Arrows defs -->
+      <defs>
+        <marker id="arr-g" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#1a7a4a"/>
+        </marker>
+        <marker id="arr-r" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#c0392b"/>
+        </marker>
+        <marker id="arr-b" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#888"/>
+        </marker>
+        <marker id="arr-y" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#b8860b"/>
+        </marker>
+      </defs>
+      <!-- Connect replacement back -->
+      <line x1="430" y1="90" x2="490" y2="90" stroke="#888" stroke-width="2"/>
+    </svg>
+    <div class="svg-caption">페이지 폴트 발생 및 교체 처리 흐름도</div>
+  </div>
+
+  <div class="sec-title">5대 교체 알고리즘 한눈에</div>
+
+  <!-- SVG 2: Algorithm Overview -->
+  <div class="svg-wrap">
+    <svg viewBox="0 0 820 260" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Noto Sans KR', sans-serif">
+      <!-- FIFO -->
+      <rect x="10" y="20" width="150" height="220" rx="12" fill="#1a2540"/>
+      <text x="85" y="48" text-anchor="middle" fill="#5b9cf6" font-size="13" font-weight="700">FIFO</text>
+      <text x="85" y="68" text-anchor="middle" fill="rgba(255,255,255,.6)" font-size="10">선입선출</text>
+      <line x1="20" y1="78" x2="150" y2="78" stroke="rgba(255,255,255,.15)" stroke-width="1"/>
+      <text x="85" y="98" text-anchor="middle" fill="rgba(255,255,255,.85)" font-size="11">가장 먼저 들어온</text>
+      <text x="85" y="115" text-anchor="middle" fill="rgba(255,255,255,.85)" font-size="11">페이지를 교체</text>
+      <rect x="25" y="130" width="110" height="26" rx="6" fill="rgba(255,255,255,.08)"/>
+      <text x="80" y="148" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="11">구현 매우 쉬움</text>
+      <rect x="25" y="162" width="110" height="26" rx="6" fill="rgba(192,57,43,.3)"/>
+      <text x="80" y="180" text-anchor="middle" fill="#ff9999" font-size="11">벨레이디 이상 현상</text>
+      <rect x="25" y="194" width="110" height="26" rx="6" fill="rgba(255,255,255,.08)"/>
+      <text x="80" y="212" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="11">성능 보장 안됨</text>
+
+      <!-- OPT -->
+      <rect x="172" y="20" width="150" height="220" rx="12" fill="#243050"/>
+      <text x="247" y="48" text-anchor="middle" fill="#ffd700" font-size="13" font-weight="700">OPT</text>
+      <text x="247" y="68" text-anchor="middle" fill="rgba(255,255,255,.6)" font-size="10">최적 교체 (이상적)</text>
+      <line x1="182" y1="78" x2="312" y2="78" stroke="rgba(255,255,255,.15)" stroke-width="1"/>
+      <text x="247" y="98" text-anchor="middle" fill="rgba(255,255,255,.85)" font-size="11">앞으로 가장 오래</text>
+      <text x="247" y="115" text-anchor="middle" fill="rgba(255,255,255,.85)" font-size="11">사용 안 할 페이지 교체</text>
+      <rect x="187" y="130" width="110" height="26" rx="6" fill="rgba(26,122,74,.3)"/>
+      <text x="242" y="148" text-anchor="middle" fill="#88ffcc" font-size="11">폴트 횟수 최소화</text>
+      <rect x="187" y="162" width="110" height="26" rx="6" fill="rgba(192,57,43,.3)"/>
+      <text x="242" y="180" text-anchor="middle" fill="#ff9999" font-size="11">미래 예측 불가</text>
+      <rect x="187" y="194" width="110" height="26" rx="6" fill="rgba(255,255,255,.08)"/>
+      <text x="242" y="212" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="11">비교 기준으로 사용</text>
+
+      <!-- LRU -->
+      <rect x="334" y="20" width="150" height="220" rx="12" fill="#1e3a6e"/>
+      <text x="409" y="48" text-anchor="middle" fill="#5bf6a0" font-size="13" font-weight="700">LRU</text>
+      <text x="409" y="68" text-anchor="middle" fill="rgba(255,255,255,.6)" font-size="10">최근 최소 사용</text>
+      <line x1="344" y1="78" x2="474" y2="78" stroke="rgba(255,255,255,.15)" stroke-width="1"/>
+      <text x="409" y="98" text-anchor="middle" fill="rgba(255,255,255,.85)" font-size="11">가장 오래 전에</text>
+      <text x="409" y="115" text-anchor="middle" fill="rgba(255,255,255,.85)" font-size="11">사용된 페이지 교체</text>
+      <rect x="349" y="130" width="110" height="26" rx="6" fill="rgba(26,122,74,.3)"/>
+      <text x="404" y="148" text-anchor="middle" fill="#88ffcc" font-size="11">성능 우수 (실용적)</text>
+      <rect x="349" y="162" width="110" height="26" rx="6" fill="rgba(255,255,255,.08)"/>
+      <text x="404" y="180" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="11">시간 스탬프 필요</text>
+      <rect x="349" y="194" width="110" height="26" rx="6" fill="rgba(59,125,216,.25)"/>
+      <text x="404" y="212" text-anchor="middle" fill="#a0c8ff" font-size="11">시험 최다 출제 ★★★</text>
+
+      <!-- LFU -->
+      <rect x="496" y="20" width="150" height="220" rx="12" fill="#2a2060"/>
+      <text x="571" y="48" text-anchor="middle" fill="#d4a8ff" font-size="13" font-weight="700">LFU</text>
+      <text x="571" y="68" text-anchor="middle" fill="rgba(255,255,255,.6)" font-size="10">최소 사용 빈도</text>
+      <line x1="506" y1="78" x2="636" y2="78" stroke="rgba(255,255,255,.15)" stroke-width="1"/>
+      <text x="571" y="98" text-anchor="middle" fill="rgba(255,255,255,.85)" font-size="11">사용 횟수가</text>
+      <text x="571" y="115" text-anchor="middle" fill="rgba(255,255,255,.85)" font-size="11">가장 적은 페이지 교체</text>
+      <rect x="511" y="130" width="110" height="26" rx="6" fill="rgba(255,255,255,.08)"/>
+      <text x="566" y="148" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="11">빈도 카운터 필요</text>
+      <rect x="511" y="162" width="110" height="26" rx="6" fill="rgba(192,57,43,.3)"/>
+      <text x="566" y="180" text-anchor="middle" fill="#ff9999" font-size="11">초기 다중 사용 문제</text>
+      <rect x="511" y="194" width="110" height="26" rx="6" fill="rgba(255,255,255,.08)"/>
+      <text x="566" y="212" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="11">동률 시 처리 필요</text>
+
+      <!-- NUR -->
+      <rect x="658" y="20" width="150" height="220" rx="12" fill="#1e3a30"/>
+      <text x="733" y="48" text-anchor="middle" fill="#5bf6d0" font-size="13" font-weight="700">NUR</text>
+      <text x="733" y="68" text-anchor="middle" fill="rgba(255,255,255,.6)" font-size="10">최근 미사용 (Clock)</text>
+      <line x1="668" y1="78" x2="798" y2="78" stroke="rgba(255,255,255,.15)" stroke-width="1"/>
+      <text x="733" y="98" text-anchor="middle" fill="rgba(255,255,255,.85)" font-size="11">참조비트로 최근에</text>
+      <text x="733" y="115" text-anchor="middle" fill="rgba(255,255,255,.85)" font-size="11">사용 안 된 것 교체</text>
+      <rect x="668" y="130" width="110" height="26" rx="6" fill="rgba(26,122,74,.3)"/>
+      <text x="723" y="148" text-anchor="middle" fill="#88ffcc" font-size="11">LRU 근사, 구현 쉬움</text>
+      <rect x="668" y="162" width="110" height="26" rx="6" fill="rgba(255,255,255,.08)"/>
+      <text x="723" y="180" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="11">참조/수정 비트 사용</text>
+      <rect x="668" y="194" width="110" height="26" rx="6" fill="rgba(59,125,216,.25)"/>
+      <text x="723" y="212" text-anchor="middle" fill="#a0c8ff" font-size="11">Clock 알고리즘 ★★</text>
+    </svg>
+    <div class="svg-caption">5대 페이지 교체 알고리즘 특징 비교</div>
+  </div>
+
+  <div class="trap-box">
+    <div class="trap-title">⚠️ 시험 함정 — 자주 틀리는 오답 선지</div>
+    <div class="trap-item">OPT(최적 교체)는 실제 OS에서 사용된다. → <strong>불가능!</strong> 미래 참조 순서를 알 수 없으므로 이론상 기준으로만 사용한다.</div>
+    <div class="trap-item">FIFO는 프레임 수가 늘어날수록 페이지 폴트가 항상 감소한다. → <strong>틀림!</strong> 벨레이디 이상 현상(Belady's Anomaly)으로 오히려 증가할 수 있다.</div>
+    <div class="trap-item">LRU는 Belady's Anomaly가 발생한다. → <strong>틀림!</strong> LRU, OPT는 Belady's Anomaly가 발생하지 않는다. FIFO만 발생.</div>
+    <div class="trap-item">LFU는 가장 최근에 사용된 페이지를 교체한다. → <strong>틀림!</strong> LFU는 사용 빈도(횟수)가 가장 낮은 것을 교체. 최근 사용 기준은 LRU.</div>
+    <div class="trap-item">NUR(NRU)은 LRU를 정확하게 구현한 알고리즘이다. → <strong>틀림!</strong> NUR은 LRU를 근사(approximation)하는 알고리즘이다.</div>
+  </div>
+
+</div>
+
+<!-- ===== TAB 3: CONCEPT 2 ===== -->
+<div id="tab-concept2" class="tab-pane">
+
+  <div class="sec-title">알고리즘별 상세 비교표</div>
+
+  <div class="card">
+    <table class="cmp-table">
+      <thead>
+        <tr>
+          <th>알고리즘</th>
+          <th>교체 기준</th>
+          <th>구현 난이도</th>
+          <th>성능</th>
+          <th>Belady 이상</th>
+          <th>실제 사용</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>FIFO</strong></td>
+          <td>가장 먼저 적재된 페이지</td>
+          <td class="highlight">매우 쉬움</td>
+          <td>낮음</td>
+          <td style="color:var(--red);font-weight:700">발생 가능</td>
+          <td>거의 없음</td>
+        </tr>
+        <tr>
+          <td><strong>OPT</strong></td>
+          <td>미래에 가장 오래 안 쓸 페이지</td>
+          <td style="color:var(--red);font-weight:700">불가능(이론)</td>
+          <td class="highlight">최고(이상)</td>
+          <td>없음</td>
+          <td>비교 기준만</td>
+        </tr>
+        <tr>
+          <td><strong>LRU</strong></td>
+          <td>가장 오래전에 사용된 페이지</td>
+          <td>중간</td>
+          <td class="highlight">우수</td>
+          <td>없음</td>
+          <td>O (변형)</td>
+        </tr>
+        <tr>
+          <td><strong>LFU</strong></td>
+          <td>사용 빈도가 가장 적은 페이지</td>
+          <td>중간</td>
+          <td>중간</td>
+          <td>없음</td>
+          <td>일부</td>
+        </tr>
+        <tr>
+          <td><strong>NUR(NRU)</strong></td>
+          <td>참조비트=0인 페이지 (Clock)</td>
+          <td>쉬움</td>
+          <td>양호(LRU근사)</td>
+          <td>없음</td>
+          <td><strong>O (Clock)</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec-title">참조열 예제로 직접 계산해보기</div>
+
+  <div class="info-box">
+    <strong>참조열:</strong> 1 2 3 4 1 2 5 1 2 3 4 5 &nbsp;|&nbsp; <strong>프레임 수: 3</strong><br>
+    아래에서 각 알고리즘이 어떻게 동작하는지 단계별로 비교해요.
+  </div>
+
+  <!-- SVG 3: Worked example comparison -->
+  <div class="svg-wrap">
+    <svg viewBox="0 0 820 320" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Noto Sans KR','JetBrains Mono',monospace">
+
+      <!-- Reference string row -->
+      <text x="10" y="20" fill="#1a2540" font-size="12" font-weight="700">참조열:</text>
+      <rect x="70" y="5" width="30" height="24" rx="4" fill="#3b7dd8" opacity=".85"/>
+      <text x="85" y="22" text-anchor="middle" fill="white" font-size="13" font-weight="700">1</text>
+      <rect x="105" y="5" width="30" height="24" rx="4" fill="#3b7dd8" opacity=".85"/>
+      <text x="120" y="22" text-anchor="middle" fill="white" font-size="13" font-weight="700">2</text>
+      <rect x="140" y="5" width="30" height="24" rx="4" fill="#3b7dd8" opacity=".85"/>
+      <text x="155" y="22" text-anchor="middle" fill="white" font-size="13" font-weight="700">3</text>
+      <rect x="175" y="5" width="30" height="24" rx="4" fill="#3b7dd8" opacity=".85"/>
+      <text x="190" y="22" text-anchor="middle" fill="white" font-size="13" font-weight="700">4</text>
+      <rect x="210" y="5" width="30" height="24" rx="4" fill="#3b7dd8" opacity=".85"/>
+      <text x="225" y="22" text-anchor="middle" fill="white" font-size="13" font-weight="700">1</text>
+      <rect x="245" y="5" width="30" height="24" rx="4" fill="#3b7dd8" opacity=".85"/>
+      <text x="260" y="22" text-anchor="middle" fill="white" font-size="13" font-weight="700">2</text>
+      <rect x="280" y="5" width="30" height="24" rx="4" fill="#3b7dd8" opacity=".85"/>
+      <text x="295" y="22" text-anchor="middle" fill="white" font-size="13" font-weight="700">5</text>
+      <rect x="315" y="5" width="30" height="24" rx="4" fill="#3b7dd8" opacity=".85"/>
+      <text x="330" y="22" text-anchor="middle" fill="white" font-size="13" font-weight="700">1</text>
+      <rect x="350" y="5" width="30" height="24" rx="4" fill="#3b7dd8" opacity=".85"/>
+      <text x="365" y="22" text-anchor="middle" fill="white" font-size="13" font-weight="700">2</text>
+      <rect x="385" y="5" width="30" height="24" rx="4" fill="#3b7dd8" opacity=".85"/>
+      <text x="400" y="22" text-anchor="middle" fill="white" font-size="13" font-weight="700">3</text>
+      <rect x="420" y="5" width="30" height="24" rx="4" fill="#3b7dd8" opacity=".85"/>
+      <text x="435" y="22" text-anchor="middle" fill="white" font-size="13" font-weight="700">4</text>
+      <rect x="455" y="5" width="30" height="24" rx="4" fill="#3b7dd8" opacity=".85"/>
+      <text x="470" y="22" text-anchor="middle" fill="white" font-size="13" font-weight="700">5</text>
+
+      <!-- FIFO Section -->
+      <text x="10" y="52" fill="#1a2540" font-size="13" font-weight="700">FIFO</text>
+      <text x="10" y="67" fill="#c0392b" font-size="11">(9회 폴트)</text>
+
+      <!-- Frame rows for FIFO  (simplified key steps) -->
+      <!-- Step labels -->
+      <text x="85" y="86" text-anchor="middle" fill="#888" font-size="10">①</text>
+      <text x="120" y="86" text-anchor="middle" fill="#888" font-size="10">②</text>
+      <text x="155" y="86" text-anchor="middle" fill="#888" font-size="10">③</text>
+      <text x="190" y="86" text-anchor="middle" fill="#888" font-size="10">④</text>
+      <text x="225" y="86" text-anchor="middle" fill="#888" font-size="10">⑤</text>
+      <text x="260" y="86" text-anchor="middle" fill="#888" font-size="10">⑥</text>
+      <text x="295" y="86" text-anchor="middle" fill="#888" font-size="10">⑦</text>
+      <text x="330" y="86" text-anchor="middle" fill="#888" font-size="10">⑧</text>
+      <text x="365" y="86" text-anchor="middle" fill="#888" font-size="10">⑨</text>
+      <text x="400" y="86" text-anchor="middle" fill="#888" font-size="10">⑩</text>
+      <text x="435" y="86" text-anchor="middle" fill="#888" font-size="10">⑪</text>
+      <text x="470" y="86" text-anchor="middle" fill="#888" font-size="10">⑫</text>
+
+      <!-- FIFO frames (F=page fault marker) -->
+      <!-- Row 1 -->
+      <rect x="70" y="90" width="30" height="22" rx="3" fill="#ffeaea"/>
+      <text x="85" y="105" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="700">1</text>
+      <rect x="105" y="90" width="30" height="22" rx="3" fill="#ffeaea"/>
+      <text x="120" y="105" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="700">1</text>
+      <rect x="140" y="90" width="30" height="22" rx="3" fill="#ffeaea"/>
+      <text x="155" y="105" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="700">1</text>
+      <rect x="175" y="90" width="30" height="22" rx="3" fill="#ffeaea"/>
+      <text x="190" y="105" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="700">4</text>
+      <rect x="210" y="90" width="30" height="22" rx="3" fill="#e6f4ea"/>
+      <text x="225" y="105" text-anchor="middle" fill="#1a7a4a" font-size="12" font-weight="700">4</text>
+      <rect x="245" y="90" width="30" height="22" rx="3" fill="#e6f4ea"/>
+      <text x="260" y="105" text-anchor="middle" fill="#1a7a4a" font-size="12" font-weight="700">4</text>
+      <rect x="280" y="90" width="30" height="22" rx="3" fill="#ffeaea"/>
+      <text x="295" y="105" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="700">5</text>
+      <rect x="315" y="90" width="30" height="22" rx="3" fill="#e6f4ea"/>
+      <text x="330" y="105" text-anchor="middle" fill="#1a7a4a" font-size="12" font-weight="700">5</text>
+      <rect x="350" y="90" width="30" height="22" rx="3" fill="#e6f4ea"/>
+      <text x="365" y="105" text-anchor="middle" fill="#1a7a4a" font-size="12" font-weight="700">5</text>
+      <rect x="385" y="90" width="30" height="22" rx="3" fill="#ffeaea"/>
+      <text x="400" y="105" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="700">3</text>
+      <rect x="420" y="90" width="30" height="22" rx="3" fill="#ffeaea"/>
+      <text x="435" y="105" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="700">4</text>
+      <rect x="455" y="90" width="30" height="22" rx="3" fill="#e6f4ea"/>
+      <text x="470" y="105" text-anchor="middle" fill="#1a7a4a" font-size="12" font-weight="700">4</text>
+      <!-- Row 2 -->
+      <rect x="105" y="115" width="30" height="22" rx="3" fill="#ffeaea"/>
+      <text x="120" y="130" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="700">2</text>
+      <rect x="140" y="115" width="30" height="22" rx="3" fill="#ffeaea"/>
+      <text x="155" y="130" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="700">2</text>
+      <rect x="175" y="115" width="30" height="22" rx="3" fill="#ffeaea"/>
+      <text x="190" y="130" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="700">1</text>
+      <rect x="210" y="115" width="30" height="22" rx="3" fill="#e6f4ea"/>
+      <text x="225" y="130" text-anchor="middle" fill="#1a7a4a" font-size="12" font-weight="700">1</text>
+      <rect x="245" y="115" width="30" height="22" rx="3" fill="#ffeaea"/>
+      <text x="260" y="130" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="700">2</text>
+      <rect x="280" y="115" width="30" height="22" rx="3" fill="#ffeaea"/>
+      <text x="295" y="130" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="700">1</text>
+      <rect x="315" y="115" width="30" height="22" rx="3" fill="#ffeaea"/>
+      <text x="330" y="130" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="700">1</text>
+      <rect x="350" y="115" width="30" height="22" rx="3" fill="#ffeaea"/>
+      <text x="365" y="130" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="700">2</text>
+      <rect x="385" y="115" width="30" height="22" rx="3" fill="#ffeaea"/>
+      <text x="400" y="130" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="700">2</text>
+      <rect x="420" y="115" width="30" height="22" rx="3" fill="#ffeaea"/>
+      <text x="435" y="130" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="700">3</text>
+      <rect x="455" y="115" width="30" height="22" rx="3" fill="#ffeaea"/>
+      <text x="470" y="130" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="700">5</text>
+      <!-- Row 3 -->
+      <rect x="140" y="140" width="30" height="22" rx="3" fill="#ffeaea"/>
+      <text x="155" y="155" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="700">3</text>
+      <rect x="175" y="140" width="30" height="22" rx="3" fill="#ffeaea"/>
+      <text x="190" y="155" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="700">2</text>
+      <rect x="210" y="140" width="30" height="22" rx="3" fill="#e6f4ea"/>
+      <text x="225" y="155" text-anchor="middle" fill="#1a7a4a" font-size="12" font-weight="700">2</text>
+      <rect x="245" y="140" width="30" height="22" rx="3" fill="#e6f4ea"/>
+      <text x="260" y="155" text-anchor="middle" fill="#1a7a4a" font-size="12" font-weight="700">2</text>
+      <rect x="280" y="140" width="30" height="22" rx="3" fill="#ffeaea"/>
+      <text x="295" y="155" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="700">2</text>
+      <rect x="315" y="140" width="30" height="22" rx="3" fill="#e6f4ea"/>
+      <text x="330" y="155" text-anchor="middle" fill="#1a7a4a" font-size="12" font-weight="700">2</text>
+      <rect x="350" y="140" width="30" height="22" rx="3" fill="#e6f4ea"/>
+      <text x="365" y="155" text-anchor="middle" fill="#1a7a4a" font-size="12" font-weight="700">2</text>
+      <rect x="385" y="140" width="30" height="22" rx="3" fill="#e6f4ea"/>
+      <text x="400" y="155" text-anchor="middle" fill="#1a7a4a" font-size="12" font-weight="700">3</text>
+      <rect x="420" y="140" width="30" height="22" rx="3" fill="#e6f4ea"/>
+      <text x="435" y="155" text-anchor="middle" fill="#1a7a4a" font-size="12" font-weight="700">4</text>
+      <rect x="455" y="140" width="30" height="22" rx="3" fill="#e6f4ea"/>
+      <text x="470" y="155" text-anchor="middle" fill="#1a7a4a" font-size="12" font-weight="700">5</text>
+
+      <!-- Fault markers -->
+      <text x="85" y="176" text-anchor="middle" fill="#c0392b" font-size="10" font-weight="700">F</text>
+      <text x="120" y="176" text-anchor="middle" fill="#c0392b" font-size="10" font-weight="700">F</text>
+      <text x="155" y="176" text-anchor="middle" fill="#c0392b" font-size="10" font-weight="700">F</text>
+      <text x="190" y="176" text-anchor="middle" fill="#c0392b" font-size="10" font-weight="700">F</text>
+      <text x="225" y="176" text-anchor="middle" fill="#1a7a4a" font-size="10" font-weight="700">H</text>
+      <text x="260" y="176" text-anchor="middle" fill="#1a7a4a" font-size="10" font-weight="700">H</text>
+      <text x="295" y="176" text-anchor="middle" fill="#c0392b" font-size="10" font-weight="700">F</text>
+      <text x="330" y="176" text-anchor="middle" fill="#1a7a4a" font-size="10" font-weight="700">H</text>
+      <text x="365" y="176" text-anchor="middle" fill="#1a7a4a" font-size="10" font-weight="700">H</text>
+      <text x="400" y="176" text-anchor="middle" fill="#c0392b" font-size="10" font-weight="700">F</text>
+      <text x="435" y="176" text-anchor="middle" fill="#c0392b" font-size="10" font-weight="700">F</text>
+      <text x="470" y="176" text-anchor="middle" fill="#1a7a4a" font-size="10" font-weight="700">H</text>
+
+      <!-- OPT result banner -->
+      <rect x="520" y="50" width="290" height="50" rx="8" fill="#f0faf5" stroke="#a8d5bc" stroke-width="1.5"/>
+      <text x="665" y="74" text-anchor="middle" fill="#1a7a4a" font-size="13" font-weight="700">OPT: 6회 폴트</text>
+      <text x="665" y="91" text-anchor="middle" fill="#2e7d52" font-size="11">(이론상 최솟값 — 실제 구현 불가)</text>
+
+      <rect x="520" y="108" width="290" height="50" rx="8" fill="#eef5ff" stroke="#b0c8f0" stroke-width="1.5"/>
+      <text x="665" y="132" text-anchor="middle" fill="#1a3a8a" font-size="13" font-weight="700">LRU: 8회 폴트</text>
+      <text x="665" y="149" text-anchor="middle" fill="#3355aa" font-size="11">(실용적 최우수 성능)</text>
+
+      <rect x="520" y="166" width="290" height="50" rx="8" fill="#fff8e1" stroke="#ffd08a" stroke-width="1.5"/>
+      <text x="665" y="190" text-anchor="middle" fill="#7a5800" font-size="13" font-weight="700">FIFO: 9회 폴트</text>
+      <text x="665" y="207" text-anchor="middle" fill="#8a6600" font-size="11">(성능 낮음, Belady 이상 주의)</text>
+
+      <!-- Legend -->
+      <rect x="520" y="226" width="14" height="14" rx="3" fill="#ffeaea"/>
+      <text x="538" y="238" fill="#c0392b" font-size="11">F = 페이지 폴트</text>
+      <rect x="650" y="226" width="14" height="14" rx="3" fill="#e6f4ea"/>
+      <text x="668" y="238" fill="#1a7a4a" font-size="11">H = 히트(폴트 없음)</text>
+    </svg>
+    <div class="svg-caption">참조열(1 2 3 4 1 2 5 1 2 3 4 5), 프레임 3개 — FIFO 동작 추적 및 알고리즘별 폴트 횟수 비교</div>
+  </div>
+
+  <div class="sec-title">NUR (NRU) — Clock 알고리즘 상세</div>
+
+  <div class="card">
+    <h2>🕐 NUR(Not Used Recently) / Clock 알고리즘</h2>
+    <p style="font-size:14px;color:var(--text2);margin-bottom:16px;">NUR은 LRU를 근사하는 알고리즘으로, 실제 OS(Linux 등)에서 가장 많이 활용돼요. 각 페이지에 <strong>참조 비트(Reference bit)</strong>와 <strong>수정 비트(Dirty bit)</strong>를 두고, 시계바늘처럼 순환 탐색해요.</p>
+
+    <h3>참조비트 + 수정비트 조합으로 우선순위 결정</h3>
+    <table class="cmp-table">
+      <thead>
+        <tr><th>참조비트 (R)</th><th>수정비트 (M)</th><th>클래스</th><th>교체 우선순위</th><th>의미</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>0</td><td>0</td>
+          <td><strong style="color:var(--red)">클래스 0</strong></td>
+          <td class="highlight">최우선 교체</td>
+          <td>최근 미참조, 수정 안됨 → 가장 불필요</td>
+        </tr>
+        <tr>
+          <td>0</td><td>1</td>
+          <td><strong>클래스 1</strong></td>
+          <td>2순위</td>
+          <td>최근 미참조, 수정됨 → 쓰기 필요</td>
+        </tr>
+        <tr>
+          <td>1</td><td>0</td>
+          <td><strong>클래스 2</strong></td>
+          <td>3순위</td>
+          <td>최근 참조, 수정 안됨</td>
+        </tr>
+        <tr>
+          <td>1</td><td>1</td>
+          <td><strong style="color:var(--green)">클래스 3</strong></td>
+          <td style="color:var(--green);font-weight:700">최후 교체</td>
+          <td>최근 참조, 수정됨 → 가장 필요한 페이지</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- SVG: Clock algorithm -->
+    <div class="svg-wrap" style="margin:0;box-shadow:none;background:var(--bg)">
+      <svg viewBox="0 0 440 280" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Noto Sans KR',sans-serif">
+        <!-- Clock circle -->
+        <circle cx="220" cy="145" r="100" fill="none" stroke="#d0d8e8" stroke-width="2"/>
+        <!-- Pages on clock -->
+        <!-- 12시 방향: Page A ref=1 -->
+        <rect x="190" y="20" width="60" height="38" rx="8" fill="#1a7a4a"/>
+        <text x="220" y="36" text-anchor="middle" fill="white" font-size="12" font-weight="700">Page A</text>
+        <text x="220" y="52" text-anchor="middle" fill="#88ffcc" font-size="10">R=1, M=0</text>
+        <!-- 3시 방향: Page B ref=0 mod=0 -->
+        <rect x="310" y="126" width="60" height="38" rx="8" fill="#c0392b"/>
+        <text x="340" y="142" text-anchor="middle" fill="white" font-size="12" font-weight="700">Page B</text>
+        <text x="340" y="158" text-anchor="middle" fill="#ffaaaa" font-size="10">R=0, M=0</text>
+        <!-- 6시 방향 -->
+        <rect x="190" y="232" width="60" height="38" rx="8" fill="#2e3c66"/>
+        <text x="220" y="248" text-anchor="middle" fill="white" font-size="12" font-weight="700">Page C</text>
+        <text x="220" y="264" text-anchor="middle" fill="#a0c8ff" font-size="10">R=1, M=1</text>
+        <!-- 9시 방향 -->
+        <rect x="70" y="126" width="60" height="38" rx="8" fill="#2a2060"/>
+        <text x="100" y="142" text-anchor="middle" fill="white" font-size="12" font-weight="700">Page D</text>
+        <text x="100" y="158" text-anchor="middle" fill="#d4a8ff" font-size="10">R=0, M=1</text>
+        <!-- Clock hand pointer at 3시 (Page B) -->
+        <line x1="220" y1="145" x2="308" y2="145" stroke="#c0392b" stroke-width="3" stroke-dasharray="5,3"/>
+        <polygon points="308,140 320,145 308,150" fill="#c0392b"/>
+        <!-- Center dot -->
+        <circle cx="220" cy="145" r="6" fill="#1a2540"/>
+        <!-- Labels -->
+        <text x="220" y="200" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="700">← 교체 대상!</text>
+        <text x="220" y="215" text-anchor="middle" fill="#888" font-size="11">(R=0, M=0 → 클래스 0)</text>
+        <!-- R=1 페이지는 R→0 으로 초기화 설명 -->
+        <text x="8" y="15" fill="#1a2540" font-size="11" font-weight="700">Clock 알고리즘 동작:</text>
+        <text x="8" y="30" fill="#555" font-size="10">① 시계바늘이 한 바퀴 탐색</text>
+        <text x="8" y="45" fill="#555" font-size="10">② R=1이면 R→0 으로 초기화</text>
+        <text x="8" y="60" fill="#c0392b" font-size="10" font-weight="700">③ R=0 발견 시 해당 페이지 교체!</text>
+      </svg>
+      <div class="svg-caption">Clock(NUR) 알고리즘 — 시계 방향으로 탐색하며 R=0, M=0인 페이지(클래스 0)를 우선 교체</div>
+    </div>
+  </div>
+
+  <div class="sec-title">벨레이디 이상 현상 (Belady's Anomaly)</div>
+
+  <div class="card">
+    <h2>📈 FIFO에서만 발생하는 역설적 현상</h2>
+    <p style="font-size:14px;color:var(--text2);margin-bottom:16px;">일반적으로 프레임(메모리) 수를 늘리면 페이지 폴트가 줄어야 해요. 그런데 FIFO에서는 프레임을 늘렸더니 오히려 폴트가 더 많이 발생하는 역설이 생길 수 있어요. 이걸 <strong>벨레이디 이상 현상</strong>이라고 해요.</p>
+    <div class="info-box">
+      <strong>⚠️ 핵심 암기:</strong> Belady's Anomaly는 <strong>FIFO에서만 발생</strong>해요. LRU와 OPT는 스택 알고리즘(Stack Algorithm)에 속해 이 현상이 발생하지 않아요.
+    </div>
+    <table class="cmp-table">
+      <thead><tr><th>알고리즘</th><th>Belady's Anomaly</th><th>이유</th></tr></thead>
+      <tbody>
+        <tr><td>FIFO</td><td style="color:var(--red);font-weight:700">발생 가능 ✗</td><td>스택 알고리즘이 아님</td></tr>
+        <tr><td>OPT</td><td style="color:var(--green);font-weight:700">발생 안 함 ✓</td><td>스택 알고리즘</td></tr>
+        <tr><td>LRU</td><td style="color:var(--green);font-weight:700">발생 안 함 ✓</td><td>스택 알고리즘</td></tr>
+        <tr><td>LFU</td><td style="color:var(--green);font-weight:700">발생 안 함 ✓</td><td>스택 알고리즘</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- ===== TAB 4: QUIZ ===== -->
+<div id="tab-quiz" class="tab-pane">
+
+  <div class="sec-title">실제 기출문제</div>
+
+  <!-- Q1 -->
+  <div class="q-block">
+    <div class="q-header">
+      <span class="q-num">문제 01</span>
+      <span class="q-src">[2022_지방직 9급]</span>
+    </div>
+    <div class="q-text">다음 중 페이지 교체 알고리즘에 대한 설명으로 옳지 않은 것은?</div>
+    <div class="choice wrong">
+      <span class="num">①</span>
+      <span class="txt">FIFO(First In First Out) 알고리즘은 메모리에 가장 먼저 올라온 페이지를 교체 대상으로 선택한다.</span>
+    </div>
+    <div class="choice wrong">
+      <span class="num">②</span>
+      <span class="txt">OPT(Optimal) 알고리즘은 앞으로 가장 오랫동안 사용되지 않을 페이지를 교체 대상으로 선택하며 실제 운영체제에서 구현하여 사용한다.</span>
+    </div>
+    <div class="choice correct">
+      <span class="num">③</span>
+      <span class="txt">LRU(Least Recently Used) 알고리즘은 가장 오랫동안 사용되지 않은 페이지를 교체 대상으로 선택한다.</span>
+    </div>
+    <div class="choice wrong">
+      <span class="num">④</span>
+      <span class="txt">LFU(Least Frequently Used) 알고리즘은 참조 횟수가 가장 많은 페이지를 교체 대상으로 선택한다.</span>
+    </div>
+    <div class="explanation">
+      <div class="ex-title">📖 해설</div>
+      <p>
+        <strong>②번이 오답</strong> — OPT는 미래의 페이지 참조 순서를 미리 알아야 하므로 실제 OS에서는 구현이 <u>불가능</u>해요. 이론상 페이지 폴트를 최소화하는 이상적 알고리즘으로, 다른 알고리즘의 성능 비교 기준(upper bound)으로만 사용돼요.<br><br>
+        <strong>④번도 오답</strong> — LFU는 참조 횟수가 <u>가장 적은</u> 페이지를 교체해요. "가장 많은"은 반대로 서술한 오답 선지예요. 시험에서 최다 출제되는 함정이에요.
+      </p>
+      <div class="key-point">✓ 핵심: OPT = 이론상 최적 (미래 알아야 함, 구현 불가) / LFU = 빈도 가장 적은 것 교체</div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="q-block">
+    <div class="q-header">
+      <span class="q-num">문제 02</span>
+      <span class="q-src">[2023_국가직 9급]</span>
+    </div>
+    <div class="q-text">페이지 참조열이 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5이고, 할당된 페이지 프레임 수가 3개일 때, FIFO 페이지 교체 알고리즘을 적용한 경우 페이지 폴트(page fault) 횟수는?</div>
+    <div class="choice wrong">
+      <span class="num">①</span>
+      <span class="txt">7</span>
+    </div>
+    <div class="choice wrong">
+      <span class="num">②</span>
+      <span class="txt">8</span>
+    </div>
+    <div class="choice correct">
+      <span class="num">③</span>
+      <span class="txt">9</span>
+    </div>
+    <div class="choice wrong">
+      <span class="num">④</span>
+      <span class="txt">10</span>
+    </div>
+    <div class="explanation">
+      <div class="ex-title">📖 해설 — 단계별 추적</div>
+      <p>
+        프레임 3개, FIFO 순서대로 추적해요 (F=폴트, H=히트):<br><br>
+        참조 <strong>1</strong>: 빈 프레임에 적재 → [1,-,-] <span style="color:var(--red)">F</span><br>
+        참조 <strong>2</strong>: 빈 프레임에 적재 → [1,2,-] <span style="color:var(--red)">F</span><br>
+        참조 <strong>3</strong>: 빈 프레임에 적재 → [1,2,3] <span style="color:var(--red)">F</span><br>
+        참조 <strong>4</strong>: 가장 먼저 들어온 1 교체 → [4,2,3] <span style="color:var(--red)">F</span><br>
+        참조 <strong>1</strong>: 2 교체 → [4,1,3] <span style="color:var(--red)">F</span><br>
+        참조 <strong>2</strong>: 3 교체 → [4,1,2] <span style="color:var(--red)">F</span><br>
+        참조 <strong>5</strong>: 4 교체 → [5,1,2] <span style="color:var(--red)">F</span><br>
+        참조 <strong>1</strong>: 1 있음 → [5,1,2] <span style="color:var(--green)">H</span><br>
+        참조 <strong>2</strong>: 2 있음 → [5,1,2] <span style="color:var(--green)">H</span><br>
+        참조 <strong>3</strong>: 1 교체(가장 오래됨) → [5,3,2] <span style="color:var(--red)">F</span><br>
+        참조 <strong>4</strong>: 2 교체 → [5,3,4] <span style="color:var(--red)">F</span><br>
+        참조 <strong>5</strong>: 5 있음 → [5,3,4] <span style="color:var(--green)">H</span><br>
+        <br>
+        총 페이지 폴트 = <strong>9회</strong> (③번 정답)
+      </p>
+      <div class="key-point">✓ FIFO 계산: 큐처럼 생각! 가장 먼저 들어온 것(큐의 앞)이 먼저 나감</div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="q-block">
+    <div class="q-header">
+      <span class="q-num">문제 03</span>
+      <span class="q-src">[2021_지방직 9급]</span>
+    </div>
+    <div class="q-text">다음 중 페이지 교체 알고리즘에서 Belady's Anomaly(이상 현상)가 발생할 수 있는 알고리즘은?</div>
+    <div class="choice correct">
+      <span class="num">①</span>
+      <span class="txt">FIFO(First In First Out)</span>
+    </div>
+    <div class="choice wrong">
+      <span class="num">②</span>
+      <span class="txt">LRU(Least Recently Used)</span>
+    </div>
+    <div class="choice wrong">
+      <span class="num">③</span>
+      <span class="txt">OPT(Optimal)</span>
+    </div>
+    <div class="choice wrong">
+      <span class="num">④</span>
+      <span class="txt">LFU(Least Frequently Used)</span>
+    </div>
+    <div class="explanation">
+      <div class="ex-title">📖 해설</div>
+      <p>
+        <strong>벨레이디 이상 현상(Belady's Anomaly)</strong>이란 프레임 수를 늘렸는데도 페이지 폴트가 오히려 증가하는 현상이에요.<br><br>
+        이 현상은 <strong>FIFO에서만</strong> 발생할 수 있어요. LRU, OPT, LFU는 <u>스택 알고리즘(Stack Algorithm)</u>의 성질을 가져서 프레임이 늘어나면 절대 폴트가 증가하지 않아요.<br><br>
+        스택 알고리즘: n개 프레임에서의 메모리 내용 ⊇ n+1개 프레임에서의 메모리 내용이 항상 성립.
+      </p>
+      <div class="key-point">✓ Belady's Anomaly: FIFO에서만 발생! LRU·OPT·LFU는 스택 알고리즘 → 이상 현상 없음</div>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="q-block">
+    <div class="q-header">
+      <span class="q-num">문제 04</span>
+      <span class="q-src">[2020_군무원 9급]</span>
+    </div>
+    <div class="q-text">NUR(Not Used Recently) 알고리즘에서 페이지마다 참조 비트(Reference bit)와 변경 비트(Modified bit)를 두어 4가지 클래스로 분류할 때, 교체 우선순위가 가장 높은(먼저 교체되는) 클래스는?</div>
+    <div class="choice correct">
+      <span class="num">①</span>
+      <span class="txt">참조 비트 = 0, 변경 비트 = 0</span>
+    </div>
+    <div class="choice wrong">
+      <span class="num">②</span>
+      <span class="txt">참조 비트 = 0, 변경 비트 = 1</span>
+    </div>
+    <div class="choice wrong">
+      <span class="num">③</span>
+      <span class="txt">참조 비트 = 1, 변경 비트 = 0</span>
+    </div>
+    <div class="choice wrong">
+      <span class="num">④</span>
+      <span class="txt">참조 비트 = 1, 변경 비트 = 1</span>
+    </div>
+    <div class="explanation">
+      <div class="ex-title">📖 해설</div>
+      <p>
+        NUR 알고리즘에서 교체 우선순위는 낮은 클래스부터 교체해요:<br><br>
+        <strong>클래스 0 (R=0, M=0)</strong>: 최근에 참조도 안 됐고 변경도 안 됨 → <u>가장 먼저 교체</u><br>
+        클래스 1 (R=0, M=1): 미참조, 변경됨 (디스크에 써야 함)<br>
+        클래스 2 (R=1, M=0): 최근 참조, 미변경<br>
+        클래스 3 (R=1, M=1): 최근 참조, 변경됨 → 가장 마지막에 교체<br><br>
+        R=1인 페이지를 만나면 R을 0으로 초기화하고 다음으로 넘어가요. 이것이 Clock 알고리즘의 핵심이에요.
+      </p>
+      <div class="key-point">✓ NUR 클래스 0 (R=0, M=0)이 최우선 교체 대상! 번호가 작을수록 먼저 교체</div>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="q-block">
+    <div class="q-header">
+      <span class="q-num">문제 05</span>
+      <span class="q-src">[2024_해경 9급]</span>
+    </div>
+    <div class="q-text">가상 메모리 시스템에서 스래싱(Thrashing)에 대한 설명으로 옳지 않은 것은?</div>
+    <div class="choice wrong">
+      <span class="num">①</span>
+      <span class="txt">프로세스가 실제 실행보다 페이지 교체에 더 많은 시간을 소비하는 현상이다.</span>
+    </div>
+    <div class="choice wrong">
+      <span class="num">②</span>
+      <span class="txt">다중 프로그래밍의 정도가 높아질수록 스래싱이 발생할 가능성이 높아진다.</span>
+    </div>
+    <div class="choice correct">
+      <span class="num">③</span>
+      <span class="txt">스래싱은 CPU 이용률이 최고치에 이른 상태에서 발생하며, 페이지 수를 줄이면 해결된다.</span>
+    </div>
+    <div class="choice wrong">
+      <span class="num">④</span>
+      <span class="txt">작업 집합(Working Set) 모델을 이용해 스래싱을 예방할 수 있다.</span>
+    </div>
+    <div class="explanation">
+      <div class="ex-title">📖 해설</div>
+      <p>
+        <strong>③번이 오답</strong> — 스래싱은 CPU 이용률이 <u>급격히 떨어지는</u> 상태에서 발생해요. "CPU 이용률이 최고치에 이른 상태"라는 묘사는 정반대예요. 스래싱이 발생하면 CPU는 페이지 교체 I/O 작업 대기로 인해 놀게 되어 이용률이 뚝 떨어져요.<br><br>
+        또한 "페이지 수를 줄이면 해결된다"도 오류예요. 스래싱 해결책은 ① 다중 프로그래밍 수준 낮추기 ② 작업 집합 모델 적용 ③ 물리 메모리 증가 ④ 페이지 교체 알고리즘 개선이에요.
+      </p>
+      <div class="key-point">✓ 스래싱: CPU 이용률 ↓, 페이지 교체 빈도 ↑ / 해결: 다중 프로그래밍 수준 ↓, Working Set 모델</div>
+    </div>
+  </div>
+
+  <div class="sec-title">핵심 암기 카드</div>
+
+  <div class="memo-card">
+    <h3>🗝️ 교체 알고리즘 한 줄 정의</h3>
+    <div class="memo-item"><code>FIFO</code> 가장 먼저 들어온 페이지 교체 (큐 구조, 구현 쉬움, Belady 이상 발생)</div>
+    <div class="memo-item"><code>OPT</code> 앞으로 가장 오래 사용 안 할 페이지 교체 (이론상 최적, 구현 불가)</div>
+    <div class="memo-item"><code>LRU</code> 가장 오랫동안 사용하지 않은 페이지 교체 (시간 스탬프 필요, 성능 우수)</div>
+    <div class="memo-item"><code>LFU</code> 사용 횟수가 가장 적은 페이지 교체 (빈도 카운터 필요)</div>
+    <div class="memo-item"><code>NUR</code> 참조비트 0인 페이지 교체 (Clock 알고리즘, LRU 근사, 실제 OS 사용)</div>
+  </div>
+
+  <div class="memo-card">
+    <h3>📌 Belady's Anomaly 암기법</h3>
+    <div class="memo-item">발생 가능: <code>FIFO</code> 만! (First In First Out — First Anomaly도?)</div>
+    <div class="memo-item">발생 안 함: <code>LRU, OPT, LFU</code> → 스택 알고리즘(Stack Algorithm)에 속함</div>
+    <div class="memo-item">스택 알고리즘: 프레임 늘리면 메모리 내용이 이전 집합의 상위 집합이 되는 성질</div>
+  </div>
+
+  <div class="memo-card">
+    <h3>📌 NUR 클래스 교체 우선순위</h3>
+    <div class="memo-item">클래스 0 (R=0, M=0) → <strong>최우선 교체</strong></div>
+    <div class="memo-item">클래스 1 (R=0, M=1) → 2순위</div>
+    <div class="memo-item">클래스 2 (R=1, M=0) → 3순위</div>
+    <div class="memo-item">클래스 3 (R=1, M=1) → <strong>최후 교체</strong></div>
+  </div>
+
+  <div class="checklist">
+    <h3>✅ 최종 점검 체크리스트</h3>
+    <div class="cl-item"><span class="cl-icon">⚠</span><div>OPT가 "실제 OS에 구현 가능하다"는 선지 → 무조건 오답</div></div>
+    <div class="cl-item"><span class="cl-icon">⚠</span><div>LFU가 "가장 많이 사용된 것을 교체한다" → 오답 (가장 적게 사용된 것)</div></div>
+    <div class="cl-item"><span class="cl-icon">⚠</span><div>Belady's Anomaly가 LRU에서도 발생한다 → 오답 (FIFO만 발생)</div></div>
+    <div class="cl-item"><span class="cl-icon">✓</span><div>FIFO 계산 문제 반드시 연습 — 큐처럼 순서 추적</div></div>
+    <div class="cl-item"><span class="cl-icon">✓</span><div>NUR 클래스 0(R=0,M=0) = 최우선 교체 암기</div></div>
+    <div class="cl-item"><span class="cl-icon">✓</span><div>스래싱: CPU 이용률 ↓, 해결책: 다중 프로그래밍 수준 ↓</div></div>
+    <div class="cl-item"><span class="cl-icon">✓</span><div>LRU는 시간 지역성(Temporal Locality)을 근거로 함</div></div>
+  </div>
+
+</div>
+
+<script>
+function sw(id){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b=>{
+    if(b.getAttribute('onclick')&&b.getAttribute('onclick').includes("'"+id+"'")){
+      b.classList.add('active');
+    }
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>

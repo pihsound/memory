@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>파일 관리 | 컴퓨터일반 9급 공무원</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Noto+Serif+KR:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1a2540;--navy2:#243050;
+  --accent:#3b7dd8;--accent2:#5b9cf6;
+  --violet:#6a3fcf;--violet2:#8c6ef5;
+  --red:#c0392b;--red-bg:#fff5f5;
+  --green:#1a7a4a;--green-bg:#f0faf5;
+  --yellow:#b8860b;--yellow-bg:#fffbf0;
+  --teal:#0e7f8a;
+  --bg:#eef1f8;--card:#fff;
+  --text:#1c2235;--text2:#4a5568;--border:#d0d8e8;
+  --tab-h:52px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh}
+.back-bar{background:var(--navy2);padding:10px 24px;}
+.back-bar a{color:rgba(255,255,255,.7);font-size:12px;text-decoration:none;}
+.back-bar a::before{content:'← ';}
+.back-bar a:hover{color:#fff;}
+.site-header{background:linear-gradient(135deg,#0c0520 0%,#1a0a40 40%,#2a1060 70%,#1a0840 100%);padding:36px 24px 30px;text-align:center;position:relative;overflow:hidden;}
+.site-header::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 70% 40%,rgba(106,63,207,.2) 0%,transparent 55%),radial-gradient(ellipse at 25% 65%,rgba(59,125,216,.15) 0%,transparent 50%);}
+.site-header .badge{display:inline-block;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:rgba(255,255,255,.8);font-size:11px;font-weight:600;letter-spacing:1.2px;padding:4px 14px;border-radius:20px;margin-bottom:14px;text-transform:uppercase;position:relative;}
+.site-header h1{font-family:'Noto Serif KR',serif;font-size:clamp(22px,4.5vw,36px);font-weight:700;color:#fff;letter-spacing:-.5px;margin-bottom:8px;position:relative;}
+.site-header h1 em{color:#c8b4ff;font-style:normal;}
+.site-header .sub{font-size:13px;color:rgba(255,255,255,.55);position:relative;}
+.site-header .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px;position:relative;}
+.site-header .chip{background:rgba(106,63,207,.3);border:1px solid rgba(140,110,245,.5);color:rgba(255,255,255,.9);font-size:11px;padding:3px 11px;border-radius:12px;}
+.tab-bar{background:var(--navy);display:flex;overflow-x:auto;position:sticky;top:0;z-index:100;box-shadow:0 2px 14px rgba(0,0,0,.35);scrollbar-width:none;}
+.tab-bar::-webkit-scrollbar{display:none}
+.tab-btn{flex:none;min-width:max-content;padding:0 18px;height:var(--tab-h);background:transparent;border:none;color:rgba(255,255,255,.5);font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:500;cursor:pointer;position:relative;white-space:nowrap;transition:color .2s;}
+.tab-btn:hover{color:rgba(255,255,255,.85)}
+.tab-btn.active{color:#fff;font-weight:700}
+.tab-btn.active::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--violet2);border-radius:3px 3px 0 0;}
+.tab-pane{display:none;max-width:900px;margin:0 auto;padding:32px 16px 80px}
+.tab-pane.active{display:block}
+.sec-title{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--violet);margin:32px 0 16px;display:flex;align-items:center;gap:8px;}
+.sec-title::before{content:'';display:inline-block;width:4px;height:16px;background:var(--violet2);border-radius:2px;}
+.def-box{border-radius:14px;padding:22px 26px;margin-bottom:22px;}
+.def-box.dark{background:linear-gradient(135deg,#0c0520 0%,#1a0a40 60%,#2a1060 100%);}
+.def-box .label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:8px;}
+.def-box .term{font-size:19px;font-weight:900;color:#fff;margin-bottom:8px;}
+.def-box .term em{color:#c8b4ff;font-style:normal;}
+.def-box .def{font-size:14px;line-height:1.8;color:rgba(255,255,255,.82);}
+.card{background:var(--card);border-radius:12px;padding:22px 24px;box-shadow:0 2px 12px rgba(0,0,0,.07);margin-bottom:20px;}
+.card h2{font-size:16px;font-weight:700;color:var(--navy);margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid var(--border);}
+.card h3{font-size:14px;font-weight:700;color:var(--navy2);margin:18px 0 9px;padding-left:10px;border-left:3px solid var(--violet2);}
+.card p{font-size:14px;color:var(--text2);line-height:1.9;margin-bottom:12px;}
+.card ul{padding-left:18px;margin-bottom:12px;}
+.card li{font-size:14px;color:var(--text2);line-height:1.85;margin-bottom:4px;}
+.story-block{background:var(--card);border-radius:14px;padding:28px 30px;margin-bottom:22px;border-left:5px solid var(--violet2);box-shadow:0 2px 10px rgba(0,0,0,.06);}
+.story-block h2{font-family:'Noto Serif KR',serif;font-size:19px;color:var(--navy);margin-bottom:16px;}
+.story-block p{font-size:14.5px;color:var(--text2);line-height:1.95;margin-bottom:14px;}
+.story-block p:last-child{margin-bottom:0}
+.story-block h3{font-size:15px;font-weight:700;color:var(--navy2);margin:22px 0 10px;padding-left:12px;border-left:3px solid var(--violet2);}
+.callout{background:#f5f0ff;border:1.5px solid #d0b8f0;border-radius:10px;padding:16px 20px;margin:14px 0;font-size:14px;color:var(--navy2);line-height:1.85;}
+.callout strong{color:var(--violet);}
+.callout.good{background:var(--green-bg);border-color:#a8d5bc;}
+.callout.good strong{color:var(--green);}
+.callout.warn{background:var(--yellow-bg);border-color:#f0d080;}
+.callout.warn strong{color:var(--yellow);}
+.cmp-table{width:100%;border-collapse:collapse;margin-bottom:20px;font-size:13px;}
+.cmp-table th{background:var(--navy);color:#fff;padding:10px 14px;text-align:left;font-weight:600;}
+.cmp-table th.vl{background:var(--violet);}
+.cmp-table td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:top;line-height:1.7;}
+.cmp-table tr:nth-child(even) td{background:#f8faff;}
+.cmp-table tr:hover td{background:#f5f0ff;}
+.cmp-table .good{color:var(--green);font-weight:700;}
+.cmp-table .bad{color:var(--red);font-weight:700;}
+.cmp-table .hi{color:var(--violet);font-weight:700;}
+.trap-box{background:var(--red-bg);border:1.5px solid #f5c6c6;border-left:5px solid var(--red);border-radius:10px;padding:18px 20px;margin-bottom:20px;}
+.trap-box .trap-title{font-size:14px;font-weight:700;color:var(--red);margin-bottom:12px;}
+.trap-box .trap-item{font-size:13.5px;color:#7b2a2a;line-height:1.85;padding-left:20px;position:relative;margin-bottom:8px;}
+.trap-box .trap-item::before{content:'✗';position:absolute;left:0;color:var(--red);font-weight:700;}
+.trap-box .trap-item:last-child{margin-bottom:0}
+.q-block{background:var(--card);border-radius:12px;padding:22px;margin-bottom:18px;box-shadow:0 2px 10px rgba(0,0,0,.07);}
+.q-block .q-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:6px;}
+.q-block .q-num{background:var(--navy);color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;}
+.q-block .q-src{font-size:11px;color:var(--text2);background:var(--bg);padding:3px 10px;border-radius:10px;}
+.q-block .q-text{font-size:14.5px;font-weight:600;color:var(--navy);margin-bottom:16px;line-height:1.75;}
+.choice{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-radius:8px;margin-bottom:8px;font-size:13.5px;line-height:1.65;}
+.choice .num{min-width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px;}
+.choice.correct{background:var(--green-bg);border:1.5px solid #a8d5bc;}
+.choice.correct .num{background:var(--green);color:#fff;}
+.choice.correct .txt{color:#145a35;}
+.choice.wrong{background:var(--red-bg);border:1.5px solid #f5c6c6;}
+.choice.wrong .num{background:var(--red);color:#fff;}
+.choice.wrong .txt{color:#7b2a2a;text-decoration:line-through;opacity:.72;}
+.explanation{background:#f5f0ff;border-left:4px solid var(--violet2);border-radius:0 10px 10px 0;padding:16px 18px;margin-top:14px;}
+.explanation .ex-title{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--violet);text-transform:uppercase;margin-bottom:10px;}
+.explanation p{font-size:13.5px;color:var(--text2);line-height:1.9;margin-bottom:8px;}
+.explanation p:last-child{margin-bottom:0}
+.explanation .key-point{background:var(--navy);color:#fff;border-radius:8px;padding:10px 14px;margin-top:12px;font-size:12.5px;font-weight:600;line-height:1.6;}
+.svg-wrap{background:var(--card);border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.07);overflow-x:auto;}
+.svg-caption{text-align:center;font-size:12px;color:var(--text2);margin-top:8px;}
+.split-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+.split-card{background:var(--card);border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.07);}
+.split-card.vl{border-top:4px solid var(--violet);}
+.split-card.bl{border-top:4px solid var(--accent);}
+.split-card.gr{border-top:4px solid var(--green);}
+.split-card.tl{border-top:4px solid var(--teal);}
+.split-card h3{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:10px;}
+.split-card p,.split-card li{font-size:13.5px;color:var(--text2);line-height:1.85;}
+.split-card ul{padding-left:18px;}
+.split-card li{margin-bottom:4px;}
+.memo-card{background:var(--navy);color:#fff;border-radius:12px;padding:22px 26px;margin-bottom:16px;}
+.memo-card h3{font-size:14px;color:rgba(255,255,255,.65);margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:10px;}
+.memo-item{font-size:13px;color:rgba(255,255,255,.82);padding:7px 0 7px 20px;position:relative;border-bottom:1px solid rgba(255,255,255,.07);}
+.memo-item::before{content:'▸';position:absolute;left:0;color:var(--violet2);}
+.memo-item:last-child{border-bottom:none;}
+.memo-item code{font-family:'JetBrains Mono',monospace;background:rgba(255,255,255,.12);padding:1px 7px;border-radius:4px;font-size:12px;}
+/* Unix command table */
+.cmd-table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px;}
+.cmd-table th{background:var(--violet);color:#fff;padding:8px 14px;text-align:left;font-weight:600;}
+.cmd-table td{padding:8px 14px;border-bottom:1px solid var(--border);color:var(--text2);line-height:1.6;}
+.cmd-table td:first-child{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--violet);background:#faf8ff;font-size:12.5px;width:90px;}
+.cmd-table tr:hover td{background:#f5f0ff;}
+.checklist{background:var(--card);border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.07);}
+.checklist h3{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:12px;}
+.cl-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13.5px;line-height:1.7;}
+.cl-item:last-child{border-bottom:none;}
+.cl-icon{font-size:15px;flex-shrink:0;margin-top:1px;}
+@media(max-width:640px){.tab-btn{padding:0 12px;font-size:12px;}.site-header{padding:24px 14px 20px;}.tab-pane{padding:20px 12px 60px;}.split-2{grid-template-columns:1fr;}.cmp-table,.cmd-table{font-size:12px;}.cmp-table th,.cmp-table td,.cmd-table th,.cmd-table td{padding:8px 10px;}}
+</style>
+</head>
+<body>
+<div class="back-bar"><a href="index.html">운영체제 단원 목록으로 돌아가기</a></div>
+<header class="site-header">
+  <div class="badge">운영체제 · 파일 시스템</div>
+  <h1>파일 <em>관리</em></h1>
+  <p class="sub">파일 구조 · 디렉터리 · 디스크 할당 · Unix 명령어 | 9급 공무원 컴퓨터일반</p>
+  <div class="chips">
+    <span class="chip">국가직 9급</span><span class="chip">지방직 9급</span>
+    <span class="chip">군무원</span><span class="chip">해경 전산직</span><span class="chip">국회직</span>
+  </div>
+</header>
+<nav class="tab-bar">
+  <button class="tab-btn active" onclick="sw('story')">📖 탄생 스토리</button>
+  <button class="tab-btn" onclick="sw('file')">📄 파일 구조</button>
+  <button class="tab-btn" onclick="sw('dir')">🗂️ 디렉터리</button>
+  <button class="tab-btn" onclick="sw('alloc')">💾 디스크 할당</button>
+  <button class="tab-btn" onclick="sw('unix')">🐧 Unix 명령어</button>
+  <button class="tab-btn" onclick="sw('quiz')">📝 기출문제</button>
+</nav>
+
+<!-- ═══ STORY ═══ -->
+<div id="tab-story" class="tab-pane active">
+  <div class="sec-title">탄생 배경</div>
+  <div class="story-block">
+    <h2>🗄️ 파일 시스템 — "데이터를 어떻게 디스크에 보관할까?"의 해답</h2>
+    <p>컴퓨터에 저장하고 싶은 데이터가 있어요. 그런데 디스크는 그냥 수천 개의 블록이 늘어선 공간이에요. 운영체제 없이 데이터를 저장하려면 "디스크의 몇 번 블록부터 몇 번 블록까지 쓰겠다"를 직접 관리해야 해요. 이건 불가능에 가까운 일이에요. 그래서 파일 시스템(File System)이 탄생했어요.</p>
+    <p>파일 시스템은 데이터를 <strong>파일(File)</strong>이라는 논리적 단위로 묶고, 파일을 <strong>디렉터리(Directory)</strong>라는 계층 구조로 관리하며, 실제로 디스크 블록에 어떻게 저장할지는 <strong>할당 방법(Allocation Method)</strong>으로 결정해요. 이 세 가지가 파일 관리의 핵심 축이에요.</p>
+    <h3>파일의 계층 구조 — 비트 → 바이트 → 필드 → 레코드 → 파일</h3>
+    <p>데이터의 최소 단위는 비트(bit)이고, 의미 있는 최소 데이터 단위는 <strong>필드(Field)</strong>예요. 학생 데이터라면 학번, 이름, 학과가 각각 하나의 필드예요. 관련 필드들의 묶음이 <strong>레코드(Record)</strong>이고, 레코드들의 모임이 <strong>파일(File)</strong>이에요. 이 계층을 정확히 알아야 해요.</p>
+  </div>
+</div>
+
+<!-- ═══ 파일 구조 ═══ -->
+<div id="tab-file" class="tab-pane">
+  <div class="def-box dark">
+    <div class="label">파일 구조 분류</div>
+    <div class="term">파일의 <em>구조에 따른 분류</em></div>
+    <div class="def">파일을 구성하는 레코드들이 보조기억장치에 배치되는 방식에 따라 히프 파일, 순차 파일, 인덱스 파일, 직접 파일로 나뉜다.</div>
+  </div>
+
+  <div class="sec-title">파일의 구성 요소</div>
+  <div class="card">
+    <h2>📦 필드 → 레코드 → 파일 계층 구조</h2>
+    <h3>(1) 항목 (Field)</h3>
+    <p>바이트의 모임으로 데이터 파일을 구성하는 <strong>기본적인 구성요소</strong>예요. 의미 있는 데이터의 가장 작은 단위예요. 예: 학번, 이름, 학과.</p>
+    <h3>(2) 레코드 (Record)</h3>
+    <p>파일을 구성하는 요소는 레코드이며, 레코드를 구성하는 요소는 항목이에요. 레코드는 고정 길이 또는 가변 길이로 구성되며, 필요에 따라 파일을 구성하는 레코드들은 몇 개가 모여 하나의 블록을 만들어요.</p>
+  </div>
+
+  <div class="sec-title">파일 구조 4종 상세</div>
+  <div class="split-2">
+    <div class="split-card vl">
+      <h3>① 히프 파일 (Heap File, 비순서 파일)</h3>
+      <p>레코드들이 삽입된 순서대로 파일에 저장돼요. 레코드의 순서는 없어요. 원하는 레코드를 찾기 위해서는 모든 레코드를 순차적으로 접근해야 해요. 가장 단순하지만 검색이 느려요.</p>
+    </div>
+    <div class="split-card bl">
+      <h3>② 순차 파일 (Sequential File, 키순차 파일)</h3>
+      <p>레코드들이 하나 이상의 필드 값(탐색키)에 따라 순서대로 저장돼요. 이진 검색으로 빠른 탐색 가능. 삽입할 레코드의 순서를 고려해야 하므로 삽입 연산이 느려요.</p>
+    </div>
+    <div class="split-card gr">
+      <h3>③ 인덱스 파일 (Index File)</h3>
+      <p>레코드는 각 레코드의 키에 따라 논리적 순서대로 배열되고, 시스템은 레코드의 실제 주소가 저장된 <strong>인덱스(index)</strong>를 별도 파일로 관리해요. 인덱스를 통해 임의 레코드를 빠르게 접근 가능해요.</p>
+    </div>
+    <div class="split-card tl">
+      <h3>④ 직접 파일 (Direct File)</h3>
+      <p>레코드가 물리적 주소를 통해 직접 액세스돼요. 파일 내의 레코드들이 어떤 일정한 순서를 유지할 필요가 없어요. 해시 함수를 이용해 키를 주소로 변환해요.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📊 파일 구조 비교표</h2>
+    <table class="cmp-table">
+      <thead><tr><th>파일 종류</th><th>저장 방식</th><th>검색 방법</th><th>삽입 비용</th><th>임의 접근</th></tr></thead>
+      <tbody>
+        <tr><td><strong>히프 (비순서)</strong></td><td>삽입 순서대로</td><td>순차 탐색(전체)</td><td class="good">낮음</td><td class="bad">불가</td></tr>
+        <tr><td><strong>순차 (키순차)</strong></td><td>키 값 순서대로</td><td>이진 탐색 가능</td><td class="bad">높음 (이동 필요)</td><td>제한적</td></tr>
+        <tr><td><strong>인덱스</strong></td><td>키 순서 + 인덱스</td><td class="good">인덱스 통해 빠름</td><td>중간</td><td class="good">가능</td></tr>
+        <tr><td><strong>직접</strong></td><td>물리 주소 기반</td><td class="good">해시로 직접 접근</td><td>중간</td><td class="good">가능</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="trap-box">
+    <div class="trap-title">⚠️ 파일 구조 함정</div>
+    <div class="trap-item">순차 파일은 임의 접근(Random Access)을 지원한다. → <strong>오답!</strong> 순차 파일은 키 순서로 저장되지만 임의 접근은 제한적이다. 완전한 임의 접근은 직접 파일이 지원한다.</div>
+    <div class="trap-item">인덱스는 데이터 파일과 같은 파일에 저장된다. → <strong>오답!</strong> 인덱스는 데이터 파일과 별도의 파일에 저장된다.</div>
+  </div>
+</div>
+
+<!-- ═══ 디렉터리 ═══ -->
+<div id="tab-dir" class="tab-pane">
+  <div class="def-box dark">
+    <div class="label">디렉터리 시스템</div>
+    <div class="term">디렉터리 <em>(Directory System)</em></div>
+    <div class="def">운영체제는 디스크같은 보조기억장치에 저장된 파일을 관리하기 위해 디렉터리라는 논리적 저장장치를 유지하고 관리한다. 한 개의 파일 디렉터리 항목은 물리적 속성을 제공하기 위해 장치 디렉터리에 대한 포인터를 두거나 그 정보를 복사하여 가질 수도 있다.</div>
+  </div>
+
+  <div class="sec-title">디렉터리 구조 3단계</div>
+
+  <!-- SVG: Directory structures -->
+  <div class="svg-wrap">
+    <svg viewBox="0 0 820 280" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Noto Sans KR',sans-serif">
+      <!-- 1단계 -->
+      <text x="130" y="20" text-anchor="middle" fill="#6a3fcf" font-size="13" font-weight="700">① 1단계 디렉터리</text>
+      <rect x="60" y="32" width="140" height="36" rx="6" fill="#6a3fcf"/>
+      <text x="130" y="54" text-anchor="middle" fill="white" font-size="12" font-weight="700">디렉터리 (단일)</text>
+      <!-- files -->
+      <line x1="80" y1="68" x2="80" y2="88" stroke="#aaa" stroke-width="1.5"/>
+      <line x1="110" y1="68" x2="110" y2="88" stroke="#aaa" stroke-width="1.5"/>
+      <line x1="140" y1="68" x2="140" y2="88" stroke="#aaa" stroke-width="1.5"/>
+      <line x1="170" y1="68" x2="170" y2="88" stroke="#aaa" stroke-width="1.5"/>
+      <rect x="68" y="88" width="24" height="20" rx="3" fill="#e0d8f8"/><text x="80" y="102" text-anchor="middle" fill="#444" font-size="9">f1</text>
+      <rect x="98" y="88" width="24" height="20" rx="3" fill="#e0d8f8"/><text x="110" y="102" text-anchor="middle" fill="#444" font-size="9">f2</text>
+      <rect x="128" y="88" width="24" height="20" rx="3" fill="#e0d8f8"/><text x="140" y="102" text-anchor="middle" fill="#444" font-size="9">f3</text>
+      <rect x="158" y="88" width="24" height="20" rx="3" fill="#e0d8f8"/><text x="170" y="102" text-anchor="middle" fill="#444" font-size="9">f4</text>
+      <text x="130" y="125" text-anchor="middle" fill="#888" font-size="11">모든 파일이 하나의</text>
+      <text x="130" y="140" text-anchor="middle" fill="#888" font-size="11">디렉터리에 존재</text>
+      <text x="130" y="158" text-anchor="middle" fill="#c0392b" font-size="11">✗ 파일명 중복 불가</text>
+
+      <!-- 2단계 -->
+      <text x="430" y="20" text-anchor="middle" fill="#6a3fcf" font-size="13" font-weight="700">② 2단계 디렉터리</text>
+      <rect x="350" y="32" width="160" height="30" rx="6" fill="#1a2540"/>
+      <text x="430" y="51" text-anchor="middle" fill="white" font-size="11" font-weight="700">마스터 파일 디렉터리 (MFD)</text>
+      <!-- UFDs -->
+      <line x1="390" y1="62" x2="370" y2="88" stroke="#aaa" stroke-width="1.5"/>
+      <line x1="430" y1="62" x2="430" y2="88" stroke="#aaa" stroke-width="1.5"/>
+      <line x1="470" y1="62" x2="490" y2="88" stroke="#aaa" stroke-width="1.5"/>
+      <rect x="345" y="88" width="50" height="24" rx="5" fill="#6a3fcf"/>
+      <text x="370" y="104" text-anchor="middle" fill="white" font-size="10" font-weight="700">사용자1 UFD</text>
+      <rect x="405" y="88" width="50" height="24" rx="5" fill="#6a3fcf"/>
+      <text x="430" y="104" text-anchor="middle" fill="white" font-size="10" font-weight="700">사용자2 UFD</text>
+      <rect x="465" y="88" width="50" height="24" rx="5" fill="#6a3fcf"/>
+      <text x="490" y="104" text-anchor="middle" fill="white" font-size="10" font-weight="700">사용자3 UFD</text>
+      <!-- files under each UFD -->
+      <rect x="350" y="120" width="18" height="16" rx="2" fill="#c8b4ff"/><text x="359" y="132" text-anchor="middle" fill="#444" font-size="8">a</text>
+      <rect x="371" y="120" width="18" height="16" rx="2" fill="#c8b4ff"/><text x="380" y="132" text-anchor="middle" fill="#444" font-size="8">b</text>
+      <rect x="415" y="120" width="18" height="16" rx="2" fill="#c8b4ff"/><text x="424" y="132" text-anchor="middle" fill="#444" font-size="8">a</text>
+      <rect x="436" y="120" width="18" height="16" rx="2" fill="#c8b4ff"/><text x="445" y="132" text-anchor="middle" fill="#444" font-size="8">c</text>
+      <rect x="475" y="120" width="18" height="16" rx="2" fill="#c8b4ff"/><text x="484" y="132" text-anchor="middle" fill="#444" font-size="8">a</text>
+      <text x="430" y="158" text-anchor="middle" fill="#1a7a4a" font-size="11">✓ 다른 사용자끼리 같은</text>
+      <text x="430" y="173" text-anchor="middle" fill="#1a7a4a" font-size="11">파일명 사용 가능</text>
+
+      <!-- 3단계 (트리구조) -->
+      <text x="700" y="20" text-anchor="middle" fill="#6a3fcf" font-size="13" font-weight="700">③ 트리 구조 디렉터리</text>
+      <rect x="665" y="32" width="70" height="24" rx="5" fill="#1a2540"/>
+      <text x="700" y="48" text-anchor="middle" fill="white" font-size="10" font-weight="700">루트 디렉터리</text>
+      <line x1="680" y1="56" x2="660" y2="80" stroke="#aaa" stroke-width="1.5"/>
+      <line x1="700" y1="56" x2="700" y2="80" stroke="#aaa" stroke-width="1.5"/>
+      <line x1="720" y1="56" x2="740" y2="80" stroke="#aaa" stroke-width="1.5"/>
+      <rect x="642" y="80" width="36" height="22" rx="4" fill="#6a3fcf"/><text x="660" y="95" text-anchor="middle" fill="white" font-size="9">thr</text>
+      <rect x="683" y="80" width="36" height="22" rx="4" fill="#6a3fcf"/><text x="701" y="95" text-anchor="middle" fill="white" font-size="9">wed</text>
+      <rect x="724" y="80" width="36" height="22" rx="4" fill="#6a3fcf"/><text x="742" y="95" text-anchor="middle" fill="white" font-size="9">fri</text>
+      <!-- sub-dirs -->
+      <line x1="660" y1="102" x2="650" y2="118" stroke="#aaa" stroke-width="1.2"/>
+      <line x1="660" y1="102" x2="670" y2="118" stroke="#aaa" stroke-width="1.2"/>
+      <rect x="641" y="118" width="18" height="16" rx="2" fill="#c8b4ff"/><text x="650" y="130" text-anchor="middle" fill="#444" font-size="8">day</text>
+      <rect x="661" y="118" width="18" height="16" rx="2" fill="#c8b4ff"/><text x="670" y="130" text-anchor="middle" fill="#444" font-size="8">spell</text>
+      <text x="700" y="155" text-anchor="middle" fill="#1a7a4a" font-size="11">✓ 모든 파일은 유일한</text>
+      <text x="700" y="170" text-anchor="middle" fill="#1a7a4a" font-size="11">경로명(Path) 보유</text>
+      <text x="700" y="188" text-anchor="middle" fill="#888" font-size="11">현대 OS 표준 방식</text>
+    </svg>
+    <div class="svg-caption">디렉터리 구조 3단계 — 1단계(단일), 2단계(MFD+UFD), 트리 구조</div>
+  </div>
+
+  <div class="card">
+    <h2>📋 디렉터리 구조 비교</h2>
+    <table class="cmp-table">
+      <thead><tr><th>구분</th><th class="vl">1단계 디렉터리</th><th class="vl">2단계 디렉터리</th><th class="vl">트리구조 디렉터리</th></tr></thead>
+      <tbody>
+        <tr><td><strong>구조</strong></td><td>단일 디렉터리</td><td>MFD + 각 사용자 UFD</td><td>루트 + 서브 디렉터리</td></tr>
+        <tr><td><strong>파일명 중복</strong></td><td class="bad">불가</td><td>다른 사용자 간 가능</td><td class="good">경로가 다르면 가능</td></tr>
+        <tr><td><strong>파일 공유</strong></td><td>가능</td><td>불가(사용자 간)</td><td>비순환/일반 그래프로 지원</td></tr>
+        <tr><td><strong>경로명</strong></td><td>없음</td><td>단순(사용자명/파일명)</td><td class="good">유일한 절대/상대 경로명</td></tr>
+        <tr><td><strong>현재 사용</strong></td><td>레거시</td><td>레거시</td><td class="good">현대 OS 표준</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <strong>📌 트리 구조 디렉터리의 파일 공유:</strong><br>
+      트리구조에서 파일/디렉터리 공유는 별도 기법이 필요해요.<br>
+      • <strong>비순환 그래프 디렉터리:</strong> 공유 서브 디렉터리와 파일을 가질 수 있음. 순환은 없음.<br>
+      • <strong>일반 그래프 디렉터리:</strong> 트리 구조에 링크를 추가하여 순환을 허용하는 단순한 그래프 구조.
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 디스크 할당 ═══ -->
+<div id="tab-alloc" class="tab-pane">
+  <div class="def-box dark">
+    <div class="label">디스크 할당 방법</div>
+    <div class="term">디스크 <em>공간 할당 기법</em></div>
+    <div class="def">파일 데이터를 디스크 블록에 배치하는 방법. 크게 연속 할당, 연결 할당, 인덱스 할당으로 나뉘며, 각각 접근 속도, 단편화, 임의 접근 지원 여부가 다르다.</div>
+  </div>
+
+  <div class="sec-title">빈 공간 관리 방법</div>
+  <div class="split-2">
+    <div class="split-card vl">
+      <h3>① 비트 벡터 (Bit Vector / Bit Map)</h3>
+      <p>빈 공간 리스트는 비트맵(bit map) 또는 비트벡터(bit vector)로 구현할 수 있어요. 블록이 비어있으면 0, 블록이 할당되어 있으면 1이에요. 전체 디스크 상태를 한눈에 파악 가능하고 연속된 빈 블록 찾기에 유리해요.</p>
+    </div>
+    <div class="split-card bl">
+      <h3>② 연결 리스트 (Linked List)</h3>
+      <p>모든 빈 디스크 블록들을 함께 연결시켜요. 첫 번째 빈 블록 안에 다음의 빈 디스크 블록의 포인터를 갖고 있어요. 순차 탐색은 가능하나 특정 크기의 연속 공간 찾기가 느려요.</p>
+    </div>
+  </div>
+
+  <div class="sec-title">파일 할당 방법 3종</div>
+
+  <!-- 연속 할당 -->
+  <div class="card">
+    <h2>📦 1. 연속 할당 (Contiguous Allocation)</h2>
+    <ul>
+      <li>파일들이 디스크의 연속적인 주소들의 집합에 할당되는 방식이에요.</li>
+      <li>파일에 접근할 때 필요한 디스크 탐색의 횟수는 최소화될 수 있어요.</li>
+      <li>새로운 파일을 위해 빈 공간을 찾는 것은 어려워요.</li>
+      <li>전체 디스크 공간이 요구량을 만족하여도, 연속된 공간이 아니면 <strong>외부 단편화</strong>가 발생해요.</li>
+      <li>주기적인 압축이 필요해요.</li>
+      <li>디렉터리 항목: <strong>시작 블록 번호 + 길이</strong>로 파일 위치 표현.</li>
+    </ul>
+  </div>
+
+  <!-- 연결 할당 -->
+  <div class="card">
+    <h2>🔗 2. 연결 할당 (Linked Allocation)</h2>
+    <ul>
+      <li>각 파일이 디스크 블록들의 리스트에 연결되는데, 디스크 블록들은 디스크 전체에 분산되어 있어요.</li>
+      <li>디렉터리는 파일의 <strong>첫 번째와 마지막 블록의 포인터</strong>를 가지고 있어요.</li>
+      <li><strong>외부 단편화가 발생하지 않아요</strong>. 빈 블록 어디에나 배치 가능.</li>
+      <li><strong>직접 접근(Random Access) 기능을 지원할 수 없어요</strong>. 순서대로 따라가야 해요.</li>
+      <li>포인터를 위한 기억공간이 필요해요.</li>
+    </ul>
+  </div>
+
+  <!-- 인덱스 할당 -->
+  <div class="card">
+    <h2>🗂️ 3. 인덱스 할당 (Indexed Allocation)</h2>
+    <ul>
+      <li>연결 할당은 연속 할당의 외부 단편화를 해결했으나 직접 접근을 지원할 수 없고 블록들의 포인터가 디스크 전체에 분산되어 있어요.</li>
+      <li>인덱스 할당은 모든 포인터들을 하나의 장소, 즉 <strong>인덱스 블록(Index Block)</strong>으로 관리하여 직접 접근을 지원해요.</li>
+      <li>디렉터리 항목: <strong>인덱스 블록 번호</strong>만 저장.</li>
+    </ul>
+    <table class="cmp-table" style="margin-top:14px;">
+      <thead><tr><th>할당 방법</th><th>외부 단편화</th><th>직접 접근</th><th>디렉터리 저장 내용</th><th>특징</th></tr></thead>
+      <tbody>
+        <tr><td><strong>연속 할당</strong></td><td class="bad">발생</td><td class="good">가능</td><td>시작블록+길이</td><td>탐색 횟수 최소. 압축 필요.</td></tr>
+        <tr><td><strong>연결 할당</strong></td><td class="good">없음</td><td class="bad">불가</td><td>첫+마지막 블록 포인터</td><td>포인터 공간 낭비.</td></tr>
+        <tr><td><strong>인덱스 할당</strong></td><td class="good">없음</td><td class="good">가능</td><td>인덱스 블록 번호</td><td>인덱스 블록 추가 필요.</td></tr>
+      </tbody>
+    </table>
+    <div class="callout warn">
+      <strong>⚠ 기출 포인트 (2012 국회):</strong> "파일에 대한 임의 접근(random access)은 연결할당이 연속할당보다 성능이 우수하다" → 오답! 연결 할당은 임의 접근을 지원할 수 없어요. 연속 할당이 직접 접근에 유리해요.
+    </div>
+  </div>
+
+  <div class="trap-box">
+    <div class="trap-title">⚠️ 디스크 할당 시험 함정</div>
+    <div class="trap-item">연결 할당은 직접 접근(임의 접근)이 가능하다. → <strong>오답!</strong> 연결 할당은 포인터를 순서대로 따라가야 해서 직접 접근 불가. 직접 접근은 연속 할당과 인덱스 할당이 지원.</div>
+    <div class="trap-item">연결 할당의 파일 할당 테이블에는 시작 블록과 길이 정보가 저장된다. → <strong>오답!</strong> 그것은 연속 할당의 디렉터리 항목. 연결 할당은 첫 번째와 마지막 블록의 포인터를 저장.</div>
+    <div class="trap-item">인덱스 할당은 외부 단편화가 발생한다. → <strong>오답!</strong> 인덱스 할당은 블록들이 분산 배치 가능하므로 외부 단편화가 없다. 외부 단편화는 연속 할당에서 발생.</div>
+  </div>
+</div>
+
+<!-- ═══ UNIX ═══ -->
+<div id="tab-unix" class="tab-pane">
+  <div class="def-box dark">
+    <div class="label">Unix / Linux</div>
+    <div class="term">Unix <em>파일 시스템 & 명령어</em></div>
+    <div class="def">Unix는 대화형·다중사용자·다중작업 운영체제로, 계층적 트리 파일 시스템을 사용한다. 커널(Kernel)과 셸(Shell)로 구성되며, 모든 파일·디렉터리·장치를 트리 구조로 계층적으로 관리한다.</div>
+  </div>
+
+  <div class="sec-title">Unix의 특징과 구성</div>
+  <div class="split-2">
+    <div class="split-card vl">
+      <h3>Unix의 특징</h3>
+      <ul>
+        <li>대화형 시스템</li>
+        <li>다중 사용자 시스템 (Multi-user)</li>
+        <li>다중 작업용 시스템 (Multi-tasking)</li>
+        <li>높은 이식성과 확장성 제공</li>
+        <li>계층적 트리 파일 시스템</li>
+      </ul>
+    </div>
+    <div class="split-card bl">
+      <h3>Unix의 구성요소</h3>
+      <ul>
+        <li><strong>커널(Kernel):</strong> 프로세스 관리, 메모리 관리, 파일 시스템 관리, 장치 관리 등 컴퓨터의 모든 자원을 초기화하고 제어하는 기능 수행.</li>
+        <li><strong>셸(Shell):</strong> 사용자와 커널 사이의 중간자 역할. 사용자가 입력한 명령을 해석하여 커널에 넘겨줌. 본 셸(bourne), C 셸, 콘 셸(korn), 배시 셸(bash) 등.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sec-title">Unix 디스크 블록 구조</div>
+  <div class="card">
+    <h2>🗄️ 디스크 블록 4종</h2>
+    <ul>
+      <li><strong>부트 블록:</strong> 파일 시스템에 유닉스 커널을 적재시키는 프로그램을 포함해요.</li>
+      <li><strong>슈퍼 블록:</strong> 파일 시스템을 관리하는 정보를 저장해요.</li>
+      <li><strong>I-노드 블록:</strong> 파일 관리에 필요한 정보를 저장해요.</li>
+      <li><strong>데이터 블록:</strong> 일반 파일이나 디렉터리 파일의 내용이 들어있어요.</li>
+    </ul>
+  </div>
+
+  <div class="sec-title">주요 Unix 명령어</div>
+  <div class="card">
+    <h2>💻 시험 빈출 Unix 명령어 완전 정리</h2>
+    <table class="cmd-table">
+      <thead><tr><th>명령어</th><th>기능</th></tr></thead>
+      <tbody>
+        <tr><td>cat</td><td>텍스트 파일 내용을 출력한다.</td></tr>
+        <tr><td>cd</td><td>디렉터리를 이동한다.</td></tr>
+        <tr><td>chgrp</td><td>파일이나 디렉터리의 그룹을 변경한다.</td></tr>
+        <tr><td>chmod</td><td>파일의 접근 권한을 변경한다.</td></tr>
+        <tr><td>chown</td><td>파일 사용자와 그룹을 변경한다.</td></tr>
+        <tr><td>cp</td><td>파일을 지정된 경로에 복사한다.</td></tr>
+        <tr><td>df</td><td>파일시스템 디스크 공간의 사용량을 출력한다.</td></tr>
+        <tr><td>diff</td><td>파일을 줄 단위로 비교하여 출력한다.</td></tr>
+        <tr><td>find</td><td>조건에 맞는 파일을 지정한 위치에서 찾는다.</td></tr>
+        <tr><td>fsck</td><td>파일시스템을 점검하고 복구한다.</td></tr>
+        <tr><td>grep</td><td>특정 문자열을 검색하여 동일한 문자열이 있는 줄의 패턴을 출력한다.</td></tr>
+        <tr><td>history</td><td>히스토리 목록을 출력한다.</td></tr>
+        <tr><td>kill</td><td>시스템에 예기치 않은 문제가 생긴 프로세스를 종료시킨다.</td></tr>
+        <tr><td>ln</td><td>파일 링크를 만든다.</td></tr>
+        <tr><td>ls</td><td>디렉터리 목록을 출력한다.</td></tr>
+        <tr><td>mkdir</td><td>디렉터리를 생성한다.</td></tr>
+        <tr><td>mkfs</td><td>파일 시스템을 만든다.</td></tr>
+        <tr><td>more</td><td>파일을 화면 단위로 출력한다.</td></tr>
+        <tr><td>mount</td><td>디바이스와 파일 시스템을 연결한다.</td></tr>
+        <tr><td>mv</td><td>파일이나 디렉터리를 이동하거나 이름을 변경한다.</td></tr>
+        <tr><td>nice</td><td>프로세스의 스케줄링 우선순위를 변경한다.</td></tr>
+        <tr><td>ping</td><td>ICMP_ECHO_REQUEST 메시지를 네트워크 호스트로 보낸다.</td></tr>
+        <tr><td>ps</td><td>프로세스의 현재 상태를 출력한다.</td></tr>
+        <tr><td>pwd</td><td>현재 작업 중인 디렉터리의 절대 경로를 출력한다.</td></tr>
+        <tr><td>rm</td><td>파일과 디렉터리를 삭제한다.</td></tr>
+        <tr><td>rmdir</td><td>빈 디렉터리를 삭제한다.</td></tr>
+        <tr><td>su</td><td>로그아웃 없이 임시로 다른 사용자의 UID, GID 환경을 사용한다.</td></tr>
+        <tr><td>touch</td><td>빈 파일을 생성하거나 기존 파일의 시간을 변경한다.</td></tr>
+        <tr><td>umask</td><td>기본 접근 권한을 출력하거나 변경한다.</td></tr>
+        <tr><td>umount</td><td>마운트한 장치를 해제한다.</td></tr>
+        <tr><td>vi</td><td>지정한 파일을 편집한다.</td></tr>
+        <tr><td>who</td><td>시스템을 사용하고 있는 사용자의 정보를 출력한다.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="trap-box">
+    <div class="trap-title">⚠️ Unix 명령어 시험 함정</div>
+    <div class="trap-item">rmdir 명령은 파일과 비어있지 않은 디렉터리를 삭제한다. → <strong>오답!</strong> rmdir은 빈 디렉터리만 삭제한다. 파일과 디렉터리 모두 삭제하는 것은 rm이다.</div>
+    <div class="trap-item">mv 명령은 파일을 복사한다. → <strong>오답!</strong> mv는 파일을 이동하거나 이름을 변경한다. 복사는 cp 명령이다.</div>
+    <div class="trap-item">chmod는 파일의 소유자를 변경한다. → <strong>오답!</strong> 소유자 변경은 chown. chmod는 접근 권한(퍼미션)을 변경한다.</div>
+    <div class="trap-item">grep은 파일 시스템을 점검한다. → <strong>오답!</strong> 파일 시스템 점검·복구는 fsck. grep은 파일 내에서 특정 문자열 패턴을 검색한다.</div>
+  </div>
+</div>
+
+<!-- ═══ QUIZ ═══ -->
+<div id="tab-quiz" class="tab-pane">
+  <div class="sec-title">실제 기출문제</div>
+
+  <div class="q-block">
+    <div class="q-header"><span class="q-num">문제 01</span><span class="q-src">[2012_국회직 9급 (PDF 수록)]</span></div>
+    <div class="q-text">파일 할당(file allocation)에 대한 다음 설명 중 옳지 않은 것은?</div>
+    <div class="choice wrong"><span class="num">①</span><span class="txt">연속 할당(contiguous allocation)은 파일 생성 시 연속된 블록(block)에 파일을 할당한다.</span></div>
+    <div class="choice wrong"><span class="num">②</span><span class="txt">연결 할당(linked allocation)은 파일에 할당된 모든 블록에 다음 블록의 위치를 나타내는 포인터가 포함된다.</span></div>
+    <div class="choice wrong"><span class="num">③</span><span class="txt">연결 할당의 파일 할당 테이블(file allocation table)에는 각 파일의 시작 블록과 함께, 길이 또는 마지막 블록을 나타내는 정보가 기록된다.</span></div>
+    <div class="choice wrong"><span class="num">④</span><span class="txt">블록 단위의 색인 할당(indexed allocation)은 파일 내용을 저장하는 블록 외에 별도의 색인 블록(index block)이 필요하다.</span></div>
+    <div class="choice correct"><span class="num">⑤</span><span class="txt">파일에 대한 임의접근(random access)은 연결할당이 연속할당보다 성능이 우수하다.</span></div>
+    <div class="explanation">
+      <div class="ex-title">📖 해설</div>
+      <p><strong>⑤번이 오답이에요.</strong> 임의 접근(Random Access) 성능은 연속 할당이 훨씬 우수해요. 연속 할당은 시작 블록과 길이를 알면 바로 원하는 위치를 계산해 접근할 수 있어요. 반면 연결 할당은 첫 블록부터 포인터를 따라 순서대로 이동해야만 특정 위치에 도달할 수 있으므로 임의 접근이 사실상 불가능해요.</p>
+      <p>나머지 선지들은 모두 맞아요. ②연결 할당은 모든 블록에 다음 블록 포인터 포함 ✓. ③연결 할당 디렉터리에는 시작+마지막 블록 정보 ✓. ④인덱스 할당에는 인덱스 블록 추가 필요 ✓.</p>
+      <div class="key-point">✓ 임의 접근 성능: 연속 할당 > 인덱스 할당 >> 연결 할당(불가)</div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-header"><span class="q-num">문제 02</span><span class="q-src">[2023_지방직 9급]</span></div>
+    <div class="q-text">Unix 명령어에 대한 설명으로 옳지 않은 것은?</div>
+    <div class="choice wrong"><span class="num">①</span><span class="txt">ls — 현재 디렉터리의 파일 목록을 출력한다.</span></div>
+    <div class="choice wrong"><span class="num">②</span><span class="txt">chmod — 파일의 접근 권한을 변경한다.</span></div>
+    <div class="choice correct"><span class="num">③</span><span class="txt">rmdir — 파일과 디렉터리를 모두 삭제한다.</span></div>
+    <div class="choice wrong"><span class="num">④</span><span class="txt">grep — 특정 문자열 패턴이 있는 줄을 검색하여 출력한다.</span></div>
+    <div class="explanation">
+      <div class="ex-title">📖 해설</div>
+      <p><strong>③번이 오답이에요.</strong> rmdir은 <strong>빈(Empty) 디렉터리만</strong> 삭제해요. 파일이나 내용이 있는 디렉터리는 삭제할 수 없어요. 파일과 디렉터리(내용 포함)를 모두 삭제하는 명령은 <code>rm -r</code>이에요. rmdir과 rm의 차이를 명확히 알아야 해요.</p>
+      <div class="key-point">✓ rmdir: 빈 디렉터리만 삭제 / rm: 파일 삭제 / rm -r: 디렉터리+내용 모두 삭제</div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-header"><span class="q-num">문제 03</span><span class="q-src">[2024_군무원 9급]</span></div>
+    <div class="q-text">디스크의 파일 할당 방법에서 연결 할당(Linked Allocation)의 특징으로 옳지 않은 것은?</div>
+    <div class="choice wrong"><span class="num">①</span><span class="txt">외부 단편화가 발생하지 않는다.</span></div>
+    <div class="choice wrong"><span class="num">②</span><span class="txt">각 파일의 블록들이 디스크 전체에 분산되어 있을 수 있다.</span></div>
+    <div class="choice correct"><span class="num">③</span><span class="txt">직접 접근(Direct Access)이 효율적으로 가능하다.</span></div>
+    <div class="choice wrong"><span class="num">④</span><span class="txt">포인터를 저장하기 위한 추가적인 기억 공간이 필요하다.</span></div>
+    <div class="explanation">
+      <div class="ex-title">📖 해설</div>
+      <p><strong>③번이 오답이에요.</strong> 연결 할당은 직접 접근이 불가능해요. 각 블록은 다음 블록의 포인터를 가지고 있어서, 특정 위치의 블록에 접근하려면 첫 번째 블록부터 포인터를 따라 순서대로 이동해야만 해요. N번째 블록에 접근하려면 N-1번의 포인터 추적이 필요해서 매우 비효율적이에요.</p>
+      <p>나머지는 모두 연결 할당의 올바른 특징이에요. ①외부 단편화 없음 ✓. ②블록 분산 배치 ✓. ④포인터 공간 추가 필요 ✓.</p>
+      <div class="key-point">✓ 연결 할당: 외부 단편화 없음 / 직접 접근 불가 / 포인터 오버헤드 있음</div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-header"><span class="q-num">문제 04</span><span class="q-src">[2022_국가직 9급]</span></div>
+    <div class="q-text">Unix 파일 시스템에서 I-노드(I-node)에 대한 설명으로 옳은 것은?</div>
+    <div class="choice wrong"><span class="num">①</span><span class="txt">파일 시스템에 유닉스 커널을 적재시키는 프로그램을 포함한다.</span></div>
+    <div class="choice wrong"><span class="num">②</span><span class="txt">파일 시스템을 관리하는 정보를 저장한다.</span></div>
+    <div class="choice correct"><span class="num">③</span><span class="txt">파일 관리에 필요한 정보(파일 크기, 소유자, 접근 권한, 데이터 블록 포인터 등)를 저장한다.</span></div>
+    <div class="choice wrong"><span class="num">④</span><span class="txt">일반 파일이나 디렉터리 파일의 실제 내용이 들어있다.</span></div>
+    <div class="explanation">
+      <div class="ex-title">📖 해설</div>
+      <p>Unix 디스크 블록 구조의 네 종류를 각각 알아야 해요. ①번(커널 적재 프로그램)은 <strong>부트 블록</strong>, ②번(파일시스템 관리 정보)은 <strong>슈퍼 블록</strong>, <strong>③번이 I-노드 블록</strong>의 설명으로 정답, ④번(파일 실제 내용)은 <strong>데이터 블록</strong>이에요.</p>
+      <div class="key-point">✓ 부트=커널 적재 / 슈퍼=파일시스템 정보 / I-노드=파일 관리 정보 / 데이터=파일 내용</div>
+    </div>
+  </div>
+
+  <div class="sec-title">핵심 암기 카드</div>
+  <div class="memo-card">
+    <h3>🗝️ 파일 할당 방법 비교</h3>
+    <div class="memo-item"><code>연속 할당</code> 연속 블록 배치. 직접 접근 가능. 외부 단편화 발생. 압축 필요. 디렉터리: 시작+길이.</div>
+    <div class="memo-item"><code>연결 할당</code> 포인터로 블록 연결. 직접 접근 불가. 외부 단편화 없음. 디렉터리: 첫+마지막 블록.</div>
+    <div class="memo-item"><code>인덱스 할당</code> 인덱스 블록에 포인터 집중 관리. 직접 접근 가능. 외부 단편화 없음. 디렉터리: 인덱스 블록 번호.</div>
+  </div>
+  <div class="memo-card">
+    <h3>📌 Unix 블록 구조 4종</h3>
+    <div class="memo-item"><code>부트 블록</code> 커널을 적재하는 프로그램 포함</div>
+    <div class="memo-item"><code>슈퍼 블록</code> 파일 시스템 관리 정보 저장</div>
+    <div class="memo-item"><code>I-노드 블록</code> 파일 관리 정보 저장 (크기, 소유자, 권한, 데이터 블록 포인터)</div>
+    <div class="memo-item"><code>데이터 블록</code> 파일/디렉터리의 실제 내용</div>
+  </div>
+  <div class="checklist">
+    <h3>✅ 최종 점검</h3>
+    <div class="cl-item"><span class="cl-icon">⚠</span><div>"연결 할당=직접 접근 가능" 선지 → 오답! 직접 접근 불가</div></div>
+    <div class="cl-item"><span class="cl-icon">⚠</span><div>"rmdir=파일과 디렉터리 모두 삭제" 선지 → 오답! 빈 디렉터리만</div></div>
+    <div class="cl-item"><span class="cl-icon">⚠</span><div>"chmod=소유자 변경" 선지 → 오답! 소유자 변경=chown, chmod=접근권한 변경</div></div>
+    <div class="cl-item"><span class="cl-icon">⚠</span><div>I-노드=커널 적재 선지 → 오답! 커널 적재=부트 블록</div></div>
+    <div class="cl-item"><span class="cl-icon">✓</span><div>파일 구조 4종: 히프(삽입순)/순차(키순)/인덱스(키+별도인덱스)/직접(물리주소)</div></div>
+    <div class="cl-item"><span class="cl-icon">✓</span><div>디렉터리 구조: 1단계→파일명중복불가 / 2단계→사용자간가능 / 트리→경로명유일</div></div>
+  </div>
+</div>
+
+<script>
+function sw(id){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b=>{
+    if(b.getAttribute('onclick')&&b.getAttribute('onclick').includes("'"+id+"'")){b.classList.add('active');}
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>디스크 스케줄링 | 컴퓨터일반 9급 공무원</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Noto+Serif+KR:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1a2540;--navy2:#243050;
+  --accent:#3b7dd8;--accent2:#5b9cf6;
+  --emerald:#0f7a5a;--emerald2:#12a87a;
+  --teal:#0e7f8a;--teal2:#12a8b8;
+  --purple:#5b4fcf;--purple2:#7c6ef5;
+  --red:#c0392b;--red-bg:#fff5f5;
+  --green:#1a7a4a;--green-bg:#f0faf5;
+  --yellow:#b8860b;--yellow-bg:#fffbf0;
+  --bg:#eef1f8;--card:#fff;
+  --text:#1c2235;--text2:#4a5568;--border:#d0d8e8;
+  --tab-h:52px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh}
+
+.back-bar{background:var(--navy2);padding:10px 24px;display:flex;align-items:center;gap:10px;}
+.back-bar a{color:rgba(255,255,255,.7);font-size:12px;text-decoration:none;display:flex;align-items:center;gap:6px;transition:color .2s;}
+.back-bar a:hover{color:#fff;}
+.back-bar a::before{content:'←';}
+
+.site-header{
+  background:linear-gradient(135deg,#050f10 0%,#0a2030 35%,#0e3a50 65%,#0a5040 100%);
+  padding:36px 24px 30px;text-align:center;position:relative;overflow:hidden;
+}
+.site-header::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 70% 40%,rgba(15,122,90,.22) 0%,transparent 52%),
+             radial-gradient(ellipse at 25% 65%,rgba(14,127,138,.15) 0%,transparent 50%);}
+.site-header .badge{display:inline-block;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:rgba(255,255,255,.8);font-size:11px;font-weight:600;letter-spacing:1.2px;padding:4px 14px;border-radius:20px;margin-bottom:14px;text-transform:uppercase;position:relative;}
+.site-header h1{font-family:'Noto Serif KR',serif;font-size:clamp(22px,4.5vw,36px);font-weight:700;color:#fff;letter-spacing:-.5px;margin-bottom:8px;position:relative;}
+.site-header h1 em{color:#5bf6c0;font-style:normal;}
+.site-header .sub{font-size:13px;color:rgba(255,255,255,.55);position:relative;}
+.site-header .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px;position:relative;}
+.site-header .chip{background:rgba(15,122,90,.3);border:1px solid rgba(18,168,122,.5);color:rgba(255,255,255,.9);font-size:11px;padding:3px 11px;border-radius:12px;}
+
+.tab-bar{background:var(--navy);display:flex;overflow-x:auto;position:sticky;top:0;z-index:100;box-shadow:0 2px 14px rgba(0,0,0,.35);scrollbar-width:none;}
+.tab-bar::-webkit-scrollbar{display:none}
+.tab-btn{flex:none;min-width:max-content;padding:0 18px;height:var(--tab-h);background:transparent;border:none;color:rgba(255,255,255,.5);font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:500;cursor:pointer;position:relative;white-space:nowrap;transition:color .2s;}
+.tab-btn:hover{color:rgba(255,255,255,.85)}
+.tab-btn.active{color:#fff;font-weight:700}
+.tab-btn.active::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--emerald2);border-radius:3px 3px 0 0;}
+
+.tab-pane{display:none;max-width:900px;margin:0 auto;padding:32px 16px 80px}
+.tab-pane.active{display:block}
+
+.sec-title{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--emerald);margin:32px 0 16px;display:flex;align-items:center;gap:8px;}
+.sec-title::before{content:'';display:inline-block;width:4px;height:16px;background:var(--emerald2);border-radius:2px;}
+
+.def-box{border-radius:14px;padding:22px 26px;margin-bottom:22px;}
+.def-box.dark{background:linear-gradient(135deg,#050f10 0%,#0a2030 60%,#0e3050 100%);}
+.def-box .label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:8px;}
+.def-box .term{font-size:19px;font-weight:900;color:#fff;margin-bottom:8px;}
+.def-box .term em{color:#5bf6c0;font-style:normal;}
+.def-box .def{font-size:14px;line-height:1.8;color:rgba(255,255,255,.82);}
+
+.card{background:var(--card);border-radius:12px;padding:22px 24px;box-shadow:0 2px 12px rgba(0,0,0,.07);margin-bottom:20px;}
+.card h2{font-size:16px;font-weight:700;color:var(--navy);margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid var(--border);}
+.card h3{font-size:14px;font-weight:700;color:var(--navy2);margin:18px 0 9px;padding-left:10px;border-left:3px solid var(--emerald2);}
+.card p{font-size:14px;color:var(--text2);line-height:1.9;margin-bottom:12px;}
+.card p:last-child{margin-bottom:0}
+.card ul{padding-left:18px;margin-bottom:12px;}
+.card li{font-size:14px;color:var(--text2);line-height:1.85;margin-bottom:4px;}
+
+.story-block{background:var(--card);border-radius:14px;padding:28px 30px;margin-bottom:22px;border-left:5px solid var(--emerald2);box-shadow:0 2px 10px rgba(0,0,0,.06);}
+.story-block h2{font-family:'Noto Serif KR',serif;font-size:19px;color:var(--navy);margin-bottom:16px;line-height:1.5;}
+.story-block p{font-size:14.5px;color:var(--text2);line-height:1.95;margin-bottom:14px;}
+.story-block p:last-child{margin-bottom:0}
+.story-block h3{font-size:15px;font-weight:700;color:var(--navy2);margin:22px 0 10px;padding-left:12px;border-left:3px solid var(--emerald2);}
+.quote-box{background:linear-gradient(135deg,#f0faf5,#e8f8f0);border-left:4px solid var(--emerald2);border-radius:0 10px 10px 0;padding:16px 20px;margin:16px 0;font-size:14px;color:var(--navy);font-style:italic;line-height:1.85;}
+.quote-box::before{content:'💬 ';font-style:normal;}
+.callout{background:#f5f8ff;border:1.5px solid #c8d8f0;border-radius:10px;padding:16px 20px;margin:16px 0;font-size:14px;color:var(--navy2);line-height:1.85;}
+.callout strong{color:var(--accent);}
+.callout.good{background:var(--green-bg);border-color:#a8d5bc;}
+.callout.good strong{color:var(--green);}
+.callout.warn{background:var(--yellow-bg);border-color:#f0d080;}
+.callout.warn strong{color:var(--yellow);}
+.callout.emerald{background:#f0faf5;border-color:#8ad5bc;}
+.callout.emerald strong{color:var(--emerald);}
+
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:20px;}
+.mini-card{background:var(--card);border-radius:10px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.07);border-top:3px solid var(--emerald2);}
+.mini-card.blue{border-top-color:var(--accent);}
+.mini-card.purple{border-top-color:var(--purple);}
+.mini-card.red{border-top-color:var(--red);}
+.mini-card.teal{border-top-color:var(--teal);}
+.mini-card .icon{font-size:24px;margin-bottom:8px;}
+.mini-card .title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:5px;}
+.mini-card .desc{font-size:12.5px;color:var(--text2);line-height:1.7;}
+
+.trap-box{background:var(--red-bg);border:1.5px solid #f5c6c6;border-left:5px solid var(--red);border-radius:10px;padding:18px 20px;margin-bottom:20px;}
+.trap-box .trap-title{font-size:14px;font-weight:700;color:var(--red);margin-bottom:12px;}
+.trap-box .trap-item{font-size:13.5px;color:#7b2a2a;line-height:1.85;padding-left:20px;position:relative;margin-bottom:8px;}
+.trap-box .trap-item::before{content:'✗';position:absolute;left:0;color:var(--red);font-weight:700;}
+.trap-box .trap-item:last-child{margin-bottom:0}
+
+.cmp-table{width:100%;border-collapse:collapse;margin-bottom:20px;font-size:13px;}
+.cmp-table th{background:var(--navy);color:#fff;padding:10px 14px;text-align:left;font-weight:600;}
+.cmp-table th.em{background:var(--emerald);}
+.cmp-table td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:top;line-height:1.7;}
+.cmp-table tr:nth-child(even) td{background:#f8faff;}
+.cmp-table tr:hover td{background:#f0faf5;}
+.cmp-table .good{color:var(--green);font-weight:700;}
+.cmp-table .bad{color:var(--red);font-weight:700;}
+.cmp-table .hi{color:var(--emerald);font-weight:700;}
+
+.q-block{background:var(--card);border-radius:12px;padding:22px;margin-bottom:18px;box-shadow:0 2px 10px rgba(0,0,0,.07);}
+.q-block .q-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:6px;}
+.q-block .q-num{background:var(--navy);color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;}
+.q-block .q-src{font-size:11px;color:var(--text2);background:var(--bg);padding:3px 10px;border-radius:10px;}
+.q-block .q-text{font-size:14.5px;font-weight:600;color:var(--navy);margin-bottom:16px;line-height:1.75;}
+.choice{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-radius:8px;margin-bottom:8px;font-size:13.5px;line-height:1.65;}
+.choice .num{min-width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px;}
+.choice.correct{background:var(--green-bg);border:1.5px solid #a8d5bc;}
+.choice.correct .num{background:var(--green);color:#fff;}
+.choice.correct .txt{color:#145a35;}
+.choice.wrong{background:var(--red-bg);border:1.5px solid #f5c6c6;}
+.choice.wrong .num{background:var(--red);color:#fff;}
+.choice.wrong .txt{color:#7b2a2a;text-decoration:line-through;opacity:.72;}
+.explanation{background:#f0faf5;border-left:4px solid var(--emerald2);border-radius:0 10px 10px 0;padding:16px 18px;margin-top:14px;}
+.explanation .ex-title{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--emerald);text-transform:uppercase;margin-bottom:10px;}
+.explanation p{font-size:13.5px;color:var(--text2);line-height:1.9;margin-bottom:8px;}
+.explanation p:last-child{margin-bottom:0}
+.explanation .key-point{background:var(--navy);color:#fff;border-radius:8px;padding:10px 14px;margin-top:12px;font-size:12.5px;font-weight:600;line-height:1.6;}
+
+.svg-wrap{background:var(--card);border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.07);overflow-x:auto;}
+.svg-caption{text-align:center;font-size:12px;color:var(--text2);margin-top:8px;}
+
+.algo-block{background:var(--card);border-radius:14px;margin-bottom:20px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.08);}
+.algo-header{padding:18px 22px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;}
+.algo-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;letter-spacing:.5px;}
+.algo-badge.fcfs{background:rgba(59,125,216,.12);color:var(--accent);border:1px solid rgba(59,125,216,.3);}
+.algo-badge.sstf{background:rgba(15,122,90,.12);color:var(--emerald);border:1px solid rgba(15,122,90,.3);}
+.algo-badge.scan{background:rgba(91,79,207,.12);color:var(--purple);border:1px solid rgba(91,79,207,.3);}
+.algo-badge.cscan{background:rgba(14,127,138,.12);color:var(--teal);border:1px solid rgba(14,127,138,.3);}
+.algo-badge.look{background:rgba(184,134,11,.12);color:var(--yellow);border:1px solid rgba(184,134,11,.3);}
+.algo-title{font-size:16px;font-weight:700;color:var(--navy);}
+.algo-body{padding:18px 22px;}
+.algo-body p{font-size:14px;color:var(--text2);line-height:1.9;margin-bottom:10px;}
+.algo-body ul{padding-left:18px;margin-bottom:10px;}
+.algo-body li{font-size:14px;color:var(--text2);line-height:1.85;margin-bottom:4px;}
+.algo-calc{background:#f5f8ff;border-radius:10px;padding:14px 18px;margin:12px 0;font-size:13.5px;color:var(--navy);}
+.algo-calc strong{color:var(--accent);}
+.algo-calc .seq{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--navy2);line-height:1.9;display:block;margin-top:4px;}
+
+.info-box{background:var(--yellow-bg);border-left:4px solid var(--yellow);border-radius:0 10px 10px 0;padding:14px 18px;margin-bottom:16px;font-size:13.5px;color:#5a4500;line-height:1.8;}
+.info-box strong{color:var(--yellow);}
+
+.memo-card{background:var(--navy);color:#fff;border-radius:12px;padding:22px 26px;margin-bottom:16px;}
+.memo-card h3{font-size:14px;color:rgba(255,255,255,.65);margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:10px;}
+.memo-item{font-size:13px;color:rgba(255,255,255,.82);padding:7px 0 7px 20px;position:relative;border-bottom:1px solid rgba(255,255,255,.07);}
+.memo-item::before{content:'▸';position:absolute;left:0;color:var(--emerald2);}
+.memo-item:last-child{border-bottom:none;}
+.memo-item code{font-family:'JetBrains Mono',monospace;background:rgba(255,255,255,.12);padding:1px 7px;border-radius:4px;font-size:12px;}
+
+.checklist{background:var(--card);border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.07);}
+.checklist h3{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:12px;}
+.cl-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13.5px;line-height:1.7;}
+.cl-item:last-child{border-bottom:none;}
+.cl-icon{font-size:15px;flex-shrink:0;margin-top:1px;}
+
+@media(max-width:640px){
+  .tab-btn{padding:0 12px;font-size:12px;}
+  .site-header{padding:24px 14px 20px;}
+  .tab-pane{padding:20px 12px 60px;}
+  .cmp-table{font-size:12px;}
+  .cmp-table th,.cmp-table td{padding:8px 10px;}
+  .story-block,.algo-body{padding:20px 18px;}
+}
+</style>
+</head>
+<body>
+<div class="back-bar"><a href="index.html">운영체제 단원 목록으로 돌아가기</a></div>
+<header class="site-header">
+  <div class="badge">운영체제 · 입출력 관리</div>
+  <h1>디스크 <em>스케줄링</em></h1>
+  <p class="sub">Disk Scheduling — 탐색시간·회전지연 최적화 알고리즘 완전 정복 | 9급 공무원 컴퓨터일반</p>
+  <div class="chips">
+    <span class="chip">국가직 9급</span><span class="chip">지방직 9급</span>
+    <span class="chip">군무원</span><span class="chip">해경 전산직</span><span class="chip">국회직</span>
+  </div>
+</header>
+<nav class="tab-bar">
+  <button class="tab-btn active" onclick="sw('story')">📖 탄생 스토리</button>
+  <button class="tab-btn" onclick="sw('seek')">🔍 탐색시간 최적화</button>
+  <button class="tab-btn" onclick="sw('rotation')">🔄 회전지연 최적화</button>
+  <button class="tab-btn" onclick="sw('compare')">⚖️ 알고리즘 비교</button>
+  <button class="tab-btn" onclick="sw('quiz')">📝 기출문제</button>
+</nav>
+
+<!-- ═══ TAB 1: STORY ═══ -->
+<div id="tab-story" class="tab-pane active">
+  <div class="sec-title">탄생 배경</div>
+  <div class="story-block">
+    <h2>💿 하드디스크의 구조 — 왜 스케줄링이 필요한가?</h2>
+    <p>하드디스크(HDD)는 여러 장의 원형 플래터(Platter)가 쌓여 있고, 각 플래터 위에 동심원 모양의 트랙(Track)이 수천 개 새겨져 있어요. 트랙은 다시 섹터(Sector) 단위로 나뉘어요. 데이터를 읽고 쓰는 헤드(Head)는 암(Arm)에 붙어 안팎으로 움직이며 원하는 트랙 위에 위치해요.</p>
+    <p>데이터에 접근하는 총 시간은 세 부분의 합이에요. <strong>탐색 시간(Seek Time)</strong>은 헤드가 목표 트랙까지 이동하는 시간으로 가장 오래 걸려요. <strong>회전 지연 시간(Rotational Latency)</strong>은 플래터가 회전하면서 목표 섹터가 헤드 아래로 올 때까지 기다리는 시간이에요. <strong>전송 시간(Transfer Time)</strong>은 실제 데이터를 읽고 쓰는 시간이에요.</p>
+    <div class="quote-box">
+      "디스크 접근 시간 = 탐색 시간 + 회전 지연 시간 + 전송 시간<br>이 중 탐색 시간이 압도적으로 크기 때문에, 헤드 이동 거리를 줄이는 것이 핵심이에요."
+    </div>
+    <h3>스케줄링이 필요한 이유</h3>
+    <p>여러 프로세스가 동시에 디스크 접근을 요청하면, 운영체제의 디스크 큐(Disk Queue)에 요청들이 쌓여요. 이 요청들을 도착 순서대로 처리하면(FCFS), 헤드가 앞뒤로 마구 왔다 갔다 하면서 이동 거리가 엄청나게 늘어나요. 요청 순서를 영리하게 바꿔서 헤드가 최대한 적게 움직이게 하는 것이 <strong>디스크 스케줄링</strong>이에요.</p>
+    <p>9급 시험에서는 각 알고리즘의 헤드 이동 순서와 총 이동 거리를 직접 계산하는 문제가 자주 나와요. SCAN과 C-SCAN의 차이, LOOK의 개념, 기아 현상 발생 여부가 핵심 포인트예요.</p>
+    <div class="callout emerald">
+      <strong>💡 대표 예제 조건 (PDF 기준, 이 파일 전체에서 공통 사용):</strong><br>
+      대기 큐: 98, 183, 37, 122, 14, 124, 65, 67 / 현재 헤드 위치: 53 / 디스크 크기: 0~199
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAB 2: 탐색시간 최적화 ═══ -->
+<div id="tab-seek" class="tab-pane">
+  <div class="def-box dark">
+    <div class="label">Section 01 · 탐색시간 최적화</div>
+    <div class="term">탐색시간 <em>(Seek Time)</em> 최소화 알고리즘</div>
+    <div class="def">헤드를 목표 트랙까지 이동시키는 데 걸리는 탐색시간을 최소화하는 스케줄링 기법들. FCFS·SSTF·SCAN·C-SCAN·LOOK이 대표적이며, 각각 처리 순서와 헤드 이동 경로가 다르다.</div>
+  </div>
+
+  <!-- FCFS -->
+  <div class="algo-block">
+    <div class="algo-header">
+      <span class="algo-badge fcfs">FCFS</span>
+      <span class="algo-title">FCFS — First Come First Service (선입선출)</span>
+    </div>
+    <div class="algo-body">
+      <ul>
+        <li>가장 단순한 형태로, <strong>먼저 도착한 요청이 우선적으로 서비스</strong>받아요.</li>
+        <li>근본적인 공평성이 보장되고 프로그래밍이 편리해요.</li>
+        <li>헤드 이동거리에 비해 전체적인 처리율이 낮아요. 요청 분포에 따라 헤드가 마구 왔다 갔다 할 수 있어요.</li>
+        <li>기아(Starvation) 현상은 없지만, 효율이 매우 낮아요.</li>
+      </ul>
+      <div class="algo-calc">
+        <strong>계산 예제:</strong> 헤드 53에서 출발, 대기큐: 98, 183, 37, 122, 14, 124, 65, 67
+        <span class="seq">53 → 98 → 183 → 37 → 122 → 14 → 124 → 65 → 67</span>
+        이동거리: |53-98|+|98-183|+|183-37|+|37-122|+|122-14|+|14-124|+|124-65|+|65-67|<br>
+        = 45+85+146+85+108+110+59+2 = <strong>640</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- SSTF -->
+  <div class="algo-block">
+    <div class="algo-header">
+      <span class="algo-badge sstf">SSTF</span>
+      <span class="algo-title">SSTF — Shortest Seek Time First (최단 탐색시간 우선)</span>
+    </div>
+    <div class="algo-body">
+      <ul>
+        <li>탐색거리가 가장 짧은 요청이 먼저 서비스받아요. 현재 헤드 위치에서 <strong>가장 가까운 트랙</strong>을 다음에 처리해요.</li>
+        <li>FCFS보다 처리량이 많고 평균 응답시간이 짧아요.</li>
+        <li>안쪽이나 바깥쪽의 트랙이 가운데 있는 트랙보다 훨씬 서비스를 덜 받는 <strong>기아(Starvation) 현상</strong>이 발생할 수 있어요. 헤드 근처에 계속 새 요청이 들어오면, 멀리 있는 요청은 영원히 처리되지 않을 수 있어요.</li>
+        <li>응답시간의 편차가 발생하고, 일괄처리 시스템에는 유용하지만 대화형 시스템에는 부적합해요.</li>
+      </ul>
+      <div class="algo-calc">
+        <strong>계산 예제:</strong> 헤드 53에서 출발. 매 단계 현재 위치에서 가장 가까운 트랙 선택.
+        <span class="seq">53 → 65 → 67 → 37 → 14 → 98 → 122 → 124 → 183</span>
+        이동거리: 12+2+30+23+84+24+2+59 = <strong>236</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCAN -->
+  <div class="algo-block">
+    <div class="algo-header">
+      <span class="algo-badge scan">SCAN</span>
+      <span class="algo-title">SCAN — 엘리베이터 알고리즘</span>
+    </div>
+    <div class="algo-body">
+      <ul>
+        <li>입출력 헤드가 디스크의 <strong>한 끝에서 다른 끝으로 이동</strong>하면서 요청된 트랙을 처리하고, 끝에 도달하면 <strong>역방향으로 이동</strong>하면서 또 처리해요. 엘리베이터가 올라갔다 내려오는 것과 같아요.</li>
+        <li>헤드는 디스크의 한 끝과 다른 끝 사이를 계속해서 왕복해요.</li>
+        <li>SSTF에서 발생하는 기아 현상(차별 대우)을 많이 없애고 낮은 편차를 가지므로 <strong>대화형 작업에 적합</strong>해요.</li>
+      </ul>
+      <div class="algo-calc">
+        <strong>계산 예제:</strong> 헤드 53, 감소 방향(안쪽, 0 방향)으로 먼저 이동 가정.
+        <span class="seq">53 → 37 → 14 → 0 → 65 → 67 → 98 → 122 → 124 → 183</span>
+        이동거리: 16+23+14+65+2+31+24+2+59 = <strong>236</strong>
+      </div>
+      <div class="callout warn" style="margin-top:12px;">
+        <strong>⚠ SCAN 주의:</strong> 헤드가 이동 방향의 끝(0 또는 최대 트랙번호)까지 <strong>반드시</strong> 이동해야 해요. 요청이 없어도 끝까지 가요. 요청이 없으면 끝에서 방향을 바꾸는 LOOK과 이 점이 달라요.
+      </div>
+    </div>
+  </div>
+
+  <!-- C-SCAN -->
+  <div class="algo-block">
+    <div class="algo-header">
+      <span class="algo-badge cscan">C-SCAN</span>
+      <span class="algo-title">C-SCAN — Circular SCAN</span>
+    </div>
+    <div class="algo-body">
+      <ul>
+        <li>SCAN에서의 불공평한 대기시간을 좀 더 균등하게 하려 변형을 가한 스케줄링이에요.</li>
+        <li>한쪽 방향으로 헤드를 이동해 가면서 요청을 처리하지만, <strong>한쪽 끝에 도착하면 반대 방향으로 요청을 처리하지 않고 그냥 처음(0번 트랙)으로 돌아와요</strong>.</li>
+        <li>헤드는 항상 바깥쪽 실린더에서 안쪽 실린더로 이동하면서 가장 짧은 탐색 시간을 갖는 요청을 서비스해요.</li>
+        <li>큐 내의 트랙을 처리하고 있는 도중 새롭게 요청된 트랙은 다음 번 이동 때 처리해요.</li>
+      </ul>
+      <div class="algo-calc">
+        <strong>계산 예제:</strong> 헤드 53, 증가 방향(바깥쪽, 199 방향)으로 먼저 이동.
+        <span class="seq">53 → 65 → 67 → 98 → 122 → 124 → 183 → 199 → 0 → 14 → 37</span>
+        이동거리: 12+2+31+24+2+59+16+199+14+23 = <strong>382</strong>
+      </div>
+      <div class="callout" style="margin-top:12px;">
+        <strong>📌 C-SCAN vs SCAN 핵심 차이:</strong> SCAN은 끝에서 되돌아오면서 처리(양방향). C-SCAN은 한 방향만 처리 후 끝에서 처음으로 이동(단방향 + 리셋). C-SCAN은 SCAN보다 이동거리가 더 크지만 대기시간이 더 균등해요.
+      </div>
+    </div>
+  </div>
+
+  <!-- LOOK -->
+  <div class="algo-block">
+    <div class="algo-header">
+      <span class="algo-badge look">LOOK</span>
+      <span class="algo-title">LOOK — SCAN의 개선판</span>
+    </div>
+    <div class="algo-body">
+      <ul>
+        <li>SCAN이나 C-SCAN은 헤드를 디스크의 끝에서 끝으로 이동한다는 원리지만, 실제로 이런 방식으로는 구현되지 않아요.</li>
+        <li>헤드는 각 방향으로 <strong>요청에 따르는 거리만큼만 이동</strong>하고, 현재 방향에서 더 이상의 요청이 없다면 헤드의 이동 방향이 바뀌는 방식을 사용해요. 즉, 불필요하게 끝까지 이동하지 않아요.</li>
+        <li><strong>SCAN은 LOOK, C-SCAN은 C-LOOK</strong>이라 해요.</li>
+        <li>SCAN보다 효율적이에요. 불필요한 끝 트랙까지의 이동이 없어요.</li>
+      </ul>
+      <div class="callout emerald" style="margin-top:12px;">
+        <strong>💡 SCAN vs LOOK 핵심 구분:</strong><br>
+        SCAN: 요청 없어도 디스크의 물리적 끝(0 또는 최대번호)까지 이동 후 방향 전환<br>
+        LOOK: 요청이 없는 지점에서 방향 전환 (실제 구현 방식)
+      </div>
+    </div>
+  </div>
+
+  <!-- SVG: Head movement comparison -->
+  <div class="sec-title">알고리즘별 헤드 이동 시각 비교</div>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 820 320" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Noto Sans KR',sans-serif">
+      <defs>
+        <marker id="a1" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#3b7dd8"/></marker>
+        <marker id="a2" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#0f7a5a"/></marker>
+        <marker id="a3" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#5b4fcf"/></marker>
+        <marker id="a4" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#0e7f8a"/></marker>
+      </defs>
+
+      <!-- Track axis labels -->
+      <text x="8" y="24" fill="#888" font-size="10">트랙→</text>
+      <!-- Track positions: 0=40, 14=51, 37=65, 53=73, 65=82, 67=83, 98=102, 122=118, 124=119, 183=151, 199=161 -->
+      <!-- Scale: px = 40 + track * 0.61 -->
+      <line x1="40" y1="28" x2="161" y2="28" stroke="#e0e0e0" stroke-width="1"/>
+      <!-- tick marks -->
+      <g fill="#aaa" font-size="9" text-anchor="middle">
+        <line x1="40" y1="25" x2="40" y2="32" stroke="#aaa"/><text x="40" y="42">0</text>
+        <line x1="51" y1="25" x2="51" y2="32" stroke="#aaa"/><text x="51" y="42">14</text>
+        <line x1="65" y1="25" x2="65" y2="32" stroke="#aaa"/><text x="65" y="42">37</text>
+        <line x1="73" y1="25" x2="73" y2="32" stroke="#aaa" stroke-dasharray="2,2"/><text x="73" y="42" fill="#1a7a4a" font-weight="700">53</text>
+        <line x1="80" y1="25" x2="80" y2="32" stroke="#aaa"/><text x="80" y="42">65</text>
+        <line x1="81" y1="25" x2="81" y2="32" stroke="#aaa"/><text x="81" y="42">67</text>
+        <line x1="100" y1="25" x2="100" y2="32" stroke="#aaa"/><text x="100" y="42">98</text>
+        <line x1="114" y1="25" x2="114" y2="32" stroke="#aaa"/><text x="114" y="42">122</text>
+        <line x1="116" y1="25" x2="116" y2="32" stroke="#aaa"/><text x="116" y="42">124</text>
+        <line x1="149" y1="25" x2="149" y2="32" stroke="#aaa"/><text x="149" y="42">183</text>
+        <line x1="161" y1="25" x2="161" y2="32" stroke="#aaa"/><text x="161" y="42">199</text>
+      </g>
+
+      <!-- FCFS row -->
+      <text x="175" y="75" fill="#3b7dd8" font-size="12" font-weight="700">FCFS</text>
+      <text x="175" y="89" fill="#888" font-size="10">이동: 640</text>
+      <!-- 53→98→183→37→122→14→124→65→67 -->
+      <circle cx="73" cy="70" r="4" fill="#1a7a4a"/>
+      <polyline points="73,70 100,70" fill="none" stroke="#3b7dd8" stroke-width="1.5" marker-end="url(#a1)"/>
+      <polyline points="100,72 149,72" fill="none" stroke="#3b7dd8" stroke-width="1.5" marker-end="url(#a1)"/>
+      <polyline points="149,74 65,74" fill="none" stroke="#3b7dd8" stroke-width="1.5" marker-end="url(#a1)"/>
+      <polyline points="65,76 114,76" fill="none" stroke="#3b7dd8" stroke-width="1.5" marker-end="url(#a1)"/>
+      <polyline points="114,78 51,78" fill="none" stroke="#3b7dd8" stroke-width="1.5" marker-end="url(#a1)"/>
+      <polyline points="51,80 116,80" fill="none" stroke="#3b7dd8" stroke-width="1.5" marker-end="url(#a1)"/>
+      <polyline points="116,82 80,82" fill="none" stroke="#3b7dd8" stroke-width="1.5" marker-end="url(#a1)"/>
+      <polyline points="80,84 81,84" fill="none" stroke="#3b7dd8" stroke-width="1.5" marker-end="url(#a1)"/>
+
+      <!-- SSTF row -->
+      <text x="175" y="130" fill="#0f7a5a" font-size="12" font-weight="700">SSTF</text>
+      <text x="175" y="144" fill="#888" font-size="10">이동: 236</text>
+      <!-- 53→65→67→37→14→98→122→124→183 -->
+      <circle cx="73" cy="125" r="4" fill="#1a7a4a"/>
+      <polyline points="73,125 80,125" fill="none" stroke="#0f7a5a" stroke-width="1.5" marker-end="url(#a2)"/>
+      <polyline points="80,127 81,127" fill="none" stroke="#0f7a5a" stroke-width="1.5" marker-end="url(#a2)"/>
+      <polyline points="81,129 65,129" fill="none" stroke="#0f7a5a" stroke-width="1.5" marker-end="url(#a2)"/>
+      <polyline points="65,131 51,131" fill="none" stroke="#0f7a5a" stroke-width="1.5" marker-end="url(#a2)"/>
+      <polyline points="51,133 100,133" fill="none" stroke="#0f7a5a" stroke-width="1.5" marker-end="url(#a2)"/>
+      <polyline points="100,135 114,135" fill="none" stroke="#0f7a5a" stroke-width="1.5" marker-end="url(#a2)"/>
+      <polyline points="114,137 116,137" fill="none" stroke="#0f7a5a" stroke-width="1.5" marker-end="url(#a2)"/>
+      <polyline points="116,139 149,139" fill="none" stroke="#0f7a5a" stroke-width="1.5" marker-end="url(#a2)"/>
+
+      <!-- SCAN row -->
+      <text x="175" y="183" fill="#5b4fcf" font-size="12" font-weight="700">SCAN</text>
+      <text x="175" y="197" fill="#888" font-size="10">이동: 236</text>
+      <!-- 53→37→14→0→65→67→98→122→124→183 -->
+      <circle cx="73" cy="178" r="4" fill="#1a7a4a"/>
+      <polyline points="73,178 65,178" fill="none" stroke="#5b4fcf" stroke-width="1.5" marker-end="url(#a3)"/>
+      <polyline points="65,180 51,180" fill="none" stroke="#5b4fcf" stroke-width="1.5" marker-end="url(#a3)"/>
+      <polyline points="51,182 40,182" fill="none" stroke="#5b4fcf" stroke-width="1.5" marker-end="url(#a3)"/>
+      <polyline points="40,184 80,184" fill="none" stroke="#5b4fcf" stroke-width="1.5" marker-end="url(#a3)"/>
+      <polyline points="80,186 81,186" fill="none" stroke="#5b4fcf" stroke-width="1.5" marker-end="url(#a3)"/>
+      <polyline points="81,188 100,188" fill="none" stroke="#5b4fcf" stroke-width="1.5" marker-end="url(#a3)"/>
+      <polyline points="100,190 114,190" fill="none" stroke="#5b4fcf" stroke-width="1.5" marker-end="url(#a3)"/>
+      <polyline points="114,192 116,192" fill="none" stroke="#5b4fcf" stroke-width="1.5" marker-end="url(#a3)"/>
+      <polyline points="116,194 149,194" fill="none" stroke="#5b4fcf" stroke-width="1.5" marker-end="url(#a3)"/>
+
+      <!-- C-SCAN row -->
+      <text x="175" y="238" fill="#0e7f8a" font-size="12" font-weight="700">C-SCAN</text>
+      <text x="175" y="252" fill="#888" font-size="10">이동: 382</text>
+      <!-- 53→65→67→98→122→124→183→199→0→14→37 -->
+      <circle cx="73" cy="233" r="4" fill="#1a7a4a"/>
+      <polyline points="73,233 80,233" fill="none" stroke="#0e7f8a" stroke-width="1.5" marker-end="url(#a4)"/>
+      <polyline points="80,235 81,235" fill="none" stroke="#0e7f8a" stroke-width="1.5" marker-end="url(#a4)"/>
+      <polyline points="81,237 100,237" fill="none" stroke="#0e7f8a" stroke-width="1.5" marker-end="url(#a4)"/>
+      <polyline points="100,239 114,239" fill="none" stroke="#0e7f8a" stroke-width="1.5" marker-end="url(#a4)"/>
+      <polyline points="114,241 116,241" fill="none" stroke="#0e7f8a" stroke-width="1.5" marker-end="url(#a4)"/>
+      <polyline points="116,243 149,243" fill="none" stroke="#0e7f8a" stroke-width="1.5" marker-end="url(#a4)"/>
+      <polyline points="149,245 161,245" fill="none" stroke="#0e7f8a" stroke-width="1.5" marker-end="url(#a4)"/>
+      <!-- jump back (dashed) -->
+      <line x1="161" y1="247" x2="40" y2="247" stroke="#0e7f8a" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#a4)"/>
+      <text x="100" y="260" text-anchor="middle" fill="#0e7f8a" font-size="9">← 처음으로 이동 (요청 처리 없음)</text>
+      <polyline points="40,262 51,262" fill="none" stroke="#0e7f8a" stroke-width="1.5" marker-end="url(#a4)"/>
+      <polyline points="51,264 65,264" fill="none" stroke="#0e7f8a" stroke-width="1.5" marker-end="url(#a4)"/>
+
+      <!-- LOOK label -->
+      <text x="175" y="293" fill="#b8860b" font-size="12" font-weight="700">LOOK</text>
+      <text x="175" y="307" fill="#888" font-size="10">SCAN과 유사, 끝까지 가지 않음</text>
+      <text x="40" y="307" fill="#b8860b" font-size="10">SCAN에서 0번 트랙 대신 14번에서 방향 전환</text>
+    </svg>
+    <div class="svg-caption">알고리즘별 헤드 이동 순서 비교 (시작: 53, 좌→우 = 트랙번호 작→큰)</div>
+  </div>
+</div>
+
+<!-- ═══ TAB 3: 회전지연 최적화 ═══ -->
+<div id="tab-rotation" class="tab-pane">
+  <div class="def-box dark">
+    <div class="label">Section 02 · 회전지연시간 최적화</div>
+    <div class="term">회전지연시간 <em>(Rotational Latency)</em> 최소화</div>
+    <div class="def">탐색 시간(트랙 이동) 이후, 목표 섹터가 헤드 아래로 올 때까지 플래터가 회전하며 기다리는 시간을 최소화하는 기법. 같은 실린더(트랙) 내의 섹터들에 대한 접근 순서를 최적화한다.</div>
+  </div>
+
+  <div class="sec-title">에션바호 기법</div>
+  <div class="card">
+    <h2>🔄 에션바호 기법 (Eshenbacher)</h2>
+    <p>헤드는 C-SCAN처럼 움직이는데, 예외로 <strong>모든 실린더는 그 실린더에 요청과 상관없이 전체 트랙이 한 바퀴 회전할 동안에 서비스</strong>해요. 즉, 헤드가 해당 실린더를 지나는 동안 그 실린더의 모든 섹터를 한 번 순회하며 요청된 것들을 처리해요.</p>
+    <p>이 방식은 회전 지연 시간을 최소화하지만, 요청이 없는 실린더에서도 전체 회전을 기다려야 하므로 오버헤드가 있어요.</p>
+  </div>
+
+  <div class="sec-title">SLTF 스케줄링 (섹터 큐잉)</div>
+  <div class="card">
+    <h2>⚡ SLTF — Shortest Latency Time First (섹터 큐잉, Sector Queueing)</h2>
+    <ul style="margin-bottom:14px;">
+      <li>여러 섹터에 대한 많은 요구들 중 <strong>가장 짧은 회전 지연시간을 갖는 요청에게 먼저</strong> 서비스해요.</li>
+      <li><strong>고정 헤드 디스크, 자기 드럼</strong>을 위한 스케줄링 기법이에요. (이동 헤드 디스크에는 적용 안 됨)</li>
+      <li>현재 헤드 위치(섹터)에서 가장 가까운 다음 섹터를 처리하는 방식이에요.</li>
+    </ul>
+    <div class="callout">
+      <strong>📌 고정 헤드 디스크란?</strong> 각 트랙마다 헤드가 하나씩 고정되어 있는 디스크. 트랙 이동(탐색)이 필요 없으므로 탐색 시간 = 0. 따라서 회전 지연 시간만 최소화하면 됨. 자기 드럼, RAM 디스크 등이 해당.
+    </div>
+    <table class="cmp-table" style="margin-top:14px;">
+      <thead><tr><th>구분</th><th class="em">에션바호</th><th class="em">SLTF (섹터 큐잉)</th></tr></thead>
+      <tbody>
+        <tr><td><strong>대상</strong></td><td>이동 헤드 디스크</td><td class="hi">고정 헤드 디스크, 자기 드럼</td></tr>
+        <tr><td><strong>최적화 목표</strong></td><td>탐색시간 + 회전지연</td><td class="hi">회전지연시간만</td></tr>
+        <tr><td><strong>처리 기준</strong></td><td>실린더 단위 한 바퀴</td><td class="hi">가장 짧은 회전 지연</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="trap-box">
+    <div class="trap-title">⚠️ 회전지연 기법 시험 함정</div>
+    <div class="trap-item">SLTF는 이동 헤드 디스크에서 사용하는 알고리즘이다. → <strong>오답!</strong> SLTF(섹터 큐잉)는 고정 헤드 디스크와 자기 드럼에 사용하는 알고리즘이다.</div>
+    <div class="trap-item">에션바호 기법은 SCAN처럼 한쪽 방향으로만 이동한다. → <strong>오답!</strong> 에션바호는 C-SCAN처럼 움직이되, 각 실린더에서 전체 트랙을 한 바퀴 서비스하는 방식이다.</div>
+  </div>
+</div>
+
+<!-- ═══ TAB 4: COMPARE ═══ -->
+<div id="tab-compare" class="tab-pane">
+  <div class="sec-title">알고리즘 전체 비교표</div>
+  <div class="card">
+    <table class="cmp-table">
+      <thead><tr><th>알고리즘</th><th>처리 순서</th><th>총 이동거리<br>(예제 기준)</th><th>기아 현상</th><th>편차</th><th>적합한 시스템</th></tr></thead>
+      <tbody>
+        <tr><td><strong>FCFS</strong></td><td>도착 순서</td><td class="bad">640 (최악)</td><td class="good">없음</td><td class="bad">큼</td><td>단순 시스템</td></tr>
+        <tr><td><strong>SSTF</strong></td><td>현재 위치에서 가장 가까운 것</td><td class="good">236 (최소)</td><td class="bad">발생 가능</td><td class="bad">큼</td><td>일괄처리 시스템</td></tr>
+        <tr><td><strong>SCAN</strong></td><td>한 방향 끝까지 → 역방향</td><td>236</td><td class="good">없음</td><td class="good">낮음</td><td class="good">대화형 시스템</td></tr>
+        <tr><td><strong>C-SCAN</strong></td><td>한 방향만 처리 → 처음으로</td><td>382</td><td class="good">없음</td><td class="good">더 균등</td><td class="good">균등 서비스 필요</td></tr>
+        <tr><td><strong>LOOK</strong></td><td>SCAN과 같되 끝까지 안 감</td><td>SCAN보다 작음</td><td class="good">없음</td><td class="good">낮음</td><td class="good">실제 OS 구현</td></tr>
+        <tr><td><strong>C-LOOK</strong></td><td>C-SCAN과 같되 끝까지 안 감</td><td>C-SCAN보다 작음</td><td class="good">없음</td><td class="good">더 균등</td><td class="good">실제 OS 구현</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec-title">SCAN vs C-SCAN vs LOOK 핵심 구분</div>
+  <!-- SVG: comparison diagram -->
+  <div class="svg-wrap">
+    <svg viewBox="0 0 820 200" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Noto Sans KR',sans-serif">
+      <!-- SCAN -->
+      <rect x="10" y="10" width="250" height="180" rx="12" fill="#f5f0ff" stroke="#c8b8f0" stroke-width="1.5"/>
+      <text x="135" y="34" text-anchor="middle" fill="#5b4fcf" font-size="13" font-weight="700">SCAN (엘리베이터)</text>
+      <line x1="30" y1="55" x2="240" y2="55" stroke="#ddd" stroke-width="1"/>
+      <!-- head movement: 0 to max and back -->
+      <line x1="40" y1="75" x2="220" y2="75" stroke="#5b4fcf" stroke-width="2.5" marker-end="url(#sp)"/>
+      <line x1="220" y1="95" x2="40" y2="95" stroke="#5b4fcf" stroke-width="2.5" marker-end="url(#sp)"/>
+      <text x="30" y="72" fill="#888" font-size="9">0</text>
+      <text x="220" y="72" fill="#888" font-size="9">MAX</text>
+      <text x="135" y="120" text-anchor="middle" fill="#5b4fcf" font-size="11">→ 끝까지 이동 후 역방향</text>
+      <text x="135" y="138" text-anchor="middle" fill="#888" font-size="11">양방향 모두 처리</text>
+      <text x="135" y="158" text-anchor="middle" fill="#888" font-size="11">요청 없어도 끝까지 이동</text>
+      <defs>
+        <marker id="sp" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#5b4fcf"/></marker>
+        <marker id="tp" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#0e7f8a"/></marker>
+        <marker id="yp" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#b8860b"/></marker>
+      </defs>
+
+      <!-- C-SCAN -->
+      <rect x="285" y="10" width="250" height="180" rx="12" fill="#f0fafa" stroke="#8ad5dc" stroke-width="1.5"/>
+      <text x="410" y="34" text-anchor="middle" fill="#0e7f8a" font-size="13" font-weight="700">C-SCAN (원형)</text>
+      <line x1="305" y1="55" x2="515" y2="55" stroke="#ddd" stroke-width="1"/>
+      <line x1="315" y1="75" x2="495" y2="75" stroke="#0e7f8a" stroke-width="2.5" marker-end="url(#tp)"/>
+      <!-- dashed return -->
+      <line x1="495" y1="95" x2="315" y2="95" stroke="#0e7f8a" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#tp)"/>
+      <text x="305" y="72" fill="#888" font-size="9">0</text><text x="495" y="72" fill="#888" font-size="9">MAX</text>
+      <text x="410" y="120" text-anchor="middle" fill="#0e7f8a" font-size="11">→ 한 방향만 처리</text>
+      <text x="410" y="138" text-anchor="middle" fill="#888" font-size="11">끝 도달 후 처음으로 점프</text>
+      <text x="410" y="158" text-anchor="middle" fill="#888" font-size="11">대기시간 더 균등</text>
+
+      <!-- LOOK -->
+      <rect x="560" y="10" width="250" height="180" rx="12" fill="#fffbf0" stroke="#f0d080" stroke-width="1.5"/>
+      <text x="685" y="34" text-anchor="middle" fill="#b8860b" font-size="13" font-weight="700">LOOK (SCAN 개선)</text>
+      <line x1="580" y1="55" x2="790" y2="55" stroke="#ddd" stroke-width="1"/>
+      <!-- shorter movement -->
+      <line x1="610" y1="75" x2="760" y2="75" stroke="#b8860b" stroke-width="2.5" marker-end="url(#yp)"/>
+      <line x1="760" y1="95" x2="610" y2="95" stroke="#b8860b" stroke-width="2.5" marker-end="url(#yp)"/>
+      <!-- show that it doesn't go to 0 or MAX -->
+      <text x="600" y="72" fill="#888" font-size="9">14</text><text x="755" y="72" fill="#888" font-size="9">183</text>
+      <text x="580" y="69" fill="#ccc" font-size="9">0</text><text x="783" y="69" fill="#ccc" font-size="9">MAX</text>
+      <text x="685" y="120" text-anchor="middle" fill="#b8860b" font-size="11">→ 마지막 요청에서 방향 전환</text>
+      <text x="685" y="138" text-anchor="middle" fill="#888" font-size="11">불필요한 끝 이동 없음</text>
+      <text x="685" y="158" text-anchor="middle" fill="#888" font-size="11">실제 OS에서 사용</text>
+    </svg>
+    <div class="svg-caption">SCAN vs C-SCAN vs LOOK 헤드 이동 패턴 비교</div>
+  </div>
+
+  <div class="trap-box">
+    <div class="trap-title">⚠️ 디스크 스케줄링 핵심 함정</div>
+    <div class="trap-item">SSTF는 기아 현상이 발생하지 않는다. → <strong>오답!</strong> SSTF는 헤드 근처 요청을 계속 먼저 처리하므로 멀리 있는 트랙의 요청에 기아 현상이 발생할 수 있다.</div>
+    <div class="trap-item">SCAN은 요청이 없는 방향의 끝에서 즉시 방향을 바꾼다. → <strong>오답!</strong> 그것은 LOOK. SCAN은 요청이 없어도 디스크의 물리적 끝까지 이동 후 방향을 바꾼다.</div>
+    <div class="trap-item">C-SCAN은 SCAN보다 총 헤드 이동거리가 항상 작다. → <strong>오답!</strong> C-SCAN은 끝에서 처음으로 돌아오는 이동이 포함되어 총 이동거리가 더 크다. 단, 대기시간은 더 균등하다.</div>
+    <div class="trap-item">FCFS는 기아 현상이 발생하므로 공평성이 없다. → <strong>오답!</strong> FCFS는 도착 순서대로 처리하므로 기아 현상이 없다. 효율이 낮을 뿐이다.</div>
+    <div class="trap-item">SLTF는 탐색시간을 최소화하는 이동 헤드 디스크 스케줄링이다. → <strong>오답!</strong> SLTF(섹터 큐잉)는 회전지연시간을 최소화하는 고정 헤드 디스크용 스케줄링이다.</div>
+  </div>
+</div>
+
+<!-- ═══ TAB 5: QUIZ ═══ -->
+<div id="tab-quiz" class="tab-pane">
+  <div class="sec-title">실제 기출문제</div>
+
+  <div class="q-block">
+    <div class="q-header"><span class="q-num">문제 01</span><span class="q-src">[2022_지방직 9급]</span></div>
+    <div class="q-text">디스크 스케줄링 알고리즘에 대한 설명으로 옳지 않은 것은?</div>
+    <div class="choice wrong"><span class="num">①</span><span class="txt">FCFS는 먼저 도착한 요청을 먼저 처리하므로 기아 현상이 발생하지 않는다.</span></div>
+    <div class="choice wrong"><span class="num">②</span><span class="txt">SCAN은 헤드가 한 방향으로 이동하면서 요청을 처리하고, 끝에 도달하면 역방향으로 이동하며 처리한다.</span></div>
+    <div class="choice correct"><span class="num">③</span><span class="txt">SSTF는 헤드 이동 거리가 가장 짧아 기아 현상이 발생하지 않는다.</span></div>
+    <div class="choice wrong"><span class="num">④</span><span class="txt">C-SCAN은 헤드가 한쪽 끝에 도달하면 반대 방향으로 요청을 처리하지 않고 처음으로 이동한다.</span></div>
+    <div class="explanation">
+      <div class="ex-title">📖 해설</div>
+      <p><strong>③번이 오답이에요.</strong> SSTF는 헤드에서 가장 가까운 요청을 우선 처리하므로, 헤드에서 멀리 떨어진 트랙의 요청은 계속 뒤로 밀릴 수 있어요. 헤드 근처에 새 요청이 계속 들어오면 멀리 있는 요청은 영원히 처리되지 못하는 <strong>기아(Starvation) 현상</strong>이 발생할 수 있어요. "기아 현상이 발생하지 않는다"는 설명이 틀렸어요.</p>
+      <p>나머지는 모두 맞아요. ①FCFS는 순서대로라 기아 없음, ②SCAN은 엘리베이터 방식, ④C-SCAN은 끝에서 처음으로 리셋 이동.</p>
+      <div class="key-point">✓ SSTF → 기아 현상 발생 가능 / FCFS → 기아 없음 / SCAN·C-SCAN·LOOK → 기아 없음</div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-header"><span class="q-num">문제 02</span><span class="q-src">[2023_국가직 9급]</span></div>
+    <div class="q-text">현재 디스크 헤드 위치가 53이고, 디스크 큐에 98, 183, 37, 122, 14, 124, 65, 67 순으로 요청이 대기 중이다. SCAN 알고리즘을 적용하고 헤드가 감소 방향(트랙 0 방향)으로 먼저 이동할 때, 헤드의 이동 순서로 옳은 것은?</div>
+    <div class="choice wrong"><span class="num">①</span><span class="txt">53 → 65 → 67 → 98 → 122 → 124 → 183 → 37 → 14</span></div>
+    <div class="choice correct"><span class="num">②</span><span class="txt">53 → 37 → 14 → 0 → 65 → 67 → 98 → 122 → 124 → 183</span></div>
+    <div class="choice wrong"><span class="num">③</span><span class="txt">53 → 65 → 67 → 37 → 14 → 98 → 122 → 124 → 183</span></div>
+    <div class="choice wrong"><span class="num">④</span><span class="txt">53 → 37 → 14 → 65 → 67 → 98 → 122 → 124 → 183</span></div>
+    <div class="explanation">
+      <div class="ex-title">📖 해설</div>
+      <p><strong>②번이 정답이에요.</strong> SCAN에서 감소 방향(0 쪽)으로 먼저 이동 시: 53 미만 요청(37, 14)을 차례로 처리하고, 요청이 없어도 <strong>0번 트랙까지</strong> 이동해요. 그 후 방향을 바꿔서 65, 67, 98, 122, 124, 183 순으로 처리해요.</p>
+      <p>③번은 SSTF의 이동 순서예요. ④번은 LOOK의 이동 순서예요 (0번까지 안 가고 14번에서 방향 전환). SCAN은 끝(0)까지 반드시 이동한다는 점이 핵심이에요.</p>
+      <div class="key-point">✓ SCAN = 끝(0 또는 MAX)까지 반드시 이동 / LOOK = 마지막 요청에서 방향 전환</div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-header"><span class="q-num">문제 03</span><span class="q-src">[2010_국가직 9급 (PDF 수록)]</span></div>
+    <div class="q-text">트랙 번호가 0부터 199인 200개의 트랙을 가진 디스크가 있다. C-SCAN을 사용하여 다음과 같은 작업 대기 큐의 작업을 처리하고자 하는 경우, 처리되는 트랙의 순서로 바르게 나열한 것은? (단, 현재 디스크 헤드는 트랙 35에서 트랙 47로 이동해 왔다고 가정한다.)<br>작업 대기 큐: 139, 22, 175, 86, 13, 158 / 헤드 시작 위치: 47</div>
+    <div class="choice wrong"><span class="num">①</span><span class="txt">47 → 86 → 139 → 158 → 175 → 22 → 13</span></div>
+    <div class="choice correct"><span class="num">②</span><span class="txt">47 → 86 → 139 → 158 → 175 → 199 → 0 → 13 → 22</span></div>
+    <div class="choice wrong"><span class="num">③</span><span class="txt">47 → 22 → 13 → 86 → 139 → 158 → 175</span></div>
+    <div class="choice wrong"><span class="num">④</span><span class="txt">47 → 86 → 139 → 158 → 175 → 199 → 22 → 13</span></div>
+    <div class="explanation">
+      <div class="ex-title">📖 해설</div>
+      <p><strong>②번이 정답이에요.</strong> 헤드가 35→47로 이동해왔으므로 증가 방향(큰 번호 방향)으로 이동 중이에요. C-SCAN은 한 방향으로만 처리하므로:</p>
+      <p>47보다 큰 요청(86, 139, 158, 175)을 순서대로 처리 → 199(끝)까지 이동 → 0으로 점프(요청 처리 없음) → 13, 22 순으로 처리.</p>
+      <p>④번은 0을 거치지 않고 바로 22→13 순서가 틀렸어요. C-SCAN은 끝에서 0으로 이동 후 다시 큰 방향으로 처리해요. 따라서 0 이후 작은 번호부터: 13 → 22 순이에요.</p>
+      <div class="key-point">✓ C-SCAN: 한쪽 끝(199) 도달 → 반대 끝(0)으로 점프(처리 없음) → 다시 증가 방향으로 처리</div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-header"><span class="q-num">문제 04</span><span class="q-src">[2024_군무원 9급]</span></div>
+    <div class="q-text">디스크 스케줄링에서 SCAN 알고리즘과 LOOK 알고리즘의 차이점으로 옳은 것은?</div>
+    <div class="choice wrong"><span class="num">①</span><span class="txt">LOOK은 한 방향으로만 헤드를 이동하고, SCAN은 양방향으로 이동한다.</span></div>
+    <div class="choice wrong"><span class="num">②</span><span class="txt">SCAN은 현재 위치에서 가장 가까운 요청을 처리하고, LOOK은 순서대로 처리한다.</span></div>
+    <div class="choice correct"><span class="num">③</span><span class="txt">SCAN은 요청이 없어도 디스크의 끝까지 이동하지만, LOOK은 현재 방향에서 마지막 요청 위치에서 방향을 바꾼다.</span></div>
+    <div class="choice wrong"><span class="num">④</span><span class="txt">LOOK은 SCAN보다 총 헤드 이동거리가 항상 길다.</span></div>
+    <div class="explanation">
+      <div class="ex-title">📖 해설</div>
+      <p><strong>③번이 정답이에요.</strong> SCAN과 LOOK의 유일한 차이는 방향 전환 위치예요. SCAN은 디스크의 물리적 끝(0 또는 최대 트랙)까지 이동 후 방향을 바꿔요. LOOK은 현재 방향에서 더 이상 처리할 요청이 없는 지점에서 방향을 바꿔요. 따라서 LOOK이 불필요한 이동이 없어서 더 효율적이에요.</p>
+      <p>①번 오답: 양방향 이동은 SCAN과 LOOK 모두 같아요. ②번 오답: 그것은 SSTF의 설명이에요. ④번 오답: LOOK은 SCAN보다 이동거리가 항상 짧거나 같아요 (불필요한 끝 이동이 없으므로).</p>
+      <div class="key-point">✓ SCAN: 끝까지 무조건 이동 / LOOK: 마지막 요청에서 방향 전환 → LOOK이 더 효율적</div>
+    </div>
+  </div>
+
+  <div class="sec-title">핵심 암기 카드</div>
+  <div class="memo-card">
+    <h3>🗝️ 알고리즘별 1줄 정의</h3>
+    <div class="memo-item"><code>FCFS</code> 도착 순서대로 처리. 가장 단순. 기아 없음. 효율 낮음.</div>
+    <div class="memo-item"><code>SSTF</code> 현재 헤드에서 가장 가까운 트랙 먼저. 기아 발생 가능. 일괄처리용.</div>
+    <div class="memo-item"><code>SCAN</code> 끝에서 끝으로 왕복. 요청 없어도 끝까지 이동. 기아 없음. 대화형 적합.</div>
+    <div class="memo-item"><code>C-SCAN</code> 한 방향만 처리. 끝 도달 후 처음으로 점프. 대기시간 균등.</div>
+    <div class="memo-item"><code>LOOK</code> SCAN과 동일, 단 마지막 요청에서 방향 전환. 실제 OS 사용.</div>
+    <div class="memo-item"><code>C-LOOK</code> C-SCAN과 동일, 단 마지막 요청에서 방향 전환. 실제 OS 사용.</div>
+    <div class="memo-item"><code>SLTF</code> 고정 헤드 디스크/자기 드럼용. 회전지연 가장 짧은 것 먼저.</div>
+  </div>
+  <div class="checklist">
+    <h3>✅ 최종 점검</h3>
+    <div class="cl-item"><span class="cl-icon">⚠</span><div>SSTF="기아 없음" 선지 → 오답! 기아 발생 가능</div></div>
+    <div class="cl-item"><span class="cl-icon">⚠</span><div>SCAN="마지막 요청에서 방향 전환" 선지 → 오답! 그건 LOOK. SCAN은 끝까지 이동</div></div>
+    <div class="cl-item"><span class="cl-icon">⚠</span><div>C-SCAN="SCAN보다 이동거리 작음" 선지 → 오답! 끝→처음 점프 포함으로 더 큼</div></div>
+    <div class="cl-item"><span class="cl-icon">⚠</span><div>SLTF="이동 헤드 디스크용" 선지 → 오답! 고정 헤드 디스크/자기 드럼용</div></div>
+    <div class="cl-item"><span class="cl-icon">✓</span><div>SCAN 계산: 0 또는 MAX까지 이동 포함 잊지 말기</div></div>
+    <div class="cl-item"><span class="cl-icon">✓</span><div>C-SCAN 계산: 끝→처음 점프 거리도 포함하여 합산</div></div>
+  </div>
+</div>
+
+<script>
+function sw(id){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b=>{
+    if(b.getAttribute('onclick')&&b.getAttribute('onclick').includes("'"+id+"'")){b.classList.add('active');}
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>

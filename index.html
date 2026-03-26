@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>운영체제 — 메모리·디스크·파일 관리 | 컴퓨터일반 9급 공무원</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Noto+Serif+KR:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1a2540;--navy2:#243050;
+  --accent:#3b7dd8;--accent2:#5b9cf6;
+  --teal:#0e7f8a;--teal2:#12a8b8;
+  --orange:#c0621a;--orange2:#e07828;
+  --purple:#5b4fcf;--purple2:#7c6ef5;
+  --emerald:#0f7a5a;--emerald2:#12a87a;
+  --violet:#6a3fcf;--violet2:#8c6ef5;
+  --red:#c0392b;--green:#1a7a4a;
+  --bg:#eef1f8;--card:#fff;
+  --text:#1c2235;--text2:#4a5568;
+  --border:#d0d8e8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* ── HERO ── */
+.hero{
+  background:linear-gradient(135deg,#05080f 0%,#0d1528 30%,#1a2540 60%,#0a2030 85%,#050810 100%);
+  padding:60px 24px 52px;text-align:center;position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse at 20% 50%,rgba(59,125,216,.15) 0%,transparent 50%),
+    radial-gradient(ellipse at 80% 30%,rgba(192,98,26,.12) 0%,transparent 45%),
+    radial-gradient(ellipse at 55% 80%,rgba(91,79,207,.1) 0%,transparent 40%);
+}
+/* subtle grid texture */
+.hero::after{
+  content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+.hero-inner{position:relative;z-index:1;}
+.hero .eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);
+  color:rgba(255,255,255,.7);font-size:11px;font-weight:600;letter-spacing:1.5px;
+  padding:5px 16px;border-radius:20px;margin-bottom:22px;text-transform:uppercase;
+}
+.hero h1{
+  font-family:'Noto Serif KR',serif;
+  font-size:clamp(26px,5vw,48px);font-weight:700;
+  color:#fff;line-height:1.25;margin-bottom:12px;letter-spacing:-0.5px;
+}
+.hero h1 span{
+  background:linear-gradient(90deg,#5bf6d0,#5b9cf6);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero .desc{
+  font-size:15px;color:rgba(255,255,255,.55);max-width:560px;
+  margin:0 auto 28px;line-height:1.7;
+}
+.hero .stat-row{
+  display:flex;justify-content:center;gap:24px;flex-wrap:wrap;
+}
+.hero .stat{text-align:center;}
+.hero .stat .num{font-size:28px;font-weight:900;color:#fff;font-family:'JetBrains Mono',monospace;}
+.hero .stat .lbl{font-size:11px;color:rgba(255,255,255,.45);margin-top:2px;letter-spacing:0.5px;}
+
+/* ── PROGRESS BAR ── */
+.progress-bar-wrap{background:var(--navy2);padding:14px 24px;display:flex;align-items:center;gap:16px;overflow-x:auto;}
+.progress-label{font-size:11px;color:rgba(255,255,255,.5);white-space:nowrap;font-weight:600;letter-spacing:0.5px;}
+.progress-items{display:flex;gap:8px;flex:1;}
+.progress-item{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.06);border-radius:20px;
+  padding:5px 12px;white-space:nowrap;font-size:11px;color:rgba(255,255,255,.6);
+  border:1px solid rgba(255,255,255,.1);
+}
+.progress-item.done{background:rgba(26,122,74,.25);border-color:rgba(91,208,168,.3);color:#88ffcc;}
+.progress-item .dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3);flex-shrink:0;}
+.progress-item.done .dot{background:#5bf6a0;}
+
+/* ── MAIN LAYOUT ── */
+.main{max-width:960px;margin:0 auto;padding:40px 20px 80px;}
+
+/* ── SECTION HEADING ── */
+.sec-head{
+  display:flex;align-items:baseline;gap:12px;
+  margin-bottom:20px;margin-top:40px;
+}
+.sec-head:first-child{margin-top:0;}
+.sec-head h2{font-family:'Noto Serif KR',serif;font-size:20px;font-weight:700;color:var(--navy);}
+.sec-head .sub{font-size:12px;color:var(--text2);}
+.sec-divider{height:2px;background:linear-gradient(90deg,var(--accent),transparent);margin-bottom:24px;border-radius:2px;}
+
+/* ── TOPIC CARDS ── */
+.topic-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-bottom:16px;}
+
+.topic-card{
+  background:var(--card);border-radius:16px;overflow:hidden;
+  box-shadow:0 3px 16px rgba(0,0,0,.09);
+  transition:transform .2s, box-shadow .2s;
+  text-decoration:none;display:block;
+  position:relative;
+}
+.topic-card:hover{transform:translateY(-4px);box-shadow:0 8px 28px rgba(0,0,0,.14);}
+
+.topic-card .card-top{
+  padding:22px 22px 16px;
+  position:relative;
+}
+.topic-card .card-accent-bar{height:4px;width:100%;}
+.topic-card .card-icon{
+  width:48px;height:48px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;margin-bottom:14px;
+}
+.topic-card .card-title{font-size:16px;font-weight:700;color:var(--navy);margin-bottom:6px;line-height:1.3;}
+.topic-card .card-desc{font-size:13px;color:var(--text2);line-height:1.7;}
+
+.topic-card .card-footer{
+  padding:12px 22px 16px;
+  border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+}
+.topic-card .tag-row{display:flex;gap:6px;flex-wrap:wrap;}
+.topic-card .tag{
+  font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;
+}
+.topic-card .stat-badge{
+  font-size:11px;color:var(--text2);display:flex;align-items:center;gap:4px;
+}
+
+/* Card colour themes */
+.topic-card.orange .card-accent-bar{background:linear-gradient(90deg,var(--orange),var(--orange2));}
+.topic-card.orange .card-icon{background:rgba(192,98,26,.1);}
+.topic-card.orange .card-title{color:var(--navy);}
+.topic-card.orange .tag{background:rgba(192,98,26,.1);color:var(--orange);border:1px solid rgba(192,98,26,.25);}
+
+.topic-card.blue .card-accent-bar{background:linear-gradient(90deg,var(--accent),var(--accent2));}
+.topic-card.blue .card-icon{background:rgba(59,125,216,.1);}
+.topic-card.blue .tag{background:rgba(59,125,216,.1);color:var(--accent);border:1px solid rgba(59,125,216,.25);}
+
+.topic-card.teal .card-accent-bar{background:linear-gradient(90deg,var(--teal),var(--teal2));}
+.topic-card.teal .card-icon{background:rgba(14,127,138,.1);}
+.topic-card.teal .tag{background:rgba(14,127,138,.1);color:var(--teal);border:1px solid rgba(14,127,138,.25);}
+
+.topic-card.purple .card-accent-bar{background:linear-gradient(90deg,var(--purple),var(--purple2));}
+.topic-card.purple .card-icon{background:rgba(91,79,207,.1);}
+.topic-card.purple .tag{background:rgba(91,79,207,.1);color:var(--purple);border:1px solid rgba(91,79,207,.25);}
+
+.topic-card.emerald .card-accent-bar{background:linear-gradient(90deg,var(--emerald),var(--emerald2));}
+.topic-card.emerald .card-icon{background:rgba(15,122,90,.1);}
+.topic-card.emerald .tag{background:rgba(15,122,90,.1);color:var(--emerald);border:1px solid rgba(15,122,90,.25);}
+
+.topic-card.violet .card-accent-bar{background:linear-gradient(90deg,var(--violet),var(--violet2));}
+.topic-card.violet .card-icon{background:rgba(106,63,207,.1);}
+.topic-card.violet .tag{background:rgba(106,63,207,.1);color:var(--violet);border:1px solid rgba(106,63,207,.25);}
+
+/* ── CONCEPT MAP ── */
+.concept-map{
+  background:var(--card);border-radius:16px;
+  padding:28px;margin-bottom:28px;
+  box-shadow:0 3px 14px rgba(0,0,0,.08);
+}
+.concept-map h3{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:18px;}
+.concept-flow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;}
+.cf-box{
+  padding:10px 16px;border-radius:10px;
+  font-size:13px;font-weight:600;text-align:center;line-height:1.4;
+}
+.cf-box.navy{background:var(--navy);color:#fff;}
+.cf-box.orange{background:rgba(192,98,26,.12);color:var(--orange);border:1.5px solid rgba(192,98,26,.3);}
+.cf-box.blue{background:rgba(59,125,216,.12);color:var(--accent);border:1.5px solid rgba(59,125,216,.3);}
+.cf-box.teal{background:rgba(14,127,138,.12);color:var(--teal);border:1.5px solid rgba(14,127,138,.3);}
+.cf-box.purple{background:rgba(91,79,207,.12);color:var(--purple);border:1.5px solid rgba(91,79,207,.3);}
+.cf-box.green{background:rgba(26,122,74,.12);color:var(--green);border:1.5px solid rgba(26,122,74,.3);}
+.cf-arrow{font-size:18px;color:#bbb;padding:0 2px;}
+
+/* ── QUICK REF TABLE ── */
+.quick-ref{background:var(--card);border-radius:16px;padding:24px;margin-bottom:28px;box-shadow:0 3px 14px rgba(0,0,0,.08);}
+.quick-ref h3{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:16px;}
+.qr-table{width:100%;border-collapse:collapse;font-size:13px;}
+.qr-table th{background:var(--navy);color:#fff;padding:9px 14px;text-align:left;font-weight:600;}
+.qr-table td{padding:9px 14px;border-bottom:1px solid var(--border);color:var(--text2);line-height:1.6;}
+.qr-table tr:nth-child(even) td{background:#f8faff;}
+.qr-table .hi{font-weight:700;color:var(--accent);}
+.qr-table .bad{color:var(--red);font-weight:700;}
+.qr-table .good{color:var(--green);font-weight:700;}
+
+/* ── EXAM TIPS ── */
+.tips-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:28px;}
+.tip-card{background:var(--card);border-radius:12px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.07);}
+.tip-card .tip-icon{font-size:22px;margin-bottom:8px;}
+.tip-card .tip-title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:6px;}
+.tip-card .tip-body{font-size:12.5px;color:var(--text2);line-height:1.7;}
+
+/* ── FOOTER ── */
+.site-footer{
+  background:var(--navy);padding:24px;text-align:center;
+  font-size:12px;color:rgba(255,255,255,.4);
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width:600px){
+  .hero{padding:40px 16px 36px;}
+  .main{padding:28px 14px 60px;}
+  .topic-grid{grid-template-columns:1fr;}
+  .hero .stat-row{gap:16px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ── HERO ── -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">📚 컴퓨터일반 9급 공무원 수험</div>
+    <h1>운영체제<br><span>메모리 관리 단원</span></h1>
+    <p class="desc">메모리 관리 정책부터 디스크 스케줄링, 파일 관리까지 — 국가직·지방직·군무원·해경·국회직 완전 대비</p>
+    <div class="stat-row">
+      <div class="stat"><div class="num">5</div><div class="lbl">학습 파일</div></div>
+      <div class="stat"><div class="num">30+</div><div class="lbl">기출 문제</div></div>
+      <div class="stat"><div class="num">65+</div><div class="lbl">함정 포인트</div></div>
+      <div class="stat"><div class="num">★★★</div><div class="lbl">시험 출제 빈도</div></div>
+    </div>
+  </div>
+</header>
+
+<!-- ── PROGRESS ── -->
+<div class="progress-bar-wrap">
+  <span class="progress-label">학습 파일</span>
+  <div class="progress-items">
+    <span class="progress-item done"><span class="dot"></span>메모리 관리 정책 &amp; 기법</span>
+    <span class="progress-item done"><span class="dot"></span>페이징 &amp; 세그멘테이션</span>
+    <span class="progress-item done"><span class="dot"></span>페이지 교체 정책</span>
+    <span class="progress-item done"><span class="dot"></span>디스크 스케줄링</span>
+    <span class="progress-item done"><span class="dot"></span>파일 관리</span>
+  </div>
+</div>
+
+<main class="main">
+
+  <!-- ── 단원 개요 ── -->
+  <div class="concept-map">
+    <h3>🗺️ 메모리 관리 단원 전체 개념 지도</h3>
+    <div class="concept-flow">
+      <div class="cf-box navy">메모리 관리<br>운영체제</div>
+      <div class="cf-arrow">→</div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div class="concept-flow" style="margin:0;">
+          <div class="cf-box orange">3대 정책<br>반입·배치·교체</div>
+          <div class="cf-arrow">+</div>
+          <div class="cf-box blue">고정 분할<br>(Fixed Partition)</div>
+          <div class="cf-arrow">+</div>
+          <div class="cf-box blue">가변 분할<br>(Variable Partition)</div>
+          <div class="cf-arrow">+</div>
+          <div class="cf-box teal">가상 메모리<br>(Virtual Memory)</div>
+        </div>
+        <div class="concept-flow" style="margin:0;margin-left:0;">
+          <div class="cf-arrow" style="visibility:hidden">→</div>
+          <div class="cf-box purple">페이징<br>(Paging)</div>
+          <div class="cf-arrow">+</div>
+          <div class="cf-box purple">세그멘테이션<br>(Segmentation)</div>
+          <div class="cf-arrow">+</div>
+          <div class="cf-box green">페이지 교체<br>FIFO·LRU·OPT…</div>
+          <div class="cf-arrow">+</div>
+          <div class="cf-box" style="background:rgba(15,122,90,.12);color:#0f7a5a;border:1.5px solid rgba(15,122,90,.3);padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;text-align:center;line-height:1.4;">디스크 스케줄링<br>FCFS·SSTF·SCAN…</div>
+          <div class="cf-arrow">+</div>
+          <div class="cf-box" style="background:rgba(106,63,207,.12);color:#6a3fcf;border:1.5px solid rgba(106,63,207,.3);padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;text-align:center;line-height:1.4;">파일 관리<br>할당·디렉터리·Unix</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 학습 파일 목록 ── -->
+  <div class="sec-head">
+    <h2>📂 메모리 관리</h2>
+    <span class="sub">클릭하면 해당 파일로 이동해요</span>
+  </div>
+  <div class="sec-divider"></div>
+
+  <div class="topic-grid">
+
+    <!-- File 1 -->
+    <a href="memory-management.html" class="topic-card orange">
+      <div class="card-accent-bar"></div>
+      <div class="card-top">
+        <div class="card-icon">⚙️</div>
+        <div class="card-title">메모리 관리 정책 &amp; 기법</div>
+        <div class="card-desc">반입(Fetch)·배치(Placement)·교체(Replacement) 3대 정책의 개념과 역할을 상세히 다뤄요. 고정 분할, 가변 분할 기법과 단편화 문제, 압축(Compaction), 가상 메모리의 원리까지 포함해요.</div>
+      </div>
+      <div class="card-footer">
+        <div class="tag-row">
+          <span class="tag">3대 정책</span>
+          <span class="tag">고정·가변 분할</span>
+          <span class="tag">단편화</span>
+          <span class="tag">스래싱</span>
+        </div>
+        <div class="stat-badge">📝 기출 6문제</div>
+      </div>
+    </a>
+
+    <!-- File 2 -->
+    <a href="paging-segmentation.html" class="topic-card blue">
+      <div class="card-accent-bar"></div>
+      <div class="card-top">
+        <div class="card-icon">📄</div>
+        <div class="card-title">페이징 &amp; 세그멘테이션</div>
+        <div class="card-desc">가상 메모리를 구현하는 두 가지 핵심 기법이에요. 논리 주소와 물리 주소 변환 구조, 페이지 테이블/세그먼트 테이블, TLB, 내부·외부 단편화 차이, 비트 수 계산, 세그+페이징 결합 방식까지 포함해요.</div>
+      </div>
+      <div class="card-footer">
+        <div class="tag-row">
+          <span class="tag">페이지 테이블</span>
+          <span class="tag">TLB</span>
+          <span class="tag">주소 변환</span>
+          <span class="tag">단편화 비교</span>
+        </div>
+        <div class="stat-badge">📝 기출 6문제</div>
+      </div>
+    </a>
+
+    <!-- File 3 -->
+    <a href="page-replacement.html" class="topic-card teal">
+      <div class="card-accent-bar"></div>
+      <div class="card-top">
+        <div class="card-icon">🔄</div>
+        <div class="card-title">페이지 교체 정책</div>
+        <div class="card-desc">메모리가 꽉 찼을 때 어떤 페이지를 내쫓을지 결정하는 알고리즘을 다뤄요. FIFO, OPT, LRU, LFU, NUR(Clock) 알고리즘의 원리, 폴트 횟수 계산, Belady 이상 현상까지 포함해요.</div>
+      </div>
+      <div class="card-footer">
+        <div class="tag-row">
+          <span class="tag">FIFO</span>
+          <span class="tag">LRU</span>
+          <span class="tag">OPT</span>
+          <span class="tag">Belady 이상</span>
+        </div>
+        <div class="stat-badge">📝 기출 5문제</div>
+      </div>
+    </a>
+
+  </div>
+
+  <!-- ── 섹션 2: 입출력·파일 ── -->
+  <div class="sec-head" style="margin-top:40px;">
+    <h2>📂 입출력 &amp; 파일 관리</h2>
+    <span class="sub">클릭하면 해당 파일로 이동해요</span>
+  </div>
+  <div class="sec-divider"></div>
+
+  <div class="topic-grid">
+
+    <!-- File 4 -->
+    <a href="disk-scheduling.html" class="topic-card emerald">
+      <div class="card-accent-bar"></div>
+      <div class="card-top">
+        <div class="card-icon">💿</div>
+        <div class="card-title">디스크 스케줄링</div>
+        <div class="card-desc">디스크 헤드 이동 거리를 최소화하는 스케줄링 알고리즘을 다뤄요. FCFS·SSTF·SCAN·C-SCAN·LOOK의 원리와 헤드 이동 거리 계산, 기아 현상, 에션바호·SLTF 회전지연 최적화까지 포함해요.</div>
+      </div>
+      <div class="card-footer">
+        <div class="tag-row">
+          <span class="tag">FCFS·SSTF</span>
+          <span class="tag">SCAN·C-SCAN</span>
+          <span class="tag">LOOK</span>
+          <span class="tag">기아 현상</span>
+        </div>
+        <div class="stat-badge">📝 기출 4문제</div>
+      </div>
+    </a>
+
+    <!-- File 5 -->
+    <a href="file-management.html" class="topic-card violet">
+      <div class="card-accent-bar"></div>
+      <div class="card-top">
+        <div class="card-icon">📂</div>
+        <div class="card-title">파일 관리</div>
+        <div class="card-desc">파일 구조(히프·순차·인덱스·직접), 디렉터리 구조(1단계·2단계·트리), 디스크 할당 방법(연속·연결·인덱스), Unix 파일 시스템과 주요 명령어 30종을 다뤄요.</div>
+      </div>
+      <div class="card-footer">
+        <div class="tag-row">
+          <span class="tag">파일 구조</span>
+          <span class="tag">디렉터리</span>
+          <span class="tag">디스크 할당</span>
+          <span class="tag">Unix 명령어</span>
+        </div>
+        <div class="stat-badge">📝 기출 4문제</div>
+      </div>
+    </a>
+
+  </div> -->
+  <div class="sec-head" style="margin-top:44px;">
+    <h2>📊 핵심 비교 빠른 참조</h2>
+    <span class="sub">학습 전 미리 보거나 복습할 때 활용하세요</span>
+  </div>
+  <div class="sec-divider"></div>
+
+  <div class="quick-ref">
+    <h3>단편화 종류 — 기법별 정리</h3>
+    <table class="qr-table">
+      <thead><tr><th>메모리 관리 기법</th><th>내부 단편화</th><th>외부 단편화</th><th>해결책</th></tr></thead>
+      <tbody>
+        <tr><td><strong>고정 분할</strong></td><td class="bad">발생 ✗</td><td>없음</td><td>페이징 도입으로 대체</td></tr>
+        <tr><td><strong>가변 분할</strong></td><td>없음</td><td class="bad">발생 ✗</td><td>압축(Compaction)</td></tr>
+        <tr><td><strong>페이징</strong></td><td class="bad">발생 (마지막 페이지)</td><td class="good">없음 ✓</td><td>페이지 크기 최적화</td></tr>
+        <tr><td><strong>세그멘테이션</strong></td><td class="good">없음 ✓</td><td class="bad">발생 ✗</td><td>세그+페이징 결합</td></tr>
+        <tr><td><strong>세그+페이징</strong></td><td class="bad">소량</td><td class="good">없음 ✓</td><td>현대 OS 표준</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="quick-ref">
+    <h3>배치 알고리즘 — 3종 비교</h3>
+    <table class="qr-table">
+      <thead><tr><th>알고리즘</th><th>배치 기준</th><th>탐색 방식</th><th>속도</th><th>성능 평가</th></tr></thead>
+      <tbody>
+        <tr><td><strong>최초 적합 (First Fit)</strong></td><td>첫 번째로 충분히 큰 홀</td><td>찾으면 즉시 중단</td><td class="good">빠름</td><td class="good">일반적으로 최우수</td></tr>
+        <tr><td><strong>최적 적합 (Best Fit)</strong></td><td>가장 작은(딱 맞는) 홀</td><td>전체 탐색</td><td class="bad">느림</td><td>중간 이하</td></tr>
+        <tr><td><strong>최악 적합 (Worst Fit)</strong></td><td>가장 큰 홀</td><td>전체 탐색</td><td class="bad">느림</td><td class="bad">가장 낮음</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="quick-ref">
+    <h3>페이지 교체 알고리즘 — 5종 비교</h3>
+    <table class="qr-table">
+      <thead><tr><th>알고리즘</th><th>교체 기준</th><th>Belady 이상</th><th>구현</th><th>특징</th></tr></thead>
+      <tbody>
+        <tr><td><strong>FIFO</strong></td><td>가장 먼저 적재된 페이지</td><td class="bad">발생 가능</td><td class="good">단순</td><td>성능 낮음</td></tr>
+        <tr><td><strong>OPT</strong></td><td>미래에 가장 오래 안 쓸 것</td><td class="good">없음</td><td class="bad">불가(이론)</td><td>성능 최고, 비교 기준</td></tr>
+        <tr><td><strong>LRU</strong></td><td>가장 오래전에 사용된 것</td><td class="good">없음</td><td>중간</td><td class="good">실용적 최우수</td></tr>
+        <tr><td><strong>LFU</strong></td><td>사용 빈도 가장 적은 것</td><td class="good">없음</td><td>중간</td><td>빈도 카운터 필요</td></tr>
+        <tr><td><strong>NUR(Clock)</strong></td><td>참조비트 = 0인 것</td><td class="good">없음</td><td class="good">쉬움</td><td class="good">LRU 근사, 실제 OS 사용</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="quick-ref">
+    <h3>디스크 스케줄링 알고리즘 비교</h3>
+    <table class="qr-table">
+      <thead><tr><th>알고리즘</th><th>처리 순서</th><th>기아 현상</th><th>총 이동거리</th><th>적합한 시스템</th></tr></thead>
+      <tbody>
+        <tr><td><strong>FCFS</strong></td><td>도착 순서</td><td class="good">없음</td><td class="bad">최악 (640)</td><td>단순 시스템</td></tr>
+        <tr><td><strong>SSTF</strong></td><td>현재 위치에서 가장 가까운 트랙</td><td class="bad">발생 가능</td><td class="good">최소 (236)</td><td>일괄처리</td></tr>
+        <tr><td><strong>SCAN</strong></td><td>한 방향 끝까지 → 역방향</td><td class="good">없음</td><td>중간 (236)</td><td class="good">대화형</td></tr>
+        <tr><td><strong>C-SCAN</strong></td><td>한 방향만 처리 → 처음으로 이동</td><td class="good">없음</td><td>큼 (382)</td><td class="good">균등 서비스</td></tr>
+        <tr><td><strong>LOOK</strong></td><td>SCAN과 동일, 끝까지 안 감</td><td class="good">없음</td><td class="good">SCAN보다 작음</td><td class="good">실제 OS</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="quick-ref">
+    <h3>파일 디스크 할당 방법 비교</h3>
+    <table class="qr-table">
+      <thead><tr><th>할당 방법</th><th>외부 단편화</th><th>직접 접근</th><th>디렉터리 저장 내용</th><th>특징</th></tr></thead>
+      <tbody>
+        <tr><td><strong>연속 할당</strong></td><td class="bad">발생</td><td class="good">가능</td><td>시작 블록 + 길이</td><td>탐색 최소. 압축 필요.</td></tr>
+        <tr><td><strong>연결 할당</strong></td><td class="good">없음</td><td class="bad">불가</td><td>첫 + 마지막 블록 포인터</td><td>포인터 공간 낭비.</td></tr>
+        <tr><td><strong>인덱스 할당</strong></td><td class="good">없음</td><td class="good">가능</td><td>인덱스 블록 번호</td><td>인덱스 블록 추가 필요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── 시험 빈출 포인트 ── -->
+  <div class="sec-head" style="margin-top:44px;">
+    <h2>🎯 시험 빈출 포인트 — 자주 틀리는 함정</h2>
+  </div>
+  <div class="sec-divider"></div>
+
+  <div class="tips-grid">
+    <div class="tip-card">
+      <div class="tip-icon">🔴</div>
+      <div class="tip-title">단편화 종류 뒤바꾸기</div>
+      <div class="tip-body">페이징=외부단편화, 세그멘테이션=내부단편화로 서술하는 선지 → 무조건 오답. 정반대로 암기하세요.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🔴</div>
+      <div class="tip-title">Best Fit / Worst Fit 혼동</div>
+      <div class="tip-body">"최적 적합=가장 큰 홀", "최악 적합=가장 작은 홀" 선지 → 오답. Best=가장 작은(딱 맞는), Worst=가장 큰.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🔴</div>
+      <div class="tip-title">OPT 구현 가능 여부</div>
+      <div class="tip-body">OPT(최적 교체)가 "실제 OS에서 구현 가능하다" → 오답. 미래 예측 불가이므로 이론상 기준으로만 사용.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🔴</div>
+      <div class="tip-title">Belady 이상 현상</div>
+      <div class="tip-body">LRU나 OPT에서도 Belady 이상이 발생한다 → 오답. FIFO에서만 발생. LRU·OPT·LFU는 스택 알고리즘.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🔴</div>
+      <div class="tip-title">스래싱 = CPU 이용률 증가?</div>
+      <div class="tip-body">스래싱 발생 시 CPU 이용률이 높아진다 → 오답. 스래싱이 발생하면 CPU는 I/O 대기만 하므로 이용률이 급락.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🔴</div>
+      <div class="tip-title">반입/배치/교체 정책 혼동</div>
+      <div class="tip-body">"배치 정책이 무엇을 언제 올릴지 결정한다" → 오답. 반입=언제올릴지 / 배치=어디에놓을지 / 교체=무엇내쫓을지.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🔴</div>
+      <div class="tip-title">TLB 미스 = 페이지 폴트?</div>
+      <div class="tip-body">TLB 미스가 발생하면 반드시 페이지 폴트가 발생한다 → 오답. TLB 미스는 캐시 미스, 페이지 폴트는 페이지가 RAM에 없는 것. 별개.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🔴</div>
+      <div class="tip-title">압축 = 내부단편화 해결?</div>
+      <div class="tip-body">압축(Compaction)으로 내부 단편화를 해결한다 → 오답. 압축은 외부 단편화(가변 분할의 흩어진 홀) 해결 기법.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🔴</div>
+      <div class="tip-title">SSTF = 기아 없음?</div>
+      <div class="tip-body">SSTF는 기아 현상이 발생하지 않는다 → 오답. 헤드 근처 요청이 계속 들어오면 멀리 있는 트랙은 영원히 처리 안 될 수 있음.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🔴</div>
+      <div class="tip-title">SCAN vs LOOK 혼동</div>
+      <div class="tip-body">SCAN이 마지막 요청에서 방향 전환한다 → 오답. 그건 LOOK. SCAN은 요청 없어도 디스크 끝(0 또는 MAX)까지 이동 후 방향 전환.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🔴</div>
+      <div class="tip-title">연결 할당 = 직접 접근 가능?</div>
+      <div class="tip-body">연결 할당이 임의 접근(Random Access) 성능이 우수하다 → 오답. 연결 할당은 포인터를 따라 순차 접근만 가능. 직접 접근은 연속·인덱스 할당이 지원.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🔴</div>
+      <div class="tip-title">rmdir vs rm 혼동</div>
+      <div class="tip-body">rmdir이 파일과 디렉터리를 모두 삭제한다 → 오답. rmdir은 빈 디렉터리만. 파일+디렉터리 삭제는 rm(-r).</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🔴</div>
+      <div class="tip-title">SLTF = 이동 헤드용?</div>
+      <div class="tip-body">SLTF(섹터 큐잉)는 이동 헤드 디스크 스케줄링이다 → 오답. SLTF는 고정 헤드 디스크·자기 드럼용. 회전지연 최소화.</div>
+    </div>
+  </div>
+
+  <!-- ── 학습 순서 가이드 ── -->
+  <div class="sec-head" style="margin-top:44px;">
+    <h2>🗓️ 권장 학습 순서</h2>
+  </div>
+  <div class="sec-divider"></div>
+
+  <div style="background:var(--card);border-radius:16px;padding:28px;box-shadow:0 3px 14px rgba(0,0,0,.08);">
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;gap:16px;align-items:flex-start;">
+        <div style="background:var(--orange);color:#fff;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;">1</div>
+        <div>
+          <div style="font-weight:700;color:var(--navy);font-size:14px;margin-bottom:4px;">메모리 관리 정책 &amp; 기법 → <a href="memory-management.html" style="color:var(--orange);">memory-management.html</a></div>
+          <div style="font-size:13px;color:var(--text2);">전체 메모리 관리의 큰 그림(3대 정책), 고정/가변 분할의 개념과 단편화 문제부터 시작해요. 뒤 파일들 이해를 위한 필수 기반이에요.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:16px;align-items:flex-start;">
+        <div style="background:var(--accent);color:#fff;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;">2</div>
+        <div>
+          <div style="font-weight:700;color:var(--navy);font-size:14px;margin-bottom:4px;">페이징 &amp; 세그멘테이션 → <a href="paging-segmentation.html" style="color:var(--accent);">paging-segmentation.html</a></div>
+          <div style="font-size:13px;color:var(--text2);">가상 메모리를 구현하는 두 핵심 기법의 주소 변환 구조를 이해해요. 논리 주소 → 물리 주소 변환 계산 문제가 시험에 자주 나와요.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:16px;align-items:flex-start;">
+        <div style="background:var(--teal);color:#fff;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;">3</div>
+        <div>
+          <div style="font-weight:700;color:var(--navy);font-size:14px;margin-bottom:4px;">페이지 교체 정책 → <a href="page-replacement.html" style="color:var(--teal);">page-replacement.html</a></div>
+          <div style="font-size:13px;color:var(--text2);">페이징의 교체 정책 부분이에요. FIFO 폴트 횟수 계산 문제와 Belady 이상 현상, NUR 클래스 우선순위가 단골 출제 포인트예요.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:16px;align-items:flex-start;">
+        <div style="background:#0f7a5a;color:#fff;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;">4</div>
+        <div>
+          <div style="font-weight:700;color:var(--navy);font-size:14px;margin-bottom:4px;">디스크 스케줄링 → <a href="disk-scheduling.html" style="color:#0f7a5a;">disk-scheduling.html</a></div>
+          <div style="font-size:13px;color:var(--text2);">FCFS·SSTF·SCAN·C-SCAN·LOOK의 헤드 이동 순서와 총 이동거리 계산이 핵심이에요. 알고리즘별 기아 현상 발생 여부와 SCAN vs LOOK 차이가 단골이에요.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:16px;align-items:flex-start;">
+        <div style="background:#6a3fcf;color:#fff;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;">5</div>
+        <div>
+          <div style="font-weight:700;color:var(--navy);font-size:14px;margin-bottom:4px;">파일 관리 → <a href="file-management.html" style="color:#6a3fcf;">file-management.html</a></div>
+          <div style="font-size:13px;color:var(--text2);">파일 구조 4종, 디렉터리 3단계, 디스크 할당 3방법, Unix 명령어 30종을 다뤄요. 연결 할당의 직접 접근 불가, Unix 명령어 기능 구별이 자주 출제돼요.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  컴퓨터일반 9급 공무원 수험 학습 자료 · 운영체제 단원 (메모리 관리 / 디스크 스케줄링 / 파일 관리)
+</footer>
+
+</body>
+</html>
